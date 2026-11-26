@@ -26,7 +26,7 @@ function run(cmd, label, { allowFailure = false } = {}) {
   try {
     execSync(cmd, {
       cwd: repoRoot,
-      stdio: "inherit",
+      stdio: ["ignore", "inherit", "inherit"],
       env: { ...process.env },
     });
     return true;

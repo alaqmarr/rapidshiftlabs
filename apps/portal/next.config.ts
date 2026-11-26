@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   // Admin/portal screens are per-request & session-driven; we use classic dynamic rendering
   // and explicit caching in the domain layer (LRU caches + outbox-driven invalidation).
   cacheComponents: false,
+  experimental: {
+    // Skip Next.js interactive security/version upgrade prompts during builds & remote sessions.
+    agentUpgrade: false,
+  },
   transpilePackages: ["@rsl/core"],
   serverExternalPackages: ["@libsql/client", "libsql", "ssh2", "@node-rs/argon2", "nodemailer", "@react-pdf/renderer"],
   poweredByHeader: false,
