@@ -7,28 +7,34 @@
   --card-foreground: #09090b;
   --popover: #ffffff;
   --popover-foreground: #09090b;
-  --primary: #4f46e5;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;
   --muted-foreground: #64748b;
-  --accent: #f8fafc;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
+  --accent: #eff6ff;
+  --accent-foreground: #1e3a8a;
+  --destructive: #e11d48;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #6366f1;
+  --ring: #2563eb;
   --radius: 0.75rem;
-  /* Fluid Typography Scaling with CSS clamp() */
+
+  /* Custom Motion Curves (Emil Kowalski Design Engineering) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Fluid & Readable Scales */
   --text-fluid-hero: clamp(1.85rem, 1.35rem + 2.5vw, 3.25rem);
-  --text-fluid-title: clamp(1.35rem, 1.1rem + 1.25vw, 2.15rem);
-  --text-fluid-h2: clamp(1.15rem, 0.95rem + 0.9vw, 1.65rem);
-  --text-fluid-kpi: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
-  --text-fluid-body: clamp(0.85rem, 0.81rem + 0.2vw, 0.975rem);
-  --text-fluid-subtle: clamp(0.72rem, 0.69rem + 0.15vw, 0.825rem);
-  --text-fluid-micro: clamp(0.625rem, 0.6rem + 0.1vw, 0.725rem);
+  --text-fluid-title: clamp(1.35rem, 1.1rem + 1.1vw, 2rem);
+  --text-fluid-h2: clamp(1.125rem, 0.95rem + 0.75vw, 1.5rem);
+  --text-fluid-kpi: clamp(1.45rem, 1.15rem + 1.25vw, 2.25rem);
+  --text-fluid-body: clamp(0.875rem, 0.83rem + 0.15vw, 0.975rem);
+  --text-fluid-subtle: clamp(0.75rem, 0.71rem + 0.12vw, 0.825rem);
+  --text-fluid-micro: clamp(0.65rem, 0.625rem + 0.08vw, 0.75rem);
 }
 
 @theme inline {
@@ -48,41 +54,251 @@
     --card-foreground: #f4f4f5;
     --popover: #111113;
     --popover-foreground: #f4f4f5;
-    --primary: #6366f1;
+    --primary: #3b82f6;
     --primary-foreground: #ffffff;
     --secondary: #18181b;
     --secondary-foreground: #fafafa;
     --muted: #18181b;
     --muted-foreground: #a1a1aa;
-    --accent: #18181b;
-    --accent-foreground: #fafafa;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #fecaca;
+    --accent: #172554;
+    --accent-foreground: #dbeafe;
+    --destructive: #be123c;
+    --destructive-foreground: #ffe4e6;
     --border: #27272a;
     --input: #27272a;
-    --ring: #818cf8;
+    --ring: #3b82f6;
   }
+}
+
+/* ========================================================================= */
+/* PLATFORM & MOBILE-NATIVE BASELINE                                         */
+/* ========================================================================= */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  caret-color: var(--primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+a {
+  text-underline-offset: 0.2em;
 }
 
 * {
   border-color: var(--border);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.011em;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+::selection {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 code, pre, kbd {
   font-family: var(--font-tech), var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Touch & Tap Ergonomics */
+button,
+a,
+[role="button"],
+summary,
+.tappable {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.tab,
+.chip,
+.drag-handle {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Native button active tactile feedback */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+}
+
+/* Prevent iOS auto-zoom on coarse-pointer (touch) inputs while preserving compact desktop inputs */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Focus visibility grounded in palette */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Inner scrollable containers never hijack root bounce */
+.scroll-contain {
+  overscroll-behavior: contain;
+}
+
+/* Safe area padding helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Skip to content accessibility utility */
+.skip-to-content {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 200;
+  padding: 0.625rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+  transition: top 140ms var(--ease-out);
+}
+.skip-to-content:focus {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+}
+
+/* Hover lift gated strictly behind fine pointer capability */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Modal & sheet entry with @starting-style (mobile enters from bottom so swipe-down matches axis) */
+.rsl-dialog-panel {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style {
+  .rsl-dialog-panel {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+@media (max-width: 639px) {
+  .rsl-dialog-panel {
+    transform: translateY(0);
+    transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-drawer);
+  }
+  @starting-style {
+    .rsl-dialog-panel {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+}
+
+.rsl-drawer-panel {
+  transform: translateX(0);
+  transition: transform 240ms var(--ease-drawer);
+}
+@starting-style {
+  .rsl-drawer-panel {
+    transform: translateX(100%);
+  }
+}
+
+/* One-shot choreographed hero entrance (Marketing / Persuade surface only) */
+@keyframes rsl-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rsl-y, 10px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rsl-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rsl-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.rsl-hero-enter {
+  animation: rsl-hero-enter 420ms var(--ease-out) var(--rsl-delay, 0ms) both;
+}
+
+.rsl-fade-only {
+  animation: rsl-fade-only 320ms var(--ease-out) both;
+}
+
+.rsl-check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: rsl-check-draw 180ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsl-hero-enter {
+    animation-name: rsl-fade-only;
+    animation-duration: 180ms;
+    animation-delay: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: none !important;
+  }
+}
+
 /* ========================================================================= */
-/* STEEL & TECHNICAL FLUID TYPOGRAPHY                                        */
+/* STEEL & TECHNICAL TYPOGRAPHY                                              */
 /* ========================================================================= */
 .font-steel {
   font-family: var(--font-steel), var(--font-geist-sans), sans-serif;
@@ -95,7 +311,6 @@ code, pre, kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fluid responsive typography utilities */
 .text-fluid-hero {
   font-size: var(--text-fluid-hero);
   line-height: 1.1;
@@ -104,13 +319,13 @@ code, pre, kbd {
 
 .text-fluid-title {
   font-size: var(--text-fluid-title);
-  line-height: 1.15;
+  line-height: 1.18;
   letter-spacing: -0.028em;
 }
 
 .text-fluid-h2 {
   font-size: var(--text-fluid-h2);
-  line-height: 1.2;
+  line-height: 1.24;
   letter-spacing: -0.022em;
 }
 
@@ -120,7 +335,6 @@ code, pre, kbd {
   letter-spacing: -0.03em;
 }
 
-/* Steel weights and industrial high-contrast finishes */
 .steel-heading {
   font-family: var(--font-steel), var(--font-geist-sans), sans-serif;
   font-weight: 800;
@@ -145,9 +359,9 @@ code, pre, kbd {
 
 .steel-metric-label {
   font-family: var(--font-steel), sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -156,17 +370,9 @@ code, pre, kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Metallic Steel Text Gradient */
+/* Solid high-contrast steel foreground instead of gradient-clipped text */
 .text-steel-gradient {
-  background: linear-gradient(135deg, #09090b 0%, #3f3f46 50%, #18181b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.dark .text-steel-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #d4d4d8 40%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--foreground);
 }
 
 /* Sleek custom scrollbars */
@@ -180,12 +386,12 @@ code, pre, kbd {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.25);
+  background: rgba(113, 113, 122, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 150, 150, 0.4);
+  background: rgba(113, 113, 122, 0.45);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -196,18 +402,18 @@ code, pre, kbd {
   scrollbar-width: none;
 }
 
-/* Glassmorphism helpers */
+/* Surface glass helper */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.85);
 }
 
 @media (prefers-color-scheme: dark) {
   .glass-panel {
-    background: rgba(17, 17, 19, 0.75);
-    border: 1px solid rgba(39, 39, 42, 0.8);
+    background: rgba(17, 17, 19, 0.82);
+    border: 1px solid rgba(39, 39, 42, 0.85);
   }
 }
 
@@ -226,7 +432,18 @@ code, pre, kbd {
   transform-origin: 12px 12px;
 }
 
-/* Modal and Overlay z-index utilities */
+/* Sileo toast viewport stacking above modals & safe mobile sizing */
+[data-sileo-viewport] {
+  z-index: 120 !important;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (max-width: 420px) {
+  :root {
+    --sileo-width: calc(100vw - 1.5rem);
+  }
+}
+
+/* Z-index layer scale */
 .z-60, .z-\[60\] {
   z-index: 60 !important;
 }

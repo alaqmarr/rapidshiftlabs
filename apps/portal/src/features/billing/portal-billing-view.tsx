@@ -248,7 +248,7 @@ export function PortalBillingView({
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans">
+    <div className="flex-1 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans">
       {/* Main Container */}
       <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
         {/* Page Action Header */}
@@ -734,14 +734,19 @@ export function PortalBillingView({
 
       {/* Interactive Invoice Breakdown Modal */}
       {selectedInvoiceModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-5">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedInvoiceModal(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-5">
             <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div>
                 <span className="text-[10px] font-tech uppercase tracking-wider text-blue-600 dark:text-blue-400 font-bold">
                   Statement &amp; Tax Breakdown
                 </span>
-                <h3 className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-0.5">
+                <h3 className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-0.5 tabular-nums">
                   {selectedInvoiceModal.invoiceNumber}
                 </h3>
                 <p className="text-xs text-zinc-500">
@@ -749,8 +754,10 @@ export function PortalBillingView({
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close invoice breakdown modal"
                 onClick={() => setSelectedInvoiceModal(null)}
-                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-5 h-5 text-zinc-400" />
               </button>
@@ -762,7 +769,7 @@ export function PortalBillingView({
                 <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2.5 text-xs font-tech">
                   <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
                     <span>Taxable Subtotal:</span>
-                    <span className="font-semibold text-zinc-900 dark:text-white">
+                    <span className="font-semibold tabular-nums text-zinc-900 dark:text-white">
                       {formatCurrency(tax.subtotalMinor, selectedInvoiceModal.currency)}
                     </span>
                   </div>

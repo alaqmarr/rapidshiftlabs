@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Compass,
@@ -16,9 +17,17 @@ import {
 } from "lucide-react";
 import { SystemStateShell } from "@/components/system/system-state-shell";
 
+const emptySubscribe = () => () => {};
+
 export default function GlobalNotFoundPage() {
-  const pathname = usePathname() || "/";
+  const rawPathname = usePathname() || "/";
   const router = useRouter();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const pathname = mounted ? rawPathname : "/";
 
   const isAdmin = pathname.startsWith("/admin");
   const isPortal = pathname.startsWith("/portal");
@@ -80,9 +89,9 @@ export default function GlobalNotFoundPage() {
           Recommended Destinations
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <a
+          <Link
             href={isPortal ? "/portal/billing" : "/admin/clients"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition flex items-center gap-2.5"
+            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
           >
             {isPortal ? (
               <Receipt className="w-4 h-4 text-blue-500 shrink-0" />
@@ -97,11 +106,11 @@ export default function GlobalNotFoundPage() {
                 {isPortal ? "Invoices & Contract Tenure" : "Manage Tenants & Contracts"}
               </div>
             </div>
-          </a>
+          </Link>
 
-          <a
+          <Link
             href={isPortal ? "/portal/infrastructure" : "/admin/servers"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition flex items-center gap-2.5"
+            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
           >
             <Server className="w-4 h-4 text-emerald-500 shrink-0" />
             <div className="min-w-0">
@@ -112,13 +121,13 @@ export default function GlobalNotFoundPage() {
                 Live Processes &amp; Logs
               </div>
             </div>
-          </a>
+          </Link>
 
-          <a
+          <Link
             href={isPortal ? "/portal/domains" : "/admin/domains"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition flex items-center gap-2.5"
+            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
           >
-            <Globe className="w-4 h-4 text-indigo-500 shrink-0" />
+            <Globe className="w-4 h-4 text-blue-500 shrink-0" />
             <div className="min-w-0">
               <div className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                 Domains &amp; SSL Health
@@ -127,7 +136,7 @@ export default function GlobalNotFoundPage() {
                 Uptime &amp; TLS Expiry
               </div>
             </div>
-          </a>
+          </Link>
         </div>
       </div>
     </SystemStateShell>

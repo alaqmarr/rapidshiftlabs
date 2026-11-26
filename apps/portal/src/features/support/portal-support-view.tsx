@@ -593,9 +593,9 @@ export function PortalSupportView({
       </section>
 
       {/* True Independent-Scroll Split-Pane Workspace */}
-      <div className="lg:h-[calc(100vh-14.5rem)] lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="lg:h-[calc(100dvh-14.5rem)] lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LEFT PANE: Independent-Scroll Ticket List & Priority/Status Filters */}
-        <div className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col h-full overflow-hidden">
+        <div className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col h-full overflow-hidden scroll-contain">
           <div className="p-3.5 border-b border-zinc-200 dark:border-zinc-800 space-y-2.5 shrink-0 bg-zinc-50/50 dark:bg-zinc-900">
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />

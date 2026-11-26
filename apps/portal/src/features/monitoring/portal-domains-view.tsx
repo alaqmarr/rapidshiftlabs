@@ -373,8 +373,8 @@ export function PortalDomainsView({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans">
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
+    <div className="flex-1 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col font-sans">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
         {/* EXECUTIVE SLA & UPTIME TELEMETRY HEADER */}
         <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-5 shadow-xs space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -388,7 +388,7 @@ export function PortalDomainsView({
                     Domains &amp; SSL Health Suite
                   </h1>
                   <span className="steel-pill hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-tech">
-                    <Radio className="w-2.5 h-2.5 animate-pulse" /> {clientName}
+                    <Radio className="w-2.5 h-2.5" /> {clientName}
                   </span>
                 </div>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 font-sans mt-0.5">
@@ -478,7 +478,7 @@ export function PortalDomainsView({
                   )}
                 </span>
               </div>
-              <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
@@ -644,12 +644,15 @@ export function PortalDomainsView({
                 <div
                   key={dom.id}
                   onClick={() => setInspectedDomainId(dom.id)}
-                  className="group bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 dark:hover:border-blue-500/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5 transition-all cursor-pointer"
+                  className="hover-lift group bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-blue-500/60 dark:hover:border-blue-500/60 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5 transition-colors cursor-pointer"
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="steel-heading text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 truncate">
+                        <h3
+                          className="steel-heading text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 truncate"
+                          title={dom.name}
+                        >
                           <span className="truncate">{dom.name}</span>
                           <a
                             href={dom.targetUrl || `https://${dom.hostname}`}

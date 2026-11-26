@@ -1,137 +1,195 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Activity, Terminal, ExternalLink } from "lucide-react";
+import { ArrowRight, ShieldCheck, Activity, Terminal, ExternalLink, Server, Lock, BarChart3 } from "lucide-react";
 import { RapidShiftLogo } from "@/components/brand/rapidshift-logo";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-zinc-950 text-white selection:bg-blue-500 selection:text-white">
+    <div className="min-h-dvh flex flex-col justify-between bg-zinc-950 text-white antialiased">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+
       {/* Top Navigation */}
-      <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
+      <header className="border-b border-zinc-800/75 bg-zinc-950/75 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-50 pt-safe">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
             <RapidShiftLogo size={34} showWordmark={true} />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <nav className="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar" aria-label="Primary navigation">
             <Link
               href="/resources"
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 transition"
+              className="hidden sm:inline-flex items-center px-3 min-h-10 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition-colors whitespace-nowrap"
             >
-              Resources &amp; Runbooks
+              Resources
             </Link>
             <Link
               href="/docs"
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 transition"
+              className="inline-flex items-center px-3 min-h-10 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition-colors whitespace-nowrap"
             >
-              Docs &amp; API
+              Docs
             </Link>
             <Link
               href="/admin/login"
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 transition"
+              className="inline-flex items-center px-3 min-h-10 text-xs font-semibold rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800/80 transition-colors whitespace-nowrap"
             >
-              Admin Console
+              Admin
             </Link>
             <Link
               href="/portal/login"
-              className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-600/30 transition"
+              className="inline-flex items-center px-3.5 sm:px-4 min-h-10 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-600/25 transition-colors whitespace-nowrap"
             >
               Client Portal
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
       {/* Hero Section */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 xl:px-10 py-16 sm:py-24 text-center w-full space-y-8">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-500/10 border border-blue-500/30 text-blue-300 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-          <span>RapidShift Labs Control Panel • Production Node</span>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 xl:px-10 py-12 sm:py-20 text-center w-full space-y-8 focus:outline-none"
+      >
+        {/* Decoration: opacity-only synchronous pill */}
+        <div className="rsl-fade-only inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-blue-500/10 border border-blue-500/30 text-blue-300">
+          <span className="w-2 h-2 rounded-full bg-blue-400" />
+          <span className="font-tech">RapidShift Labs Control Panel • Production Node</span>
         </div>
 
+        {/* Lead & Support with non-uniform shrinking choreography (0ms -> 55ms -> 95ms) */}
         <div className="space-y-4 max-w-4xl">
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight sm:leading-none">
+          <h1
+            className="rsl-hero-enter text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] text-white"
+            style={{ "--rsl-delay": "0ms", "--rsl-y": "12px" } as React.CSSProperties}
+          >
             Reliable Operations &bull;{" "}
-            <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent">
+            <span className="text-blue-400">
               Access Gating &bull; Fleet Control
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-3xl mx-auto pt-2">
+          <p
+            className="rsl-hero-enter text-sm sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto pt-1"
+            style={{ "--rsl-delay": "55ms", "--rsl-y": "8px" } as React.CSSProperties}
+          >
             The unified control panel for internal business operations and client service delivery.
-            Real-time billing, automated dunning access gates, scoped PM2 management, 24&times;7 SLA support, and cookieless telemetry.
+            Automated GST billing, 3-stage access gates, live PM2 &amp; SSH fleet control, 24&times;7 SLA support, and cookieless telemetry.
           </p>
         </div>
 
+        {/* Capability Strip */}
+        <div
+          className="rsl-hero-enter grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-3xl text-left"
+          style={{ "--rsl-delay": "95ms", "--rsl-y": "6px" } as React.CSSProperties}
+        >
+          <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-zinc-100">Sub-10ms Access Gate</div>
+              <div className="text-[11px] text-zinc-400 font-tech">Ed25519 Passes &bull; Fail-Open</div>
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+              <Server className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-zinc-100">SSH, PM2 &amp; Nginx Ops</div>
+              <div className="text-[11px] text-zinc-400 font-tech">Web PTY, SFTP &amp; Direct SSL</div>
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800/80 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-zinc-100">23 Embeddable Widgets</div>
+              <div className="text-[11px] text-zinc-400 font-tech">Single Universal Key (rpk_live)</div>
+            </div>
+          </div>
+        </div>
+
         {/* Portals CTA Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full max-w-3xl pt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full max-w-3xl pt-2">
           <Link
             href="/admin/login"
-            className="group relative p-7 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 hover:border-blue-500/50 text-left transition-all duration-200 flex flex-col justify-between hover:bg-zinc-900 hover:shadow-lg hover:shadow-blue-500/5"
+            className="hover-lift group relative p-6 sm:p-7 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 text-left flex flex-col justify-between shadow-sm"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center mb-5 group-hover:bg-blue-600 group-hover:text-white transition">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-blue-950/60 text-blue-400 border border-blue-800/60 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <ShieldCheck className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold group-hover:text-blue-400 transition flex items-center justify-between">
+              <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-blue-400 transition-colors flex items-center justify-between">
                 Admin Console
-                <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition text-blue-400" />
+                <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-transform" />
               </h2>
-              <p className="text-xs text-zinc-400 mt-2.5 leading-relaxed">
-                Manage clients, contracts, billing cycles, GST invoicing, SMTP credentials, and team users.
+              <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+                Manage clients, contracts, GST invoicing, PM2 servers, Nginx SSL certificates, and RBAC team members.
               </p>
             </div>
-            <div className="mt-7 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-zinc-300 group-hover:text-blue-400 transition">
-              <span>Sign In (Email + Password)</span>
+            <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-zinc-300 group-hover:text-blue-400 transition-colors">
+              <span>Sign In to Admin Console</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
 
           <Link
             href="/portal/login"
-            className="group relative p-7 rounded-2xl bg-zinc-900/90 border border-zinc-800/80 hover:border-blue-500/50 text-left transition-all duration-200 flex flex-col justify-between hover:bg-zinc-900 hover:shadow-lg hover:shadow-blue-500/5"
+            className="hover-lift group relative p-6 sm:p-7 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 text-left flex flex-col justify-between shadow-sm"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center mb-5 group-hover:bg-blue-600 group-hover:text-white transition">
-                <Activity className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-blue-950/60 text-blue-400 border border-blue-800/60 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <Activity className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-bold group-hover:text-blue-400 transition flex items-center justify-between">
+              <h2 className="text-lg sm:text-xl font-bold text-white group-hover:text-blue-400 transition-colors flex items-center justify-between">
                 Client Portal
-                <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition text-blue-400" />
+                <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-transform" />
               </h2>
-              <p className="text-xs text-zinc-400 mt-2.5 leading-relaxed">
-                View live dues, access gate status, mapped PM2 fleet restart &amp; logs, and 24&times;7 support tickets.
+              <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+                View live dues, contracts, mapped PM2 fleet controls, shared vault secrets, releases, and 24&times;7 SLA tickets.
               </p>
             </div>
-            <div className="mt-7 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-blue-400 group-hover:text-blue-300 transition">
-              <span>Client Sign In (Dedicated URL)</span>
+            <div className="mt-6 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-blue-400 group-hover:text-blue-300 transition-colors">
+              <span>Sign In to Client Portal</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>
         </div>
 
         {/* Documentation Hub Prompt */}
-        <div className="pt-2">
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/docs"
-            className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition group border border-zinc-800 rounded-full px-5 py-2 bg-zinc-900/60 hover:border-blue-500/40"
+            className="inline-flex items-center gap-2 text-xs text-zinc-300 hover:text-white transition-colors group border border-zinc-800 rounded-full px-5 min-h-10 bg-zinc-900/70 hover:border-blue-500/40"
           >
             <Terminal className="w-3.5 h-3.5 text-blue-400" />
             <span>Explore Integration Guides, SDKs &amp; OpenAPI 3.1 Spec</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition text-blue-400" />
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-blue-400" />
+          </Link>
+          <Link
+            href="/status/system"
+            className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition-colors border border-zinc-800/80 rounded-full px-4 min-h-10 bg-zinc-900/50 hover:border-emerald-500/40"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>System Status</span>
           </Link>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-800/80 py-6 px-4 sm:px-6 lg:px-8 xl:px-10 w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <footer className="border-t border-zinc-800/80 py-5 pb-safe px-4 sm:px-6 lg:px-8 xl:px-10 w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
         <div className="flex items-center gap-2">
           <RapidShiftLogo size={18} />
           <span>&copy; {new Date().getFullYear()} RapidShift Labs. All rights reserved.</span>
         </div>
         <div className="flex items-center gap-4 text-zinc-400">
-          <Link href="/docs" className="hover:text-white transition">Docs</Link>
-          <Link href="/docs/api" className="hover:text-white transition">API Reference</Link>
-          <Link href="/openapi.json" target="_blank" className="hover:text-white transition flex items-center gap-1">
+          <Link href="/docs" className="hover:text-white transition-colors py-1">Docs</Link>
+          <Link href="/docs/api" className="hover:text-white transition-colors py-1">API Reference</Link>
+          <Link href="/resources" className="hover:text-white transition-colors py-1">Resources</Link>
+          <Link href="/openapi.json" target="_blank" className="hover:text-white transition-colors flex items-center gap-1 py-1">
             <span>OpenAPI Spec</span>
             <ExternalLink className="w-3 h-3" />
           </Link>

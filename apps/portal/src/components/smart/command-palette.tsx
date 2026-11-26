@@ -467,8 +467,9 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
       <button
         type="button"
         onClick={openPalette}
-        className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-100/90 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition cursor-pointer shadow-2xs"
+        className="inline-flex items-center gap-2 px-3 min-h-10 sm:min-h-9 rounded-lg text-xs font-medium bg-zinc-100/90 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors cursor-pointer shadow-2xs"
         title="Open Smart Command Palette (Ctrl+K / Cmd+K)"
+        aria-label="Open Smart Command Palette"
         data-testid="smart-command-palette-trigger"
       >
         <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -481,10 +482,13 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
         </kbd>
       </button>
 
-      {/* Modal Overlay */}
+      {/* Instant Modal Overlay (0ms open/close per keyboard-shortcut UX rules) */}
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center pt-16 sm:pt-24 px-4 bg-zinc-950/60 backdrop-blur-xs animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Smart Command Palette"
+          className="fixed inset-0 z-[100] flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4 pb-safe bg-zinc-950/60 backdrop-blur-xs"
           onClick={() => setOpen(false)}
         >
           <div
@@ -521,7 +525,7 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
             </div>
 
             {/* Results List */}
-            <div className="max-h-[62vh] overflow-y-auto p-2 divide-y divide-zinc-100 dark:divide-zinc-800/60">
+            <div className="max-h-[62dvh] overflow-y-auto scroll-contain p-2 divide-y divide-zinc-100 dark:divide-zinc-800/60" role="listbox" aria-label="Search results">
               {filteredResults.length === 0 ? (
                 <div className="py-12 text-center">
                   <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">

@@ -195,7 +195,8 @@
         ";}" +
         "iframe{width:100%;height:" +
         (explicitHeight || "220px") +
-        ";border:none;border-radius:16px;background:transparent;display:block;overflow:hidden;transition:height 0.12s ease-out;}" +
+        ";border:none;border-radius:16px;background:transparent;display:block;overflow:hidden;transition:height 160ms cubic-bezier(0.23,1,0.32,1);}" +
+        "@media (prefers-reduced-motion:reduce){iframe{transition:none;}}" +
         "</style>" +
         '<iframe src="' +
         src +

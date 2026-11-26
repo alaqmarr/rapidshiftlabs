@@ -1247,7 +1247,7 @@ export function ServerManager({
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="flex-1 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-5">
         {/* Top Command Header & Global Fleet KPI Strip */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xs">
@@ -1391,7 +1391,7 @@ export function ServerManager({
             Left Server Rail is sticky & independently scrollable on lg+ screens so it NEVER scrolls out of view when browsing processes on the right! */}
         <div className="flex flex-col lg:flex-row items-start gap-6">
           {/* LEFT RAIL: Sticky Registered Servers Panel */}
-          <aside className="w-full lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-[7.5rem] lg:max-h-[calc(100vh-8.5rem)] flex flex-col bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl shadow-xs overflow-hidden">
+          <aside className="w-full lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-[7.5rem] lg:max-h-[calc(100dvh-8.5rem)] flex flex-col bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl shadow-xs overflow-hidden">
             {/* Rail Header + Search */}
             <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-3 shrink-0">
               <div className="flex items-center justify-between">
@@ -1418,7 +1418,7 @@ export function ServerManager({
             </div>
 
             {/* Independently Scrollable Server Cards List */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-2.5 max-h-[380px] lg:max-h-none">
+            <div className="flex-1 overflow-y-auto scroll-contain p-3 space-y-2.5 max-h-[380px] lg:max-h-none">
               {filteredServers.length === 0 ? (
                 <div className="p-6 text-center text-zinc-500">
                   <ServerIcon className="w-7 h-7 mx-auto mb-2 opacity-40" />
@@ -1436,7 +1436,7 @@ export function ServerManager({
                     <div
                       key={s.id}
                       onClick={() => handleSelectServer(s.id)}
-                      className={`group rounded-xl p-3.5 border transition-all cursor-pointer ${
+                      className={`group rounded-xl p-3.5 border transition-colors cursor-pointer ${
                         isSelected
                           ? "bg-blue-50/50 dark:bg-blue-950/25 border-blue-500/80 dark:border-blue-500/70 shadow-sm ring-1 ring-blue-500/30"
                           : "bg-zinc-50/60 dark:bg-zinc-950/50 border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700"
@@ -1916,7 +1916,7 @@ export function ServerManager({
                             </div>
                             <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2">
                               <div
-                                className={`h-full transition-all duration-500 ${
+                                className={`h-full transition-[width] duration-500 ${
                                   selectedStats.cpuUsagePercent > 85
                                     ? "bg-rose-500"
                                     : selectedStats.cpuUsagePercent > 70
@@ -1950,7 +1950,7 @@ export function ServerManager({
                         <div className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 flex flex-col justify-between space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
-                              <Layers className="w-4 h-4 text-indigo-400" /> RAM Memory
+                              <Layers className="w-4 h-4 text-sky-400" /> RAM Memory
                             </span>
                             <span className="text-xs font-tech text-zinc-400 font-medium">
                               {(selectedStats.memoryTotalMb / 1024).toFixed(1)} GB Total
@@ -1970,18 +1970,18 @@ export function ServerManager({
                                           100
                                       )
                                     )}
-                                    colorClass="stroke-indigo-400"
+                                    colorClass="stroke-sky-400"
                                   />
                                 )}
                             </div>
                             <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2">
                               <div
-                                className={`h-full transition-all duration-500 ${
+                                className={`h-full transition-[width] duration-500 ${
                                   selectedStats.memoryUsagePercent > 90
                                     ? "bg-rose-500"
                                     : selectedStats.memoryUsagePercent > 75
                                     ? "bg-amber-500"
-                                    : "bg-indigo-500"
+                                    : "bg-sky-500"
                                 }`}
                                 style={{
                                   width: `${Math.min(100, Math.max(2, selectedStats.memoryUsagePercent))}%`,
@@ -2025,7 +2025,7 @@ export function ServerManager({
                             </div>
                             <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2">
                               <div
-                                className={`h-full transition-all duration-500 ${
+                                className={`h-full transition-[width] duration-500 ${
                                   selectedStats.diskUsagePercent > 90
                                     ? "bg-rose-500"
                                     : selectedStats.diskUsagePercent > 75
@@ -2925,7 +2925,7 @@ export function ServerManager({
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
@@ -2951,7 +2951,7 @@ export function ServerManager({
 
             {isDiagnosing ? (
               <div className="py-10 text-center space-y-3">
-                <IosSpinner size="md" className="mx-auto text-indigo-500" />
+                <IosSpinner size="md" className="mx-auto text-blue-500" />
                 <p className="text-xs font-tech text-zinc-400">
                   Inspecting recent stdout/stderr streams, exit codes, and crash-loop signatures...
                 </p>
@@ -3023,7 +3023,7 @@ export function ServerManager({
                       setDiagTarget(null);
                       openLogsDrawer(target);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-zinc-300 font-tech font-semibold transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-zinc-300 font-tech font-semibold transition-colors cursor-pointer"
                   >
                     <Terminal className="w-3.5 h-3.5" /> Open Full Terminal Logs
                   </button>
@@ -3033,7 +3033,7 @@ export function ServerManager({
                       type="button"
                       disabled={isHealing}
                       onClick={() => runDiagnostics(diagTarget, true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-tech font-semibold transition cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-tech font-semibold transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isHealing ? (
                         <IosSpinner size="xs" className="text-white" />

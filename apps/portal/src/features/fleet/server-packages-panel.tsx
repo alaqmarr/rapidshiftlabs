@@ -361,7 +361,7 @@ export function ServerPackagesPanel({
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
               <div className="text-[10px] uppercase text-zinc-400">Global Node / CLI</div>
-              <div className="text-2xl font-extrabold text-indigo-400 mt-0.5">
+              <div className="text-2xl font-extrabold text-sky-400 mt-0.5 tabular-nums">
                 {report.globalNodeCount}
               </div>
             </div>
@@ -535,7 +535,7 @@ export function ServerPackagesPanel({
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
                           pkg.ecosystem === "apt"
                             ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                            : "bg-indigo-500/10 text-indigo-400 border-indigo-500/20"
+                            : "bg-sky-500/10 text-sky-400 border-sky-500/20"
                         }`}
                       >
                         {pkg.ecosystem}

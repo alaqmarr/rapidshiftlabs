@@ -72,7 +72,7 @@ function UnauthorizedContent() {
     >
       <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5 text-xs">
         <div className="font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5 text-purple-500" />
+          <Users className="w-3.5 h-3.5 text-blue-500" />
           <span>RapidShift Role-Based Access Control (RBAC) Matrix</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
@@ -96,7 +96,7 @@ function UnauthorizedContent() {
 
 export default function UnauthorizedPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
       <UnauthorizedContent />
     </Suspense>
   );

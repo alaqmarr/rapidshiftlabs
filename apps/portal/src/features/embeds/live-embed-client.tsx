@@ -300,6 +300,18 @@ export function LiveEmbedClient({
     return () => clearInterval(timer);
   }, []);
 
+  // Close in-place widget modals with Escape key
+  useEffect(() => {
+    if (!activeModal) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveModal(null);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [activeModal]);
+
   const triggerAlert = (type: "success" | "error", message: string) => {
     setBannerAlert({ type, message });
     setTimeout(() => setBannerAlert(null), 4000);
@@ -676,7 +688,7 @@ export function LiveEmbedClient({
   const buttonSecondaryClass = isDark
     ? "border-zinc-700/70 hover:bg-zinc-800 text-zinc-300 hover:text-white"
     : "border-zinc-200 hover:bg-zinc-100 text-zinc-700 hover:text-zinc-900";
-  const modalBackdropClass = "fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4";
+  const modalBackdropClass = "fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 scroll-contain";
 
   // Widget Category Type Flags
   const isInvoiceWidget =
@@ -793,7 +805,7 @@ export function LiveEmbedClient({
       suppressHydrationWarning
       className={`w-full p-5 sm:p-6 rounded-2xl border font-sans ${cardBgClass} ${
         activeModal ? "min-h-[440px]" : ""
-      } relative overflow-hidden transition-all duration-200`}
+      } relative overflow-hidden transition-colors duration-200`}
     >
       {/* Subtle Category Gradient Top Line */}
       <div
@@ -806,7 +818,7 @@ export function LiveEmbedClient({
       {/* Global Alert Notification Banner */}
       {bannerAlert && (
         <div
-          className={`mb-4 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+          className={`mb-4 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
             bannerAlert.type === "success"
               ? "bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30"
               : "bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30"
@@ -830,22 +842,25 @@ export function LiveEmbedClient({
       )}
 
       {/* Header */}
-      <div className={`flex items-center justify-between pb-3.5 mb-4 border-b ${headerBorderClass}`}>
-        <div className="flex items-center gap-2.5">
+      <div className={`flex items-center justify-between gap-3 pb-3.5 mb-4 border-b ${headerBorderClass}`}>
+        <div className="flex items-center gap-2.5 min-w-0">
           <span
             className="w-2.5 h-2.5 rounded-full animate-pulse shadow-xs shrink-0"
             style={{ backgroundColor: accent }}
           />
-          <div>
-            <h2 className={`text-base font-extrabold tracking-tight capitalize leading-tight font-steel ${headingTextClass}`}>
+          <div className="min-w-0">
+            <h2 className={`text-base font-extrabold tracking-tight capitalize leading-tight font-steel truncate ${headingTextClass}`}>
               {widgetTitle}
             </h2>
-            <span className={`text-[11px] font-medium font-sans ${subtleTextClass}`}>
+            <span
+              title={clientName}
+              className={`block text-[11px] font-medium font-sans truncate ${subtleTextClass}`}
+            >
               {clientName} &bull; Live Action
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <span
             className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold uppercase tracking-wider font-tech ${
               isDark
@@ -989,7 +1004,7 @@ export function LiveEmbedClient({
                         <div className="space-y-1">
                           <div className="w-full h-1.5 rounded-full bg-zinc-500/20 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-blue-500 transition-all"
+                              className="h-full rounded-full bg-blue-500 transition-[width]"
                               style={{ width: `${tenure.progressPct}%` }}
                             />
                           </div>
@@ -1468,7 +1483,7 @@ export function LiveEmbedClient({
                           {!tenure.isOneTime && (
                             <div className="w-full h-1.5 rounded-full bg-zinc-500/20 overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-blue-500 transition-all"
+                                className="h-full rounded-full bg-blue-500 transition-[width]"
                                 style={{ width: `${tenure.progressPct}%` }}
                               />
                             </div>
@@ -1939,7 +1954,7 @@ export function LiveEmbedClient({
                       : `${processes.length} Mapped`;
                   const onlineCount = processes.filter((p) => p.status === "online").length;
                   return (
-                    <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
+                    <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
                       <div>
                         <span className={`text-[10px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>
                           PM2 Managed Fleet
@@ -2422,14 +2437,14 @@ export function LiveEmbedClient({
               />
             ) : (
               <>
-                <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
-                  <div>
+                <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-transparent border border-blue-500/20 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
                     <span className={subtleTextClass}>Encrypted Vault</span>
-                    <div className="text-base font-bold text-blue-500 mt-0.5">
+                    <div className="text-base font-bold text-blue-500 mt-0.5 tabular-nums">
                       AES-256-GCM ({credentials.length} Secret{credentials.length > 1 ? "s" : ""})
                     </div>
                   </div>
-                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20 shrink-0">
                     Audited
                   </span>
                 </div>
@@ -2440,21 +2455,23 @@ export function LiveEmbedClient({
                     return (
                       <div
                         key={cred.id}
-                        className={`p-3.5 rounded-xl border ${itemBgClass} flex items-center justify-between text-xs`}
+                        className={`p-3.5 rounded-xl border ${itemBgClass} flex items-center justify-between gap-3 text-xs`}
                       >
-                        <div className="space-y-0.5">
-                          <span className={`font-semibold ${headingTextClass}`}>{cred.name}</span>
-                          <p className={`font-mono text-[11px] ${subtleTextClass}`}>
+                        <div className="space-y-0.5 min-w-0">
+                          <span className={`block font-semibold truncate ${headingTextClass}`} title={cred.name}>
+                            {cred.name}
+                          </span>
+                          <p className={`font-mono text-[11px] truncate ${subtleTextClass}`}>
                             {cred.username ? `User: ${cred.username}` : `Category: ${cred.category}`}
                           </p>
                           {isRevealed && (
-                            <p className="font-mono text-xs text-emerald-500 font-bold pt-1 select-all">
+                            <p className="font-mono text-xs text-emerald-500 font-bold pt-1 select-all break-all">
                               {revealedPasswords[cred.id]}
                             </p>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => handleRevealCredential(cred.id)}
                             className={`px-2.5 py-1 rounded-lg border font-semibold text-[11px] inline-flex items-center gap-1 transition cursor-pointer ${buttonSecondaryClass}`}
@@ -2684,7 +2701,7 @@ export function LiveEmbedClient({
                     <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
                       Repeat Viewers
                     </p>
-                    <p className="font-mono font-extrabold text-base text-indigo-500 mt-0.5">
+                    <p className="font-mono font-extrabold text-base text-blue-500 mt-0.5 tabular-nums">
                       {formatNumber(analytics.repeatVisitors || 0)}{" "}
                       <span className="text-[11px] font-semibold">
                         ({analytics.repeatRate || 0}%)
@@ -2780,7 +2797,7 @@ export function LiveEmbedClient({
                         {(analytics.countries || []).slice(0, 3).map((c) => (
                           <div key={`c-${c.key}`} className="flex items-center justify-between text-xs">
                             <span className={headingTextClass}>Region: {c.key}</span>
-                            <span className="font-mono font-bold text-indigo-500">{c.count}</span>
+                            <span className="font-mono font-bold text-blue-500">{c.count}</span>
                           </div>
                         ))}
                         {(analytics.topReferrers || []).slice(0, 3).map((r) => (
@@ -2844,7 +2861,7 @@ export function LiveEmbedClient({
                               <span
                                 className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                                   s.isRepeatViewer
-                                    ? "bg-indigo-500/15 text-indigo-400"
+                                    ? "bg-sky-500/15 text-sky-400"
                                     : "bg-emerald-500/15 text-emerald-400"
                                 }`}
                               >

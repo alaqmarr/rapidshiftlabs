@@ -523,7 +523,7 @@ export function AdminVaultView({
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <span>Mapped Clients</span>
-              <Users className="w-3.5 h-3.5 text-indigo-500" />
+              <Users className="w-3.5 h-3.5 text-blue-500" />
             </div>
             <div className="text-xl font-bold font-tech text-zinc-900 dark:text-white mt-1 tabular-nums">
               {mappedClientsCount}{" "}
@@ -864,7 +864,7 @@ export function AdminVaultView({
                     {isRevealed && (
                       <div className="w-full h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 transition-all duration-300"
+                          className="h-full bg-blue-600 transition-[width] duration-300"
                           style={{
                             width: `${Math.min(100, (countdownSeconds / 30) * 100)}%`,
                           }}
@@ -1223,7 +1223,7 @@ export function AdminVaultView({
                   onChange={(e) =>
                     setForm({ ...form, oneTimeReveal: e.target.checked })
                   }
-                  className="rounded text-indigo-600 focus:ring-indigo-500"
+                  className="rounded text-blue-600 focus:ring-blue-500"
                 />
                 <label
                   htmlFor="oneTimeReveal"

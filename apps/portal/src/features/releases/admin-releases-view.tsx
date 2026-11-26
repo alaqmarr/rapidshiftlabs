@@ -353,7 +353,7 @@ export function AdminReleasesView({
               <button
                 type="button"
                 onClick={() => setShowCompareModal(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors cursor-pointer"
               >
                 <GitCompare className="w-4 h-4" />
                 <span className="font-tech font-bold">
@@ -558,9 +558,9 @@ export function AdminReleasesView({
             return (
               <div
                 key={rel.id}
-                className={`bg-white dark:bg-zinc-900 border rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-4 transition ${
+                className={`bg-white dark:bg-zinc-900 border rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-4 transition-colors ${
                   isSelectedForDiff
-                    ? "border-purple-500 ring-2 ring-purple-500/20"
+                    ? "border-blue-500 ring-2 ring-blue-500/20"
                     : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
                 }`}
               >
@@ -633,9 +633,9 @@ export function AdminReleasesView({
                     <button
                       type="button"
                       onClick={() => toggleCompareSelection(rel.id)}
-                      className={`px-2 py-1 rounded-lg text-[11px] font-tech font-semibold border transition cursor-pointer ${
+                      className={`px-2 py-1 rounded-lg text-[11px] font-tech font-semibold border transition-colors cursor-pointer ${
                         isSelectedForDiff
-                          ? "bg-purple-50 border-purple-300 text-purple-700 dark:bg-purple-950/50 dark:border-purple-700 dark:text-purple-300"
+                          ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/50 dark:border-blue-700 dark:text-blue-300"
                           : "border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
                       }`}
                     >
@@ -898,7 +898,7 @@ export function AdminReleasesView({
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-2">
-                <GitCompare className="w-5 h-5 text-purple-600" />
+                <GitCompare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                   Release Artifact Comparison ({comparePair[0].version} vs{" "}
                   {comparePair[1].version})
@@ -920,7 +920,7 @@ export function AdminReleasesView({
                   className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-purple-600">
+                    <span className="text-xs font-bold uppercase text-blue-600 dark:text-blue-400">
                       Slot #{idx + 1} &bull; {rel.environment}
                     </span>
                     <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">

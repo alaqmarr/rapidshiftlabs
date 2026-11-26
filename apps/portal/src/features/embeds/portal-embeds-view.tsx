@@ -265,7 +265,14 @@ export function PortalEmbedsView({
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
-  const origin = getSiteOrigin();
+  const [origin, setOrigin] = useState<string>("https://rsl.alaqmar.dev");
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const displayApiKey = universalApiKey || "rpk_live_YOUR_UNIVERSAL_API_KEY";
 
   const webComponentSnippet =
@@ -393,7 +400,7 @@ console.log("Client Data:", data);`;
       <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
               <Code2 className="w-3.5 h-3.5" />
               <span>23 Card-Only Embeddable Widgets &bull; Universal API Key Ready</span>
             </div>
@@ -401,7 +408,7 @@ console.log("Client Data:", data);`;
               Embed Studio &bull; {clientName}
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
-              Generate one permanent Universal API Key (<code className="font-mono text-indigo-600 dark:text-indigo-400">rpk_live_...</code>) and use it across all {widgets.length} Web Components, Iframes, and the Client Data API without outer wrapper divs.
+              Generate one permanent Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) and use it across all {widgets.length} Web Components, Iframes, and the Client Data API without outer wrapper divs.
             </p>
           </div>
 
@@ -409,7 +416,7 @@ console.log("Client Data:", data);`;
             <button
               onClick={handleGenerateUniversalKey}
               disabled={generatingKey}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {generatingKey ? (
                 <IosSpinner size="xs" className="text-current" />
@@ -421,7 +428,7 @@ console.log("Client Data:", data);`;
 
             <button
               onClick={handleDownloadDemoHtml}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download HTML Demo</span>
@@ -429,7 +436,7 @@ console.log("Client Data:", data);`;
 
             <Link
               href="/resources#embed-playground"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Docs &amp; Guide</span>
@@ -439,14 +446,14 @@ console.log("Client Data:", data);`;
       </section>
 
       {/* Independent-Scroll Master-Detail Studio Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[680px] lg:overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-14.5rem)] lg:min-h-[680px] lg:overflow-hidden">
         {/* Left Column: Auth Mode, Theme & Scrollable Widget Catalog (4 cols) */}
         <div className="lg:col-span-4 flex flex-col gap-4 lg:h-full lg:overflow-hidden">
           {/* Authentication & Theme Compact Card */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs space-y-3 shrink-0">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5 text-indigo-600" />
+                <Key className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Auth &amp; Theme</span>
               </label>
               <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-950">
@@ -455,9 +462,9 @@ console.log("Client Data:", data);`;
                     key={t}
                     type="button"
                     onClick={() => setTheme(t)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold capitalize transition cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold capitalize transition-colors cursor-pointer ${
                       theme === t
-                        ? "bg-indigo-600 text-white shadow-2xs"
+                        ? "bg-blue-600 text-white shadow-2xs"
                         : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300"
                     }`}
                   >
@@ -470,9 +477,9 @@ console.log("Client Data:", data);`;
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 onClick={() => setAuthMode("apikey")}
-                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition cursor-pointer ${
+                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                   authMode === "apikey"
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
                     : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
                 }`}
               >
@@ -480,9 +487,9 @@ console.log("Client Data:", data);`;
               </button>
               <button
                 onClick={() => setAuthMode("token")}
-                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition cursor-pointer ${
+                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                   authMode === "token"
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
                     : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
                 }`}
               >
@@ -539,7 +546,7 @@ console.log("Client Data:", data);`;
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search widgets by name or tag..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
@@ -561,9 +568,9 @@ console.log("Client Data:", data);`;
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer ${
                     categoryFilter === cat.id
-                      ? "bg-indigo-600 text-white"
+                      ? "bg-blue-600 text-white"
                       : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                   }`}
                 >
@@ -572,7 +579,7 @@ console.log("Client Data:", data);`;
               ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-1.5 pr-1">
+            <div className="flex-1 overflow-y-auto scroll-contain space-y-1.5 pr-1">
               {filteredWidgets.map((w) => {
                 const Icon = getWidgetCategoryIcon(w.name);
                 const isSelected = w.name === selectedWidgetName;
@@ -580,16 +587,16 @@ console.log("Client Data:", data);`;
                   <button
                     key={w.name}
                     onClick={() => setSelectedWidgetName(w.name)}
-                    className={`w-full text-left p-2.5 rounded-xl transition flex items-start gap-2.5 cursor-pointer border ${
+                    className={`w-full text-left p-2.5 rounded-xl transition-colors flex items-start gap-2.5 cursor-pointer border ${
                       isSelected
-                        ? "bg-indigo-50/70 text-indigo-700 border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700 font-semibold"
+                        ? "bg-blue-50/70 text-blue-700 border-blue-500 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700 font-semibold"
                         : "border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-indigo-600 dark:text-indigo-400" : "text-zinc-400"}`} />
+                    <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs truncate">{w.title}</div>
-                      <div className="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 truncate">&lt;{w.tag}&gt;</div>
+                      <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 truncate">&lt;{w.tag}&gt;</div>
                     </div>
                   </button>
                 );
@@ -599,7 +606,7 @@ console.log("Client Data:", data);`;
         </div>
 
         {/* Right Column: Independently Scrollable Live Preview & Code Snippets (8 cols) */}
-        <div className="lg:col-span-8 lg:h-full lg:overflow-y-auto space-y-5 pr-0.5">
+        <div className="lg:col-span-8 lg:h-full lg:overflow-y-auto scroll-contain space-y-5 pr-0.5">
           {/* Selected Widget Info Bar */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
@@ -607,7 +614,7 @@ console.log("Client Data:", data);`;
                 <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                   {selectedWidget?.title}
                 </h2>
-                <code className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded">
+                <code className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded">
                   &lt;{selectedWidget?.tag}&gt;
                 </code>
               </div>
@@ -656,9 +663,9 @@ console.log("Client Data:", data);`;
                     <button
                       type="button"
                       onClick={() => setViewportWidth("100%")}
-                      className={`p-1 rounded text-xs transition cursor-pointer ${
+                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "100%"
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-blue-600 text-white"
                           : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                       }`}
                       title="Desktop Width (100%)"
@@ -668,9 +675,9 @@ console.log("Client Data:", data);`;
                     <button
                       type="button"
                       onClick={() => setViewportWidth("768px")}
-                      className={`p-1 rounded text-xs transition cursor-pointer ${
+                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "768px"
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-blue-600 text-white"
                           : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                       }`}
                       title="Tablet Width (768px)"
@@ -680,9 +687,9 @@ console.log("Client Data:", data);`;
                     <button
                       type="button"
                       onClick={() => setViewportWidth("400px")}
-                      className={`p-1 rounded text-xs transition cursor-pointer ${
+                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "400px"
-                          ? "bg-indigo-600 text-white"
+                          ? "bg-blue-600 text-white"
                           : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                       }`}
                       title="Mobile Width (400px)"
@@ -704,7 +711,7 @@ console.log("Client Data:", data);`;
                     href={previewUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 inline-flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1 transition-colors"
                   >
                     <span>Popout</span>
                     <ExternalLink className="w-3 h-3" />
@@ -718,7 +725,7 @@ console.log("Client Data:", data);`;
                   theme === "dark" ? "bg-zinc-950/90" : "bg-slate-100/80"
                 }`}
               >
-                <div style={{ width: viewportWidth, maxWidth: "100%" }} className="transition-all duration-200">
+                <div style={{ width: viewportWidth, maxWidth: "100%" }} className="transition-[width] duration-200">
                   <iframe
                     key={previewKey}
                     src={previewUrl}
@@ -747,10 +754,10 @@ console.log("Client Data:", data);`;
                     key={fmt.id}
                     type="button"
                     onClick={() => setEmbedType(fmt.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                       embedType === fmt.id
-                        ? "bg-indigo-600 text-white shadow-2xs"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200"
+                        ? "bg-blue-600 text-white shadow-2xs"
+                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
                     }`}
                   >
                     {fmt.label}
@@ -760,7 +767,7 @@ console.log("Client Data:", data);`;
 
               <button
                 onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 {copiedCode ? (
                   <>
@@ -786,7 +793,7 @@ console.log("Client Data:", data);`;
               <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-zinc-900 dark:text-white">Universal API Key &amp; Domain Portability: </span>
-                Your Universal API Key (<code className="font-mono text-indigo-600">rpk_live_...</code>) automatically resolves your client account (<code className="font-mono text-indigo-600">{clientId}</code>) for Web Components, Iframes, and <code className="font-mono text-indigo-600">GET {origin}/api/v1/client/data</code>.
+                Your Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) automatically resolves your client account (<code className="font-mono text-blue-600 dark:text-blue-400">{clientId}</code>) for Web Components, Iframes, and <code className="font-mono text-blue-600 dark:text-blue-400">GET {origin}/api/v1/client/data</code>.
               </div>
             </div>
           </div>

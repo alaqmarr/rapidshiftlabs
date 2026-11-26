@@ -63,44 +63,41 @@ const TONE_STYLES: Record<
   }
 > = {
   blue: {
-    glow: "from-blue-600/15 via-indigo-500/5 to-transparent",
+    glow: "from-blue-600/12 via-sky-500/5 to-transparent",
     pill: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25",
-    dot: "bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)]",
+    dot: "bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.7)]",
     iconBox:
       "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25 shadow-blue-500/5",
-    codeGradient:
-      "from-blue-600 via-indigo-500 to-cyan-500 dark:from-blue-400 dark:via-indigo-300 dark:to-cyan-300",
+    codeGradient: "text-blue-600 dark:text-blue-400",
     borderAccent: "border-blue-500/20",
   },
   amber: {
-    glow: "from-amber-500/15 via-orange-500/5 to-transparent",
+    glow: "from-amber-500/12 via-orange-500/5 to-transparent",
     pill: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25",
-    dot: "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.8)]",
+    dot: "bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.7)]",
     iconBox:
       "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25 shadow-amber-500/5",
-    codeGradient:
-      "from-amber-500 via-orange-500 to-yellow-500 dark:from-amber-400 dark:via-orange-300 dark:to-yellow-300",
+    codeGradient: "text-amber-600 dark:text-amber-400",
     borderAccent: "border-amber-500/20",
   },
   rose: {
-    glow: "from-rose-600/15 via-red-500/5 to-transparent",
+    glow: "from-rose-600/12 via-red-500/5 to-transparent",
     pill: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25",
-    dot: "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]",
+    dot: "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.7)]",
     iconBox:
       "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25 shadow-rose-500/5",
-    codeGradient:
-      "from-rose-600 via-red-500 to-orange-500 dark:from-rose-400 dark:via-red-400 dark:to-orange-300",
+    codeGradient: "text-rose-600 dark:text-rose-400",
     borderAccent: "border-rose-500/20",
   },
   purple: {
-    glow: "from-purple-600/15 via-fuchsia-500/5 to-transparent",
-    pill: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25",
-    dot: "bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.8)]",
+    glow: "from-slate-600/12 via-blue-500/5 to-transparent",
+    pill: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25",
+    dot: "bg-blue-500 shadow-[0_0_10px_rgba(37,99,235,0.6)]",
     iconBox:
-      "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/25 shadow-purple-500/5",
+      "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25 shadow-blue-500/5",
     codeGradient:
-      "from-purple-600 via-fuchsia-500 to-indigo-500 dark:from-purple-400 dark:via-fuchsia-300 dark:to-indigo-300",
-    borderAccent: "border-purple-500/20",
+      "text-blue-600 dark:text-blue-400",
+    borderAccent: "border-blue-500/20",
   },
   emerald: {
     glow: "from-emerald-600/15 via-teal-500/5 to-transparent",
@@ -129,20 +126,23 @@ export function SystemStateShell({
   compact = false,
   showHeader = true,
 }: SystemStateShellProps) {
-  const pathname = usePathname() || "/";
+  const rawPathname = usePathname() || "/";
   const router = useRouter();
   const [copiedTrace, setCopiedTrace] = useState(false);
   const [timestampStr, setTimestampStr] = useState<string>("");
-
-  const resolvedTraceId =
-    traceId || `RSL-${httpCode}-${Math.abs(hashCode(pathname)).toString(16).toUpperCase().slice(0, 6)}`;
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => {
+      setMounted(true);
       setTimestampStr(new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC");
     }, 0);
     return () => clearTimeout(id);
   }, []);
+
+  const pathname = mounted ? rawPathname : "/";
+  const resolvedTraceId =
+    traceId || `RSL-${httpCode}-${Math.abs(hashCode(pathname)).toString(16).toUpperCase().slice(0, 6)}`;
 
   const style = TONE_STYLES[tone];
 
@@ -190,8 +190,8 @@ export function SystemStateShell({
   return (
     <div
       className={`${
-        compact ? "min-h-[calc(100vh-5rem)]" : "min-h-screen"
-      } relative flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased selection:bg-blue-600 selection:text-white overflow-hidden`}
+        compact ? "min-h-[calc(100dvh-5rem)]" : "min-h-dvh"
+      } relative flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased overflow-hidden pt-safe pb-safe`}
     >
       {/* Subtle Ambient Background Grid & Radial Glow */}
       <div
@@ -307,7 +307,7 @@ export function SystemStateShell({
               </div>
 
               <div
-                className={`hidden md:block text-5xl font-black font-mono tracking-tighter bg-gradient-to-br ${style.codeGradient} bg-clip-text text-transparent select-none shrink-0 opacity-90`}
+                className={`hidden md:block text-5xl font-black font-mono tracking-tighter ${style.codeGradient} select-none shrink-0 opacity-90`}
               >
                 {httpCode}
               </div>
@@ -381,7 +381,7 @@ export function SystemStateShell({
                       href={act.href}
                       target={act.external ? "_blank" : undefined}
                       rel={act.external ? "noopener noreferrer" : undefined}
-                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${btnClasses}`}
+                      className={`inline-flex items-center gap-2 px-4 min-h-11 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${btnClasses}`}
                     >
                       {ActIcon && <ActIcon className="w-4 h-4" />}
                       <span>{act.label}</span>
@@ -395,7 +395,7 @@ export function SystemStateShell({
                     key={idx}
                     type="button"
                     onClick={act.onClick}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${btnClasses}`}
+                    className={`inline-flex items-center gap-2 px-4 min-h-11 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${btnClasses}`}
                   >
                     {ActIcon && <ActIcon className="w-4 h-4" />}
                     <span>{act.label}</span>

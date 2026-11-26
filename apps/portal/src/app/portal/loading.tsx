@@ -1,9 +1,5 @@
-import { IosPageLoader } from "@/components/ui/ios-spinner";
+import { WorkspaceRouteSkeleton } from "@/components/ui/workspace-primitives";
 
 export default function PortalLoading() {
-  return (
-    <div className="flex-1 flex items-center justify-center p-8 min-h-[500px]">
-      <IosPageLoader message="Loading Client Portal..." subtext="Syncing your projects, releases, and services" />
-    </div>
-  );
+  return <WorkspaceRouteSkeleton rows={5} cards={4} />;
 }

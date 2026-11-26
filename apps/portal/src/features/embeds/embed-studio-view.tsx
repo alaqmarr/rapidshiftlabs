@@ -307,7 +307,14 @@ export function EmbedStudioView({
   const [previewKey, setPreviewKey] = useState<number>(0);
   const [previewHeight, setPreviewHeight] = useState<number>(380);
 
-  const origin = getSiteOrigin();
+  const [origin, setOrigin] = useState<string>("https://rsl.alaqmar.dev");
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -623,7 +630,7 @@ const { data } = await res.json();`;
       </div>
 
       {/* Independent-Scroll Master-Detail Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-14.5rem)] lg:min-h-[680px] lg:overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-14.5rem)] lg:min-h-[680px] lg:overflow-hidden">
         {/* Left Sticky/Scrollable Catalog Sidebar (4 cols) */}
         <div className="lg:col-span-4 flex flex-col gap-4 lg:h-full lg:overflow-hidden">
           {/* Authentication & Theme Compact Card */}
@@ -907,7 +914,7 @@ const { data } = await res.json();`;
                 theme === "dark" ? "bg-zinc-950/90" : "bg-slate-100/80"
               }`}
             >
-              <div style={{ width: viewportWidth, maxWidth: "100%" }} className="transition-all duration-200">
+              <div style={{ width: viewportWidth, maxWidth: "100%" }} className="transition-[width] duration-200">
                 <iframe
                   key={previewKey}
                   src={previewUrl}

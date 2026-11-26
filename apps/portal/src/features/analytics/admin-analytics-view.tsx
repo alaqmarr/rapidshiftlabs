@@ -783,20 +783,20 @@ export function AnalyticsSuiteDashboard({
           </div>
 
           {/* 3. Repeat Viewers */}
-          <div className="p-3.5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <div className="p-3.5 rounded-xl bg-sky-50/60 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-900/40">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               <span>Repeat Viewers</span>
               <Repeat className="w-3.5 h-3.5" />
             </div>
             <div className="flex items-baseline gap-1.5 mt-1">
-              <span className="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
+              <span className="text-xl sm:text-2xl font-extrabold text-sky-600 dark:text-sky-400 font-mono">
                 {formatCount(repeatVisitors)}
               </span>
-              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300">
                 {repeatRate}%
               </span>
             </div>
-            <div className="text-[11px] text-indigo-600/80 dark:text-indigo-400/80 mt-0.5">
+            <div className="text-[11px] text-sky-600/80 dark:text-sky-400/80 mt-0.5">
               {formatCount(newVisitors)} first-time
             </div>
           </div>
@@ -1018,10 +1018,10 @@ export function AnalyticsSuiteDashboard({
 
                                 <div
                                   style={{ height: `${heightPct}%` }}
-                                  className={`w-full rounded-t-md transition-all ${
+                                  className={`w-full rounded-t-md transition-[height,background-color] ${
                                     val > 0
                                       ? chartMetric === "repeatVisitors"
-                                        ? "bg-indigo-500 group-hover:bg-indigo-400"
+                                        ? "bg-sky-500 group-hover:bg-sky-400"
                                         : "bg-blue-600 group-hover:bg-blue-500"
                                       : "bg-zinc-100 dark:bg-zinc-800"
                                   }`}
@@ -1050,10 +1050,10 @@ export function AnalyticsSuiteDashboard({
               <div>
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                    <Repeat className="w-4 h-4 text-indigo-600" />
+                    <Repeat className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     <span>Audience Loyalty &amp; Repeat Viewers</span>
                   </h2>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
                     {repeatRate}% Returning
                   </span>
                 </div>
@@ -1064,7 +1064,7 @@ export function AnalyticsSuiteDashboard({
                 {/* Split Progress Bar */}
                 <div className="mt-5 space-y-2">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <span className="text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
                       <UserCheck className="w-3.5 h-3.5" />
                       Repeat Viewers ({formatCount(repeatVisitors)})
                     </span>
@@ -1075,13 +1075,13 @@ export function AnalyticsSuiteDashboard({
                   </div>
                   <div className="w-full h-3 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex">
                     <div
-                      className="h-full bg-indigo-600 transition-all"
+                      className="h-full bg-blue-600 transition-[width]"
                       style={{
                         width: `${ov.uniqueVisitors > 0 ? repeatRate : 50}%`,
                       }}
                     />
                     <div
-                      className="h-full bg-emerald-500 transition-all"
+                      className="h-full bg-emerald-500 transition-[width]"
                       style={{
                         width: `${ov.uniqueVisitors > 0 ? 100 - repeatRate : 50}%`,
                       }}
@@ -1108,7 +1108,7 @@ export function AnalyticsSuiteDashboard({
 
               <button
                 onClick={() => setActiveTab("visitors")}
-                className="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Inspect Full User Visit History</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1211,7 +1211,7 @@ export function AnalyticsSuiteDashboard({
             <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-indigo-600" />
+                  <MapPin className="w-4 h-4 text-blue-600" />
                   <span>Geographic Locations</span>
                 </h3>
                 <span className="text-[11px] text-zinc-400 font-mono">Countries</span>
@@ -1232,13 +1232,13 @@ export function AnalyticsSuiteDashboard({
                           <span className="text-zinc-800 dark:text-zinc-200 truncate font-medium">
                             {getCountryFlag(c.key)} {getCountryLabel(c.key)}
                           </span>
-                          <span className="font-mono font-bold text-zinc-900 dark:text-white shrink-0">
+                          <span className="font-mono font-bold tabular-nums text-zinc-900 dark:text-white shrink-0">
                             {formatCount(c.count)}
                           </span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-indigo-500"
+                            className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -1260,7 +1260,7 @@ export function AnalyticsSuiteDashboard({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                <Repeat className="w-4 h-4 text-indigo-600" />
+                <Repeat className="w-4 h-4 text-blue-600" />
                 <span>User Visit History &amp; Repeat Viewer Session Explorer</span>
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
@@ -1295,9 +1295,9 @@ export function AnalyticsSuiteDashboard({
                   <button
                     key={f.id}
                     onClick={() => setVisitorFilter(f.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       visitorFilter === f.id
-                        ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
+                        ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900"
                     }`}
                   >
@@ -1357,7 +1357,7 @@ export function AnalyticsSuiteDashboard({
 
                         {/* Repeat vs New Badge */}
                         {session.isRepeatViewer ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                             <Repeat className="w-3 h-3" />
                             <span>Repeat Viewer · Visit #{session.visitNumber}</span>
                           </span>
@@ -1513,7 +1513,7 @@ export function AnalyticsSuiteDashboard({
             <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Globe2 className="w-4 h-4 text-indigo-600" />
+                  <Globe2 className="w-4 h-4 text-blue-600" />
                   <span>Visitor Countries</span>
                 </h3>
                 <span className="text-xs text-zinc-400">ISO Country Resolution</span>
@@ -1527,17 +1527,17 @@ export function AnalyticsSuiteDashboard({
                     const pct = Math.round((c.count / max) * 100);
                     return (
                       <div key={c.key} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate">
                             {getCountryFlag(c.key)} {getCountryLabel(c.key)}
                           </span>
-                          <span className="font-mono font-bold text-zinc-900 dark:text-white">
+                          <span className="font-mono font-bold tabular-nums text-zinc-900 dark:text-white shrink-0">
                             {formatCount(c.count)}
                           </span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-indigo-500"
+                            className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -1648,11 +1648,11 @@ export function AnalyticsSuiteDashboard({
                     </div>
                   ))}
                   {utmCampaigns.slice(0, 4).map((u) => (
-                    <div key={`cmp-${u.key}`} className="flex items-center justify-between text-xs">
-                      <span className="font-mono text-indigo-700 dark:text-indigo-400">
+                    <div key={`cmp-${u.key}`} className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-mono text-blue-700 dark:text-blue-400 truncate">
                         campaign: {u.key}
                       </span>
-                      <span className="font-mono font-bold">{u.count}</span>
+                      <span className="font-mono font-bold tabular-nums shrink-0">{u.count}</span>
                     </div>
                   ))}
                 </div>
@@ -1910,7 +1910,7 @@ export function AnalyticsSuiteDashboard({
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 mb-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 mb-1">
                   <Sparkles className="w-3 h-3" />
                   <span>Live Analytics Embed Widget</span>
                 </div>
@@ -1983,7 +1983,7 @@ export function AnalyticsSuiteDashboard({
                       <span>{copiedKey === "iframe" ? "Copied!" : "Copy Iframe"}</span>
                     </button>
                   </div>
-                  <pre className="p-3 rounded-xl bg-zinc-950 text-indigo-300 font-mono text-[11px] overflow-x-auto border border-zinc-800">
+                  <pre className="p-3 rounded-xl bg-zinc-950 text-blue-300 font-mono text-[11px] overflow-x-auto border border-zinc-800">
                     <code>{iframeEmbedSnippet}</code>
                   </pre>
                 </div>

@@ -917,10 +917,10 @@ export function ClientDetailView({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       {/* Client Workspace Action Header */}
       <div className="border-b border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 backdrop-blur">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <Link
               href="/admin/clients"
@@ -1380,7 +1380,7 @@ export function ClientDetailView({
                     <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.monitoring?.score ?? 100}%</span>
                   </div>
                   <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${healthReport?.factors?.monitoring?.score ?? 100}%` }} />
+                    <div className="h-full bg-blue-600 rounded-full transition-[width]" style={{ width: `${healthReport?.factors?.monitoring?.score ?? 100}%` }} />
                   </div>
                   <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.monitoring?.details || "Endpoints active"}</div>
                 </div>
@@ -1392,7 +1392,7 @@ export function ClientDetailView({
                     <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.support?.score ?? 100}%</span>
                   </div>
                   <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-purple-600 rounded-full" style={{ width: `${healthReport?.factors?.support?.score ?? 100}%` }} />
+                    <div className="h-full bg-sky-500 rounded-full transition-[width]" style={{ width: `${healthReport?.factors?.support?.score ?? 100}%` }} />
                   </div>
                   <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.support?.details || "SLA compliance active"}</div>
                 </div>
@@ -1587,7 +1587,7 @@ export function ClientDetailView({
                       </div>
                       <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${
+                          className={`h-full rounded-full transition-[width] ${
                             primaryClientTenure.isExpired
                               ? "bg-rose-500"
                               : primaryClientTenure.isExpiringSoon
@@ -1636,7 +1636,7 @@ export function ClientDetailView({
               </div>
               <button
                 onClick={openNewContractModal}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New Contract / Tenure
@@ -1675,13 +1675,17 @@ export function ClientDetailView({
                           <tr key={c.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
                             <td className="py-3 px-4">
                               <div className="font-mono font-semibold text-zinc-900 dark:text-white">{c.code}</div>
-                              {c.title && <div className="text-[11px] text-zinc-500 truncate max-w-[200px]">{c.title}</div>}
+                              {c.title && (
+                                <div className="text-[11px] text-zinc-500 truncate max-w-[200px]" title={c.title}>
+                                  {c.title}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 px-4">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase whitespace-nowrap ${
                                   t.isOneTime
-                                    ? "bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800"
+                                    ? "bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800"
                                     : "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800"
                                 }`}
                               >

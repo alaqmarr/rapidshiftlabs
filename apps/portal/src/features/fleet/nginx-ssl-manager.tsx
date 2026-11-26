@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
+import { ConfirmActionDialog } from "@/components/ui/motion-primitives";
 import type { SerializedProcess, ClientOption } from "./server-manager";
 
 interface NginxSite {
@@ -210,11 +211,12 @@ export function NginxSslManager({
   const [inspectEditedRaw, setInspectEditedRaw] = useState("");
   const [isSavingRawEdit, setIsSavingRawEdit] = useState(false);
 
-  // Nginx Logs Drawer
+  // Nginx Logs Drawer & Destructive Confirmation State
   const [logsDrawerOpen, setLogsDrawerOpen] = useState(false);
   const [logType, setLogType] = useState<"error" | "access">("error");
   const [logsText, setLogsText] = useState("");
   const [loadingLogs, setLoadingLogs] = useState(false);
+  const [pendingDeleteSite, setPendingDeleteSite] = useState<NginxSite | null>(null);
 
   const loadNginxStatus = useCallback(async (isRefresh = false) => {
     if (isRefresh) setLoading(true);
@@ -467,10 +469,13 @@ export function NginxSslManager({
     }
   }
 
-  async function handleDeleteSite(site: NginxSite) {
-    if (!window.confirm(`Remove Nginx virtual host '${site.filename}' (${site.domains.join(", ")}) from ${serverName}?`)) {
-      return;
-    }
+  function handleDeleteSite(site: NginxSite) {
+    setPendingDeleteSite(site);
+  }
+
+  async function executeDeleteSite() {
+    if (!pendingDeleteSite) return;
+    const site = pendingDeleteSite;
     setActionSiteName(site.filename);
     try {
       const res = await fetch(
@@ -479,6 +484,7 @@ export function NginxSslManager({
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to remove site");
+      setPendingDeleteSite(null);
       showSuccess("Site Removed", `Removed '${site.filename}' and reloaded Nginx.`);
       void loadNginxStatus();
     } catch (err: any) {
@@ -745,7 +751,7 @@ export function NginxSslManager({
                     </div>
                     <div className="flex items-center gap-2 text-[10px] text-zinc-400">
                       {site.websocketsEnabled && (
-                        <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
                           WS/SSE
                         </span>
                       )}
@@ -823,8 +829,16 @@ export function NginxSslManager({
           MODAL 1: ZERO-CODE DOMAIN & REVERSE PROXY LINKER + DIRECT SSL
          ===================================================================== */}
       {isWizardOpen && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSavingSite) setIsWizardOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !isSavingSite) setIsWizardOpen(false);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-5 sm:p-6 pb-safe shadow-2xl space-y-5 sm:my-8 max-h-[90dvh] overflow-y-auto scroll-contain">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
               <div>
                 <h3 className="font-steel font-bold text-base text-zinc-900 dark:text-white flex items-center gap-2">
@@ -837,6 +851,7 @@ export function NginxSslManager({
               </div>
               <button
                 type="button"
+                aria-label="Close Nginx wizard"
                 onClick={() => setIsWizardOpen(false)}
                 className="text-zinc-400 hover:text-white cursor-pointer"
               >
@@ -1328,18 +1343,26 @@ export function NginxSslManager({
           MODAL 3: VIEW / EDIT NGINX CONFIG BLOCK
          ===================================================================== */}
       {inspectSite && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <div>
-                <h3 className="font-steel font-bold text-base text-white">
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSavingRawEdit) setInspectSite(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !isSavingRawEdit) setInspectSite(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-5 sm:p-6 pb-safe shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto scroll-contain">
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3 gap-3">
+              <div className="min-w-0">
+                <h3 className="font-steel font-bold text-base text-white truncate">
                   /etc/nginx/sites-available/{inspectSite.filename}
                 </h3>
                 <p className="text-[11px] font-tech text-zinc-400">
-                  Protected by automatic backup &amp; <code className="text-emerald-400">nginx -t</code> syntax rollback
+                  Protected by automatic backup &amp; <code className="text-emerald-400">nginx -t</code> syntax rollback · Press <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono text-[10px]">Ctrl/⌘+Enter</kbd> to apply
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1347,13 +1370,14 @@ export function NginxSslManager({
                     setCopiedId("raw");
                     setTimeout(() => setCopiedId(null), 1500);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-tech inline-flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-tech inline-flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   {copiedId === "raw" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  Copy
+                  {copiedId === "raw" ? "Copied" : "Copy"}
                 </button>
                 <button
                   type="button"
+                  aria-label="Close Nginx config modal"
                   onClick={() => setInspectSite(null)}
                   className="text-zinc-400 hover:text-white cursor-pointer"
                 >
@@ -1366,14 +1390,20 @@ export function NginxSslManager({
               rows={16}
               value={inspectEditedRaw}
               onChange={(e) => setInspectEditedRaw(e.target.value)}
-              className="w-full p-4 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) {
+                  e.preventDefault();
+                  if (!isSavingRawEdit) void handleSaveRawSiteEdit();
+                }
+              }}
+              className="w-full p-4 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 scroll-contain"
             />
 
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setInspectSite(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 text-xs font-tech font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 text-xs font-tech font-semibold cursor-pointer hover:bg-zinc-800 transition-colors"
               >
                 Cancel
               </button>
@@ -1381,7 +1411,7 @@ export function NginxSslManager({
                 type="button"
                 disabled={isSavingRawEdit}
                 onClick={handleSaveRawSiteEdit}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-tech font-bold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-tech font-bold cursor-pointer disabled:opacity-50 transition-colors"
               >
                 {isSavingRawEdit ? <IosSpinner size="xs" className="text-white" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                 Validate (`nginx -t`) &amp; Reload
@@ -1431,7 +1461,7 @@ export function NginxSslManager({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 font-mono text-[11px] text-zinc-300 whitespace-pre-wrap">
+            <div className="flex-1 overflow-y-auto scroll-contain p-4 font-mono text-[11px] text-zinc-300 whitespace-pre-wrap">
               {loadingLogs ? (
                 <div className="py-12 text-center">
                   <IosSpinner size="md" className="mx-auto text-blue-500" />
@@ -1443,6 +1473,23 @@ export function NginxSslManager({
           </div>
         </div>
       )}
+
+      {/* Non-blocking Hold-to-Confirm Site Deletion Dialog */}
+      <ConfirmActionDialog
+        open={Boolean(pendingDeleteSite)}
+        title={pendingDeleteSite ? `Remove Virtual Host '${pendingDeleteSite.filename}'?` : "Remove Virtual Host?"}
+        description={
+          pendingDeleteSite
+            ? `This removes '${pendingDeleteSite.filename}' (${pendingDeleteSite.domains.join(", ")}) from Nginx sites-enabled/available on ${serverName} and reloads Nginx.`
+            : ""
+        }
+        confirmLabel="Remove Site"
+        holdToConfirm={true}
+        tone="danger"
+        loading={Boolean(pendingDeleteSite && actionSiteName === pendingDeleteSite.filename)}
+        onConfirm={executeDeleteSite}
+        onCancel={() => setPendingDeleteSite(null)}
+      />
     </div>
   );
 }

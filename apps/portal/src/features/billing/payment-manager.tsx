@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { sileo } from "sileo";
 import {
   CreditCard,
   Plus,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
+import { SwipeableModalShell } from "@/components/ui/motion-primitives";
 import { formatDate, formatCurrency } from "@/lib/format";
 
 export interface PaymentItem {
@@ -62,7 +64,6 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "amount_desc" | "amount_asc">("date_desc");
   const [selectedReceipt, setSelectedReceipt] = useState<PaymentItem | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   // Record Payment Modal
   const [showModal, setShowModal] = useState(false);
@@ -77,8 +78,11 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
   }));
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const refreshPayments = async () => {
@@ -280,7 +284,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
       case "neft":
       case "rtgs":
       case "bank_transfer":
-        return "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800";
+        return "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800";
       case "card":
         return "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800";
       default:
@@ -289,26 +293,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      {/* Toast */}
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg border shadow-lg text-sm transition-all ${
-            toast.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-100 border-emerald-200 dark:border-emerald-800"
-              : "bg-red-50 dark:bg-red-950/80 text-red-900 dark:text-red-100 border-red-200 dark:border-red-800"
-          }`}
-          data-testid="toast-notification"
-        >
-          {toast.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
-
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       {/* Main Container */}
       <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
         {/* Page Action Header */}
@@ -382,7 +367,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
           <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
             <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
               <span>Average Ticket Size</span>
-              <BarChart3 className="w-4 h-4 text-indigo-500" />
+              <BarChart3 className="w-4 h-4 text-blue-500" />
             </div>
             <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums">
               {formatCurrency(avgPaymentMinor)}
@@ -598,21 +583,27 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
       </main>
 
       {/* Payment Receipt Inspector Modal */}
-      {selectedReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xl space-y-5">
+      <SwipeableModalShell
+        open={Boolean(selectedReceipt)}
+        onClose={() => setSelectedReceipt(null)}
+        maxWidthClass="max-w-md"
+      >
+        {selectedReceipt && (
+          <div className="p-5 sm:p-6 overflow-y-auto scroll-contain space-y-5">
             <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div>
                 <span className="text-[10px] font-tech uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
                   Verified Remittance Receipt
                 </span>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white mt-0.5 font-mono">
+                <h3 className="text-base font-bold text-zinc-900 dark:text-white mt-0.5 font-mono tabular-nums">
                   {selectedReceipt.id}
                 </h3>
               </div>
               <button
+                type="button"
+                aria-label="Close payment receipt modal"
                 onClick={() => setSelectedReceipt(null)}
-                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -620,7 +611,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
 
             <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50 text-center">
               <span className="text-xs text-zinc-500 block">Amount Settled</span>
-              <span className="text-2xl font-bold font-tech text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+              <span className="text-2xl font-bold font-tech tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5 block">
                 {formatCurrency(selectedReceipt.amountMinor)}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 mt-1 font-medium">
@@ -670,7 +661,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print Voucher</span>
@@ -679,20 +670,25 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
                 href={`/api/v1/billing/invoices/${selectedReceipt.invoiceId}/pdf`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Invoice PDF</span>
               </a>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </SwipeableModalShell>
 
       {/* Record Payment Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <SwipeableModalShell
+        open={showModal}
+        onClose={() => {
+          if (!submitting) setShowModal(false);
+        }}
+        maxWidthClass="max-w-lg"
+      >
+        <div className="p-5 sm:p-6 overflow-y-auto scroll-contain space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -706,8 +702,10 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close record payment modal"
                 onClick={() => setShowModal(false)}
-                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition"
+                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -861,9 +859,8 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
                 </button>
               </div>
             </form>
-          </div>
         </div>
-      )}
+      </SwipeableModalShell>
     </div>
   );
 }

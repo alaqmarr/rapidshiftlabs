@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sileo } from "sileo";
 import Link from "next/link";
 import {
   Settings,
@@ -87,7 +88,6 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
   const { showSuccess, showError } = useAlert();
   const [activeTab, setActiveTab] = useState<"company" | "email" | "numbering" | "github">("company");
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showGitHubToken, setShowGitHubToken] = useState(false);
 
@@ -130,8 +130,11 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
   }>({});
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -304,26 +307,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
   ).padStart(4, "0")}`;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      {/* Toast */}
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg border shadow-lg text-sm transition-all ${
-            toast.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-100 border-emerald-200 dark:border-emerald-800"
-              : "bg-red-50 dark:bg-red-950/80 text-red-900 dark:text-red-100 border-red-200 dark:border-red-800"
-          }`}
-          data-testid="toast-notification"
-        >
-          {toast.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          ) : (
-            <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
-
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       {/* Main Container */}
       <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
         {/* Page Action Header */}

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { sileo } from "sileo";
 import { Copy, Check, Code2, Globe, Database, BarChart3, ShieldCheck } from "lucide-react";
 import { getSiteOrigin } from "@/lib/site-url";
 
@@ -9,8 +10,14 @@ export function DocsQuickstartTabs() {
     "webcomponent" | "iframe" | "data-api" | "tracker" | "gate"
   >("webcomponent");
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("https://rsl.alaqmar.dev");
 
-  const origin = getSiteOrigin();
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   const snippets = {
     webcomponent: {
@@ -108,12 +115,13 @@ export default async function proxy(req: NextRequest) {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(active.code);
       setCopied(true);
+      sileo.success({ title: "Code snippet copied" });
       setTimeout(() => setCopied(false), 2000);
     }
   };
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+    <div className="min-w-0 max-w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
       {/* Top Tab Bar */}
       <div className="px-4 sm:px-6 pt-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-3 sm:pb-0 no-scrollbar">

@@ -103,7 +103,7 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
       : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-dvh bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 pb-safe">
       <DocsHeader />
 
       <div className="max-w-7xl mx-auto py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
@@ -130,6 +130,7 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
                     <Link
                       key={s}
                       href={`/docs/${s}`}
+                      aria-current={isActive ? "page" : undefined}
                       className={`block px-3 py-2 text-xs rounded-xl transition-colors ${
                         isActive
                           ? "bg-blue-600 text-white font-bold shadow-xs"
@@ -153,8 +154,8 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
             </div>
 
             {/* Quick Universal Key & API Box */}
-            <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 space-y-3 text-xs">
-              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold">
+            <div className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 p-4 space-y-3 text-xs">
+              <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold">
                 <Key className="w-4 h-4" />
                 <span>Need an API Key?</span>
               </div>
@@ -164,14 +165,14 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
               <div className="flex flex-col gap-1.5 pt-1">
                 <Link
                   href="/portal/api-keys"
-                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition"
+                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors"
                 >
                   <span>Generate Universal Key</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   href="/docs/api"
-                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-50 dark:hover:bg-zinc-800 transition"
+                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-zinc-900 text-blue-700 dark:text-blue-300 font-semibold hover:bg-blue-50 dark:hover:bg-zinc-800 transition-colors"
                 >
                   <span>Open REST API Explorer</span>
                   <BookOpen className="w-3.5 h-3.5" />

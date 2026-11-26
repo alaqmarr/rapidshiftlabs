@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -111,6 +111,15 @@ export function PortalShell({
     }
   };
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   const currentItem = ALL_CLIENT_NAV_ITEMS.find((item) =>
     item.href === "/portal"
       ? pathname === "/portal"
@@ -118,19 +127,25 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased selection:bg-blue-500 selection:text-white">
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased">
+      <a href="#main-content" className="skip-to-content">
+        Skip to main content
+      </a>
+
       {/* Top Application Shell Header */}
-      <header className="sticky top-0 z-50 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl shadow-xs transition-colors">
+      <header className="sticky top-0 z-50 pt-safe border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl shadow-xs transition-colors">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-          <div className="h-16 flex items-center justify-between gap-4">
+          <div className="h-16 flex items-center justify-between gap-3 sm:gap-4">
             {/* Left: Brand + Org Context */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {/* Mobile menu trigger */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:outline-hidden"
-                aria-label="Toggle navigation"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="portal-mobile-drawer"
+                className="lg:hidden min-w-11 min-h-11 flex items-center justify-center rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -232,10 +247,11 @@ export function PortalShell({
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-all ${
+                        aria-current={isActive ? "page" : undefined}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
                           isActive
                             ? "bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shadow-xs ring-1 ring-blue-500/20 font-semibold"
-                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50"
+                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
                         }`}
                       >
                         <Icon className={`w-3.5 h-3.5 ${isActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
@@ -251,13 +267,18 @@ export function PortalShell({
 
         {/* Mobile Navigation Drawer with Segregated Categories */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
+          <div
+            id="portal-mobile-drawer"
+            role="navigation"
+            aria-label="Mobile Client Portal Navigation"
+            className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-4 space-y-4 max-h-[calc(100dvh-4.5rem)] overflow-y-auto scroll-contain pb-safe"
+          >
             {SEGREGATED_CLIENT_NAV.map((group) => (
-              <div key={group.category} className="space-y-1.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-2">
+              <div key={group.category} className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-2">
                   {group.category}
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const isActive =
@@ -269,15 +290,16 @@ export function PortalShell({
                       <Link
                         key={item.href}
                         href={item.href}
+                        aria-current={isActive ? "page" : undefined}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition ${
+                        className={`flex items-center gap-2.5 px-3 min-h-11 rounded-xl text-xs font-medium transition-colors ${
                           isActive
                             ? "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200 dark:border-blue-800"
-                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent"
                         }`}
                       >
-                        <Icon className="w-4 h-4 text-blue-500" />
-                        <span>{item.label}</span>
+                        <Icon className="w-4 h-4 text-blue-500 shrink-0" />
+                        <span className="truncate">{item.label}</span>
                       </Link>
                     );
                   })}
@@ -289,12 +311,12 @@ export function PortalShell({
       </header>
 
       {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col w-full">
+      <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full focus:outline-none">
         {children}
       </div>
 
       {/* Modern Compact Footer */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 py-4 mt-auto">
+      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 py-4 pb-safe mt-auto">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-zinc-700 dark:text-zinc-300">RapidShift Client Service Layer</span>

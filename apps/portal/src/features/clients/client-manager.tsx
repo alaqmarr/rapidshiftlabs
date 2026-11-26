@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { sileo } from "sileo";
 import {
   Users,
   Plus,
@@ -44,6 +45,7 @@ import {
   getCurrencySymbol,
 } from "@/lib/currency";
 import { formatDate } from "@/lib/format";
+import { formatInitials } from "@/lib/format-initials";
 import {
   calculateContractTenure,
   addTenurePresetToDate,
@@ -131,7 +133,6 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
   const [credentialMode, setCredentialMode] = useState<"direct" | "invite">("direct");
   const [showPassword, setShowPassword] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Credentials creation modal form
@@ -236,8 +237,11 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
   });
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const generateStrongPassword = () => {
@@ -665,13 +669,13 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       {/* Page Title & Metrics Header */}
       <div className="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-xs">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-600/20 ring-1 ring-white/20 shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-600/20 ring-1 ring-white/20 shrink-0">
                 <Users className="w-6 h-6" />
               </div>
               <div>
@@ -750,8 +754,118 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
           </span>
         </div>
 
-        {/* Clients Table */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+        {/* Mobile Client Cards (< md) */}
+        <div className="md:hidden space-y-3" data-testid="clients-mobile-cards">
+          {filteredClients.length === 0 ? (
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 text-center space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
+                <Users className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {search.trim() ? `No organizations match "${search.trim()}"` : "No client organizations yet"}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {search.trim()
+                    ? "Try adjusting your search term or clear the filter to view all clients."
+                    : "Onboard your first organization to configure contracts, billing, and portal access."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            filteredClients.map((client) => {
+              const cTenure = client.activeContract
+                ? calculateContractTenure({
+                    billingCycle: client.activeContract.billingCycle,
+                    validFrom: client.activeContract.validFrom,
+                    validTo: client.activeContract.validTo,
+                    amountMinor: client.activeContract.amountMinor,
+                    anchorDay: client.activeContract.anchorDay,
+                    status: client.activeContract.status,
+                  })
+                : null;
+              return (
+                <div
+                  key={`mobile-${client.id}`}
+                  onClick={() => setSelectedClient(client)}
+                  className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-3 shadow-xs cursor-pointer active:scale-[0.99] transition-transform"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center font-bold text-xs text-blue-700 dark:text-blue-300 shrink-0">
+                        {formatInitials(client.name, "C")}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-zinc-900 dark:text-zinc-100 truncate" title={client.name}>
+                          {client.name}
+                        </div>
+                        <div className="text-[11px] text-zinc-400 font-mono truncate">{client.slug}</div>
+                      </div>
+                    </div>
+                    <span className="font-bold text-xs font-mono tabular-nums text-zinc-800 dark:text-zinc-200 shrink-0">
+                      {client.healthScore ?? 100}%
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold capitalize ${
+                        client.entitlementAllowed !== false
+                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                          : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                      }`}
+                    >
+                      {client.entitlementStatus || "Active"}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-semibold uppercase">
+                      {client.billingMode === "gst" ? "GST" : "Non-GST"}
+                    </span>
+                    {cTenure && client.activeContract && (
+                      <span className="font-mono font-semibold tabular-nums text-zinc-700 dark:text-zinc-200">
+                        {formatCurrency(client.activeContract.amountMinor, client.activeContract.currency)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                    <Link
+                      href={`/admin/clients/${client.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+                    >
+                      <span>Workspace</span>
+                      <ExternalLink className="w-3 h-3 opacity-80" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenEntitlement(client);
+                      }}
+                      className="px-2.5 py-2 rounded-lg text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 cursor-pointer"
+                    >
+                      Gate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenEdit(client);
+                      }}
+                      className="p-2 rounded-lg text-zinc-500 bg-zinc-100 dark:bg-zinc-800 cursor-pointer"
+                      aria-label={`Edit ${client.name}`}
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Clients Table (Desktop >= md) */}
+        <div className="hidden md:block bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm" data-testid="clients-table">
               <thead>
@@ -770,8 +884,42 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                 {filteredClients.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="py-12 text-center text-zinc-400">
-                      No clients found. Click &quot;New Client&quot; to onboard an organization.
+                    <td colSpan={9} className="py-12 px-6 text-center">
+                      <div className="max-w-sm mx-auto space-y-3">
+                        <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
+                          <Users className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                            {search.trim() ? `No organizations match "${search.trim()}"` : "No client organizations yet"}
+                          </p>
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                            {search.trim()
+                              ? "Try adjusting your search term or clear the filter to view all clients."
+                              : "Onboard your first organization to configure contracts, billing, and portal access."}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-center gap-2 pt-1">
+                          {search.trim() ? (
+                            <button
+                              type="button"
+                              onClick={() => setSearch("")}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                            >
+                              Clear Search
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setShowCreateModal(true)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Onboard Client</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -794,19 +942,20 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       data-testid={`client-row-${client.id}`}
                     >
                       <td className="py-4 px-6">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center font-bold text-xs text-blue-700 dark:text-blue-300 shrink-0 shadow-2xs">
-                            {client.name.slice(0, 2).toUpperCase()}
+                            {formatInitials(client.name, "C")}
                           </div>
-                          <div>
+                          <div className="min-w-0 max-w-[220px]">
                             <Link
                               href={`/admin/clients/${client.id}`}
                               onClick={(e) => e.stopPropagation()}
-                              className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition"
+                              title={client.name}
+                              className="block font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate"
                             >
                               {client.name}
                             </Link>
-                            <div className="text-xs text-zinc-400 font-mono mt-0.5">{client.slug}</div>
+                            <div className="text-xs text-zinc-400 font-mono mt-0.5 truncate">{client.slug}</div>
                           </div>
                         </div>
                       </td>
@@ -848,7 +997,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                                   cTenure.isOneTime
-                                    ? "bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800"
+                                    ? "bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800"
                                     : "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800"
                                 }`}
                               >
@@ -1022,13 +1171,20 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Create Client Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setShowCreateModal(false);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <h3 className="font-semibold text-lg">Onboard New Client</h3>
               <button
+                type="button"
+                aria-label="Close onboard client modal"
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-5 h-5 text-zinc-400" />
               </button>
@@ -1045,7 +1201,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   placeholder="e.g. Acme Innovations Pvt Ltd"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   data-testid="create-client-name"
                 />
               </div>
@@ -1240,7 +1396,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
               <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3">
                 <h4 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">Primary Contact</h4>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-zinc-500 mb-1">Contact Name</label>
                     <input
@@ -1248,7 +1404,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       placeholder="Jane Doe"
                       value={formData.contactName}
                       onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
@@ -1258,7 +1414,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       placeholder="jane@client.com"
                       value={formData.contactEmail}
                       onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1279,7 +1435,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           portalPassword: checked && !formData.portalPassword ? generateStrongPassword() : formData.portalPassword,
                         });
                       }}
-                      className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                      className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span>Provision Client Portal Login Access</span>
                   </label>
@@ -1298,9 +1454,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                             portalPassword: formData.portalPassword || generateStrongPassword(),
                           });
                         }}
-                        className={`py-1.5 px-2 rounded-md font-medium text-xs flex items-center justify-center gap-1.5 border transition ${
+                        className={`py-1.5 px-2 rounded-md font-medium text-xs flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                           formData.credentialMode === "direct"
-                            ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                             : "bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
                         }`}
                       >
@@ -1311,9 +1467,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, credentialMode: "invite" })}
-                        className={`py-1.5 px-2 rounded-md font-medium text-xs flex items-center justify-center gap-1.5 border transition ${
+                        className={`py-1.5 px-2 rounded-md font-medium text-xs flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                           formData.credentialMode === "invite"
-                            ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                            ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                             : "bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
                         }`}
                       >
@@ -1329,7 +1485,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           <button
                             type="button"
                             onClick={() => setFormData({ ...formData, portalPassword: generateStrongPassword() })}
-                            className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
+                            className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
                           >
                             <Sparkles className="w-3 h-3" />
                             Regenerate
@@ -1341,7 +1497,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           value={formData.portalPassword}
                           onChange={(e) => setFormData({ ...formData, portalPassword: e.target.value })}
                           placeholder="e.g. RSL-8xK9!mQ2#vL"
-                          className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                         <p className="text-[10px] text-zinc-400 mt-1">
                           Password will be displayed immediately after onboarding so you can copy and share it.
@@ -1365,7 +1521,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                         onChange={(e) =>
                           setFormData({ ...formData, createInitialContract: e.target.checked })
                         }
-                        className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
                       />
                       Configure Initial Contract &amp; Engagement Tenure
                     </label>
@@ -1381,7 +1537,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                         <label className="block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                           Engagement Type (One-Time vs. Date Range) *
                         </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() =>
@@ -1390,16 +1546,16 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                                 contract: { ...formData.contract, isOneTime: false },
                               })
                             }
-                            className={`py-2 px-2.5 rounded-lg font-semibold text-xs flex flex-col items-start border transition cursor-pointer ${
+                            className={`py-2 px-2.5 rounded-lg font-semibold text-xs flex flex-col items-start border transition-colors cursor-pointer ${
                               !formData.contract.isOneTime
-                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                                 : "bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
                             }`}
                           >
                             <span>Recurring / Date Range</span>
                             <span
                               className={`text-[10px] font-normal mt-0.5 ${
-                                !formData.contract.isOneTime ? "text-indigo-100" : "text-zinc-400"
+                                !formData.contract.isOneTime ? "text-blue-100" : "text-zinc-400"
                               }`}
                             >
                               Calculate tenure from date range
@@ -1414,16 +1570,16 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                                 contract: { ...formData.contract, isOneTime: true },
                               })
                             }
-                            className={`py-2 px-2.5 rounded-lg font-semibold text-xs flex flex-col items-start border transition cursor-pointer ${
+                            className={`py-2 px-2.5 rounded-lg font-semibold text-xs flex flex-col items-start border transition-colors cursor-pointer ${
                               formData.contract.isOneTime
-                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                                ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                                 : "bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700"
                             }`}
                           >
                             <span>One-Time Engagement</span>
                             <span
                               className={`text-[10px] font-normal mt-0.5 ${
-                                formData.contract.isOneTime ? "text-indigo-100" : "text-zinc-400"
+                                formData.contract.isOneTime ? "text-blue-100" : "text-zinc-400"
                               }`}
                             >
                               Single project / milestone
@@ -1583,9 +1739,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       )}
 
                       {/* Live Calculated Tenure Banner */}
-                      <div className="p-2.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/50 flex items-center justify-between text-[11px]">
+                      <div className="p-2.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/50 flex items-center justify-between text-[11px]">
                         <div>
-                          <div className="font-bold text-indigo-950 dark:text-indigo-200">
+                          <div className="font-bold text-blue-950 dark:text-blue-200">
                             Calculated Tenure: {onboardingTenure.tenureLabel}
                           </div>
                           <div className="text-zinc-500 dark:text-zinc-400">
@@ -1594,7 +1750,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                         </div>
                         <div className="text-right">
                           <div className="text-[10px] text-zinc-500">Total Value (TCV)</div>
-                          <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                          <div className="font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                             {formatCurrency(onboardingTenure.totalContractValueMinor, formData.currency)}
                           </div>
                         </div>
@@ -1608,14 +1764,14 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                  className="px-4 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer"
                   data-testid="submit-create-client"
                 >
                   {submitting ? "Creating..." : "Create Client"}
@@ -1628,16 +1784,23 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Edit Client Modal */}
       {editingClient && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setEditingClient(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <div className="flex items-center gap-2">
-                <Building className="w-5 h-5 text-indigo-600" />
+                <Building className="w-5 h-5 text-blue-600" />
                 <h3 className="font-semibold text-lg">Edit Client Organization</h3>
               </div>
               <button
+                type="button"
+                aria-label="Close edit client modal"
                 onClick={() => setEditingClient(null)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-5 h-5 text-zinc-400" />
               </button>
@@ -1653,7 +1816,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   required
                   value={editFormData.name}
                   onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   data-testid="edit-client-name"
                 />
               </div>
@@ -1665,7 +1828,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                     type="text"
                     value={editFormData.slug}
                     onChange={(e) => setEditFormData({ ...editFormData, slug: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -1675,7 +1838,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   <select
                     value={editFormData.status}
                     onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value as "active" | "inactive" | "suspended" })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -1690,7 +1853,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   <select
                     value={editFormData.billingMode}
                     onChange={(e) => setEditFormData({ ...editFormData, billingMode: e.target.value as "gst" | "non_gst" })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="non_gst">Non-GST</option>
                     <option value="gst">GST (18%)</option>
@@ -1702,7 +1865,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                     type="text"
                     value={editFormData.gstin}
                     onChange={(e) => setEditFormData({ ...editFormData, gstin: e.target.value.toUpperCase() })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono uppercase"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono uppercase"
                   />
                 </div>
               </div>
@@ -1714,7 +1877,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                     type="text"
                     value={editFormData.city}
                     onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
@@ -1723,7 +1886,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                     type="text"
                     value={editFormData.state}
                     onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -1732,14 +1895,14 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <button
                   type="button"
                   onClick={() => setEditingClient(null)}
-                  className="px-4 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                  className="px-4 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer inline-flex items-center gap-2"
+                  className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2"
                   data-testid="submit-edit-client"
                 >
                   {submitting ? (
@@ -1947,13 +2110,13 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       <div key={u.id} className="p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-800/30">
                         <div>
                           <div className="font-medium flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100">
-                            <Key className="w-3.5 h-3.5 text-indigo-500" />
+                            <Key className="w-3.5 h-3.5 text-blue-500" />
                             {u.name}
-                            <span className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 px-1.5 py-0.2 rounded text-[10px] font-mono">
+                            <span className="bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 px-1.5 py-0.2 rounded text-[10px] font-mono">
                               {u.role === "client_admin" ? "Admin" : "Member"}
                             </span>
                           </div>
-                          <div className="text-zinc-500 mt-0.5 font-mono text-[11px]">{u.email}</div>
+                          <div className="text-zinc-500 mt-0.5 font-mono text-[11px] [overflow-wrap:anywhere]">{u.email}</div>
                         </div>
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
                           {u.status}
@@ -1978,7 +2141,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       setShowPassword(true);
                       setShowCredentialsModal(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-2.5 rounded-lg text-xs font-medium transition cursor-pointer shadow-sm"
+                    className="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white py-2 px-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer shadow-sm"
                     data-testid="create-credentials-direct-btn"
                   >
                     <Key className="w-3.5 h-3.5" />
@@ -1997,7 +2160,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       });
                       setShowCredentialsModal(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 py-2 px-2.5 rounded-lg text-xs font-medium transition cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 py-2 px-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                     data-testid="send-invite-btn"
                   >
                     <Mail className="w-3.5 h-3.5" />
@@ -2012,16 +2175,23 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Create Credentials / Invite Modal */}
       {showCredentialsModal && selectedClient && (
-        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setShowCredentialsModal(false);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <div>
                 <h3 className="font-semibold text-base">Client Portal Credentials</h3>
                 <p className="text-xs text-zinc-500">Provide portal access for {selectedClient.name}</p>
               </div>
               <button
+                type="button"
+                aria-label="Close portal credentials modal"
                 onClick={() => setShowCredentialsModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2038,9 +2208,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                     setShowPassword(true);
                   }
                 }}
-                className={`py-2 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition ${
+                className={`py-2 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   credentialMode === "direct"
-                    ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                 }`}
               >
@@ -2050,9 +2220,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
               <button
                 type="button"
                 onClick={() => setCredentialMode("invite")}
-                className={`py-2 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition ${
+                className={`py-2 px-3 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                   credentialMode === "invite"
-                    ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
+                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
                 }`}
               >
@@ -2070,7 +2240,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   placeholder="e.g. Rahul Sharma"
                   value={credentialsForm.name}
                   onChange={(e) => setCredentialsForm({ ...credentialsForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2082,7 +2252,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   placeholder="e.g. rahul@client.com"
                   value={credentialsForm.email}
                   onChange={(e) => setCredentialsForm({ ...credentialsForm, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -2091,7 +2261,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <select
                   value={credentialsForm.role}
                   onChange={(e) => setCredentialsForm({ ...credentialsForm, role: e.target.value as "client_admin" | "client_member" })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="client_admin">Client Admin (Billing, Invoices, Keys, Fleet)</option>
                   <option value="client_member">Client Member (Viewer &amp; Support)</option>
@@ -2108,7 +2278,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                         setCredentialsForm((prev) => ({ ...prev, password: generateStrongPassword() }));
                         setShowPassword(true);
                       }}
-                      className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
+                      className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       Generate Strong Password
@@ -2121,12 +2291,12 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       value={credentialsForm.password}
                       onChange={(e) => setCredentialsForm({ ...credentialsForm, password: e.target.value })}
                       placeholder="e.g. RSL-8xK9!mQ2#vL"
-                      className="w-full pl-3 pr-10 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full pl-3 pr-10 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -2148,14 +2318,14 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <button
                   type="button"
                   onClick={() => setShowCredentialsModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="px-3.5 py-2 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
                   data-testid="submit-credentials"
                 >
                   {submitting ? (
@@ -2405,30 +2575,37 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* API Keys Management Modal */}
       {apiKeysClient && (
-        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center">
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setApiKeysClient(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
                   <Key className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold text-base">API Keys &amp; Gateway Credentials</h3>
-                  <p className="text-xs text-zinc-500 font-mono">{apiKeysClient.name} ({apiKeysClient.id})</p>
+                  <p className="text-xs text-zinc-500 font-mono truncate">{apiKeysClient.name} ({apiKeysClient.id})</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => setShowGenerateKeyModal(true)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors"
                   data-testid="generate-key-btn"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Generate New Key
                 </button>
                 <button
+                  type="button"
+                  aria-label="Close API keys modal"
                   onClick={() => setApiKeysClient(null)}
-                  className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
+                  className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2437,7 +2614,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
             {loadingKeys ? (
               <div className="py-12 text-center text-xs text-zinc-400 flex items-center justify-center gap-2">
-                <IosSpinner size="sm" className="text-indigo-500" />
+                <IosSpinner size="sm" className="text-blue-500" />
                 <span>Loading client credentials...</span>
               </div>
             ) : clientApiKeys.length === 0 ? (
@@ -2449,9 +2626,9 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
             ) : (
               <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden text-xs">
                 {clientApiKeys.map((k) => (
-                  <div key={k.id} className="p-3.5 flex items-center justify-between hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 transition">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                  <div key={k.id} className="p-3.5 flex items-center justify-between hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 transition-colors gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-zinc-900 dark:text-zinc-100">{k.name}</span>
                         <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-medium">
                           {k.keyPrefix}...
@@ -2469,7 +2646,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-zinc-400 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-3 text-zinc-400 text-[11px]">
                         <span>Scopes: {k.scopes?.join(", ") || "access:read"}</span>
                         <span>&bull;</span>
                         <span>Created: {formatDate(k.createdAt)}</span>
@@ -2486,7 +2663,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                       <button
                         onClick={() => handleRevokeApiKey(k.id)}
                         disabled={submitting}
-                        className="p-1.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition cursor-pointer"
+                        className="p-1.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition-colors cursor-pointer shrink-0"
                         title="Revoke Key"
                         data-testid={`revoke-key-${k.id}`}
                       >
@@ -2503,13 +2680,20 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Generate API Key Modal */}
       {showGenerateKeyModal && apiKeysClient && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setShowGenerateKeyModal(false);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="font-semibold text-base">Generate New API Key</h3>
               <button
+                type="button"
+                aria-label="Close generate API key modal"
                 onClick={() => setShowGenerateKeyModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2524,7 +2708,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   value={keyFormData.name}
                   onChange={(e) => setKeyFormData({ ...keyFormData, name: e.target.value })}
                   placeholder="e.g. Next.js Edge Middleware"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                   data-testid="key-name-input"
                 />
               </div>
@@ -2534,7 +2718,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <select
                   value={keyFormData.type}
                   onChange={(e) => setKeyFormData({ ...keyFormData, type: e.target.value as "secret" | "publishable" })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="secret">Secret Key (rsk_live_...) - Server / Proxy only</option>
                   <option value="publishable">Publishable Key (rpk_live_...) - Browser client</option>
@@ -2556,7 +2740,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                             setKeyFormData({ ...keyFormData, scopes: keyFormData.scopes.filter((s) => s !== scope) });
                           }
                         }}
-                        className="rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
                       />
                       <span className="font-mono text-[11px]">{scope}</span>
                     </label>
@@ -2568,14 +2752,14 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                 <button
                   type="button"
                   onClick={() => setShowGenerateKeyModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   data-testid="submit-generate-key"
                 >
                   {submitting ? "Generating..." : "Generate Key"}
@@ -2588,8 +2772,13 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Newly Generated Secret Key One-Time Display Modal */}
       {newlyGeneratedKey && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setNewlyGeneratedKey(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
                 <Key className="w-6 h-6" />
@@ -2611,7 +2800,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
               <button
                 type="button"
                 onClick={() => copyToClipboard(newlyGeneratedKey.rawKey, "rawKey")}
-                className="p-1.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 shrink-0"
+                className="p-1.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 shrink-0 cursor-pointer"
                 title="Copy Key"
                 data-testid="copy-raw-key-btn"
               >
@@ -2623,7 +2812,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
               <button
                 type="button"
                 onClick={() => setNewlyGeneratedKey(null)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
               >
                 I have saved this key
               </button>
@@ -2632,21 +2821,6 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
         </div>
       )}
 
-      {/* Instant Feedback Toast Notification */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 right-6 z-[100] flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm animate-in slide-in-from-bottom-2 fade-in duration-200"
-        >
-          {toast.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-          ) : (
-            <AlertCircle className="w-5 h-5 text-rose-500 shrink-0" />
-          )}
-          <span className="font-medium text-xs">{toast.message}</span>
-        </div>
-      )}
     </div>
   );
 }

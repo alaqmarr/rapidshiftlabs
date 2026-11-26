@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -738,9 +738,20 @@ export function ResourcesView() {
     }
   };
 
+  const [siteOrigin, setSiteOrigin] = useState<string>("https://rsl.alaqmar.dev");
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (typeof window !== "undefined" && window.location?.origin) {
+        setSiteOrigin(window.location.origin);
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+
   // Generate Playground Code Snippet
   const generatedEmbedCode = useMemo(() => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://rsl.alaqmar.dev";
+    const origin = siteOrigin;
     const isApiKey = playgroundToken.startsWith("rpk_") || playgroundToken.startsWith("rsk_");
     if (playgroundFormat === "script") {
       return `<!-- RapidShift Embed Script (Include Once) -->\n<script defer src="${origin}/embed.js" data-api-key="${playgroundToken}"></script>\n\n<!-- Target Live Widget Container -->\n<div\n  data-rsl-widget="${playgroundWidget}"\n  ${isApiKey ? `data-rsl-api-key="${playgroundToken}"` : `data-rsl-token="${playgroundToken}"`}\n  data-rsl-theme="${playgroundTheme}"\n  data-rsl-accent="${playgroundAccent}"\n></div>`;
@@ -749,12 +760,12 @@ export function ResourcesView() {
       return `<!-- RapidShift Embed Script (Works for all 23 widgets!) -->\n<script defer src="${origin}/embed.js" data-api-key="${playgroundToken}"></script>\n\n<!-- Custom Web Component -->\n<rsl-${playgroundWidget}\n  ${isApiKey ? `api-key="${playgroundToken}"` : `token="${playgroundToken}"`}\n  theme="${playgroundTheme}"\n  accent="${playgroundAccent}"\n></rsl-${playgroundWidget}>`;
     }
     return `<!-- Isolated IFRAME Integration with Auto-Resize -->\n<iframe\n  src="${origin}/embed/${playgroundWidget}?${isApiKey ? "apiKey" : "token"}=${encodeURIComponent(playgroundToken)}&theme=${playgroundTheme}&accent=${encodeURIComponent(playgroundAccent)}"\n  style="width: 100%; border: none; min-height: 480px; border-radius: 16px; overflow: hidden;"\n  loading="lazy"\n></iframe>`;
-  }, [playgroundWidget, playgroundTheme, playgroundAccent, playgroundFormat, playgroundToken]);
+  }, [siteOrigin, playgroundWidget, playgroundTheme, playgroundAccent, playgroundFormat, playgroundToken]);
 
   return (
-    <div className="w-full min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased selection:bg-blue-500 selection:text-white pb-20">
+    <div className="w-full min-h-dvh overflow-x-hidden bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased selection:bg-blue-500 selection:text-white pb-20 pb-safe">
       {/* Top Application Header */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl shadow-xs transition-colors">
+      <header className="sticky top-0 z-40 pt-safe border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-xl shadow-xs transition-colors">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -929,7 +940,7 @@ export function ResourcesView() {
               return (
                 <div
                   key={rb.id}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                  className={`rounded-2xl border transition-colors duration-200 overflow-hidden ${
                     isExpanded
                       ? "border-blue-500/40 bg-white dark:bg-zinc-900/90 shadow-md"
                       : "border-zinc-200 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-900/40 hover:border-zinc-300 dark:hover:border-zinc-700"
@@ -1005,12 +1016,12 @@ export function ResourcesView() {
 
                             {/* Optional Code Snippet */}
                             {step.code && (
-                              <div className="ml-9 relative group rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-900 text-zinc-100">
+                              <div className="sm:ml-9 min-w-0 relative group rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-900 text-zinc-100">
                                 <div className="flex items-center justify-between px-3.5 py-1.5 bg-zinc-950/80 border-b border-zinc-800 text-[11px] font-mono text-zinc-400">
                                   <span>{step.language || "text"}</span>
                                   <button
                                     onClick={() => copyCode(step.code!, `${rb.id}-step-${idx}`)}
-                                    className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-100 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
                                   >
                                     {copiedCodeSnippet === `${rb.id}-step-${idx}` ? (
                                       <>
@@ -1025,7 +1036,7 @@ export function ResourcesView() {
                                     )}
                                   </button>
                                 </div>
-                                <pre className="p-4 text-xs font-mono overflow-x-auto leading-relaxed text-zinc-200">
+                                <pre className="p-4 text-xs font-mono overflow-x-auto leading-relaxed text-zinc-200 max-w-full">
                                   <code>{step.code}</code>
                                 </pre>
                               </div>
@@ -1033,7 +1044,7 @@ export function ResourcesView() {
 
                             {/* Optional Tip Callout */}
                             {step.tip && (
-                              <div className="ml-9 p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 text-xs flex items-start gap-2.5">
+                              <div className="sm:ml-9 p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-700 dark:text-blue-300 text-xs flex items-start gap-2.5">
                                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
                                 <span className="leading-relaxed">{step.tip}</span>
                               </div>
@@ -1041,7 +1052,7 @@ export function ResourcesView() {
 
                             {/* Optional Caution Callout */}
                             {step.caution && (
-                              <div className="ml-9 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs flex items-start gap-2.5">
+                              <div className="sm:ml-9 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs flex items-start gap-2.5">
                                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                                 <span className="leading-relaxed">{step.caution}</span>
                               </div>
@@ -1087,7 +1098,7 @@ export function ResourcesView() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Controls & Code Generator (5 Cols) */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-5 min-w-0 space-y-6">
               <div className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-md space-y-5">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                   Widget Configuration

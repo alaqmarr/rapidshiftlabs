@@ -255,7 +255,7 @@ export function PortalReleasesView({
         return {
           label: "Release 🚀",
           classes:
-            "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-800",
+            "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border-sky-200 dark:border-sky-800",
           icon: Rocket,
         };
       case "chore":
@@ -296,7 +296,7 @@ export function PortalReleasesView({
               <button
                 type="button"
                 onClick={() => setShowCompareModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 <GitCompare className="w-3.5 h-3.5" />
                 <span>Compare (2)</span>
@@ -559,9 +559,9 @@ export function PortalReleasesView({
                 return (
                   <div
                     key={rel.id}
-                    className={`bg-white dark:bg-zinc-900 border rounded-2xl p-5 shadow-xs flex flex-col justify-between transition ${
+                    className={`bg-white dark:bg-zinc-900 border rounded-2xl p-5 shadow-xs flex flex-col justify-between transition-colors ${
                       isDiffSelected
-                        ? "border-purple-500 ring-2 ring-purple-500/20"
+                        ? "border-blue-500 ring-2 ring-blue-500/20"
                         : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
                     }`}
                   >
@@ -617,9 +617,9 @@ export function PortalReleasesView({
                         <button
                           type="button"
                           onClick={() => toggleCompareSelection(rel.id)}
-                          className={`px-2 py-1 rounded-lg text-[11px] font-tech font-semibold border transition cursor-pointer ${
+                          className={`px-2 py-1 rounded-lg text-[11px] font-tech font-semibold border transition-colors cursor-pointer ${
                             isDiffSelected
-                              ? "bg-purple-50 border-purple-300 text-purple-700 dark:bg-purple-950/50 dark:border-purple-700 dark:text-purple-300"
+                              ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/50 dark:border-blue-700 dark:text-blue-300"
                               : "border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-800"
                           }`}
                         >
@@ -951,10 +951,10 @@ export function PortalReleasesView({
       {/* Release Diff Comparison Modal */}
       {showCompareModal && comparePair.length === 2 && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-5 max-h-[90dvh] overflow-y-auto scroll-contain">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-2">
-                <GitCompare className="w-5 h-5 text-purple-600" />
+                <GitCompare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                   Compare Releases ({comparePair[0].version} vs{" "}
                   {comparePair[1].version})

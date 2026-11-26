@@ -83,7 +83,7 @@ const GUIDES = [
 
 export default function DocsIndexPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-dvh overflow-x-hidden bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 pb-safe">
       <DocsHeader />
 
       <main className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8 space-y-12">
@@ -187,7 +187,7 @@ export default function DocsIndexPage() {
                 <Link
                   key={guide.slug}
                   href={`/docs/${guide.slug}`}
-                  className="group flex flex-col justify-between p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 dark:hover:border-blue-500/60 hover:shadow-md transition-all"
+                  className="hover-lift group flex flex-col justify-between p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 dark:hover:border-blue-500/60 hover:shadow-md transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -196,7 +196,7 @@ export default function DocsIndexPage() {
                       </div>
                       <div className="flex items-center gap-1.5">
                         {guide.badge && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                             {guide.badge}
                           </span>
                         )}
@@ -248,7 +248,7 @@ export default function DocsIndexPage() {
             <div className="flex flex-wrap items-center gap-3 pt-6">
               <Link
                 href="/docs/api"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition shadow-xs"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-xs"
               >
                 <span>Open API Reference</span>
                 <ArrowRight className="w-4 h-4" />
@@ -257,7 +257,7 @@ export default function DocsIndexPage() {
                 href="/openapi.json"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition text-zinc-700 dark:text-zinc-300"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-700 dark:text-zinc-300"
               >
                 <span>Raw /openapi.json</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -267,7 +267,7 @@ export default function DocsIndexPage() {
 
           <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 flex flex-col justify-between shadow-xs">
             <div className="space-y-2.5">
-              <span className="inline-block px-2.5 py-0.5 text-[11px] font-mono font-bold bg-indigo-600 text-white rounded-md">
+              <span className="inline-block px-2.5 py-0.5 text-[11px] font-mono font-bold bg-zinc-900 dark:bg-blue-600 text-white rounded-md">
                 16 RUNBOOKS &amp; SANDBOX
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
@@ -280,7 +280,7 @@ export default function DocsIndexPage() {
             <div className="flex flex-wrap items-center gap-3 pt-6">
               <Link
                 href="/resources"
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-xs"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-blue-600 text-white hover:bg-blue-500 transition-colors shadow-xs"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Open Runbooks &amp; Sandbox</span>

@@ -23,6 +23,7 @@ import {
   Clock,
 } from "lucide-react";
 import { format } from "date-fns";
+import { formatInitials } from "@/lib/format-initials";
 
 export interface StaffMember {
   id: string;
@@ -50,8 +51,8 @@ const ROLE_CONFIG: Record<
   owner: {
     label: "Owner",
     desc: "Full unrestricted platform & billing ownership",
-    badge: "bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800",
-    color: "text-purple-600 dark:text-purple-400",
+    badge: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-800 dark:border-zinc-200",
+    color: "text-zinc-900 dark:text-zinc-100",
   },
   superadmin: {
     label: "SuperAdmin",
@@ -377,9 +378,9 @@ export function AdminTeamView({
         </div>
 
         <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-          <span className="text-xs font-medium text-purple-600 dark:text-purple-400">Privileged Leads</span>
-          <div className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">{ownersCount}</div>
-          <span className="text-[11px] text-zinc-400 mt-1 block">Owners & SuperAdmins</span>
+          <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">Privileged Leads</span>
+          <div className="text-2xl font-bold text-zinc-900 dark:text-white mt-1 tabular-nums">{ownersCount}</div>
+          <span className="text-[11px] text-zinc-400 mt-1 block">Owners &amp; SuperAdmins</span>
         </div>
       </div>
 
@@ -469,17 +470,23 @@ export function AdminTeamView({
                       className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors"
                     >
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                            {member.name.charAt(0) || "U"}
+                            {formatInitials(member.name, "U")}
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="font-semibold text-zinc-900 dark:text-white truncate">
+                            <span
+                              title={member.name}
+                              className="font-semibold text-zinc-900 dark:text-white truncate"
+                            >
                               {member.name} {isSelf && <span className="text-[10px] text-blue-600 font-bold ml-1">(You)</span>}
                             </span>
-                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate flex items-center gap-1">
-                              <Mail className="w-3 h-3 opacity-60" />
-                              {member.email}
+                            <span
+                              title={member.email}
+                              className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1 min-w-0"
+                            >
+                              <Mail className="w-3 h-3 opacity-60 shrink-0" />
+                              <span className="truncate [overflow-wrap:anywhere]">{member.email}</span>
                             </span>
                           </div>
                         </div>

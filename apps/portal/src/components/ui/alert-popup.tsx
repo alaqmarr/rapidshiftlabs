@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { sileo } from "sileo";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -133,11 +134,24 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      sileo.success({ title: "Copied to clipboard" });
       setTimeout(() => setCopiedKey(null), 2500);
     } catch (err) {
       console.error("Clipboard copy failed:", err);
+      sileo.error({ title: "Failed to copy to clipboard" });
     }
   };
+
+  useEffect(() => {
+    if (!modalOptions) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        hideAlert();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOptions, hideAlert]);
 
   const alertType = modalOptions?.type || "info";
 
@@ -150,48 +164,54 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[100] bg-black/65 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
+          aria-labelledby="rsl-alert-title"
+          aria-describedby="rsl-alert-desc"
+          onClick={hideAlert}
+          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-6 pb-safe"
         >
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full overflow-hidden transform animate-in zoom-in-95 duration-200">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full overflow-hidden max-h-[85dvh] flex flex-col"
+          >
             {/* Top Accent Strip */}
             <div
-              className={`h-2 w-full ${
+              className={`h-1.5 w-full shrink-0 ${
                 alertType === "success"
                   ? "bg-emerald-500"
                   : alertType === "error"
-                  ? "bg-red-500"
+                  ? "bg-rose-500"
                   : alertType === "warning"
                   ? "bg-amber-500"
-                  : "bg-indigo-500"
+                  : "bg-blue-600"
               }`}
             />
 
-            <div className="p-6 space-y-4">
+            <div className="p-5 sm:p-6 space-y-4 overflow-y-auto scroll-contain">
               {/* Header Icon + Title */}
               <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
+                <div className="flex items-start gap-3 min-w-0">
                   <div
-                    className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                       alertType === "success"
-                        ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
+                        ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800"
                         : alertType === "error"
-                        ? "bg-red-100 text-red-600 dark:bg-red-950/80 dark:text-red-400 border border-red-200 dark:border-red-800"
+                        ? "bg-rose-50 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400 border border-rose-200 dark:border-rose-800"
                         : alertType === "warning"
-                        ? "bg-amber-100 text-amber-600 dark:bg-amber-950/80 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
-                        : "bg-indigo-100 text-indigo-600 dark:bg-indigo-950/80 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800"
+                        ? "bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
+                        : "bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400 border border-blue-200 dark:border-blue-800"
                     }`}
                   >
-                    {alertType === "success" && <CheckCircle2 className="w-6 h-6" />}
-                    {alertType === "error" && <AlertCircle className="w-6 h-6" />}
-                    {alertType === "warning" && <AlertTriangle className="w-6 h-6" />}
-                    {alertType === "info" && <Info className="w-6 h-6" />}
+                    {alertType === "success" && <CheckCircle2 className="w-5 h-5" />}
+                    {alertType === "error" && <AlertCircle className="w-5 h-5" />}
+                    {alertType === "warning" && <AlertTriangle className="w-5 h-5" />}
+                    {alertType === "info" && <Info className="w-5 h-5" />}
                   </div>
 
-                  <div>
-                    <h3 className="font-bold text-lg text-zinc-900 dark:text-white leading-tight">
+                  <div className="min-w-0">
+                    <h3 id="rsl-alert-title" className="font-bold text-base sm:text-lg text-zinc-900 dark:text-white leading-tight">
                       {modalOptions.title}
                     </h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                    <p id="rsl-alert-desc" className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
                       {modalOptions.description}
                     </p>
                   </div>
@@ -200,10 +220,10 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={hideAlert}
-                  className="p-1 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-                  aria-label="Close"
+                  className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                  aria-label="Close modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
@@ -290,12 +310,12 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                   }}
                   className={`px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-sm transition cursor-pointer ${
                     alertType === "success"
-                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      ? "bg-emerald-600 hover:bg-emerald-500"
                       : alertType === "error"
-                      ? "bg-red-600 hover:bg-red-700"
+                      ? "bg-rose-600 hover:bg-rose-500"
                       : alertType === "warning"
-                      ? "bg-amber-600 hover:bg-amber-700"
-                      : "bg-indigo-600 hover:bg-indigo-700"
+                      ? "bg-amber-600 hover:bg-amber-500"
+                      : "bg-blue-600 hover:bg-blue-500"
                   }`}
                 >
                   {modalOptions.primaryAction?.label || "Done"}

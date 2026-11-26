@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { sileo } from "sileo";
 import {
   Key,
   Shield,
@@ -86,7 +87,6 @@ export function PortalApiKeysView({
   const [submitting, setSubmitting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [savedUniversalKey, setSavedUniversalKey] = useState<string>("");
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const [formData, setFormData] = useState({
     name: "Universal Embed & Client API Key",
@@ -112,8 +112,11 @@ export function PortalApiKeysView({
   }, [clientId]);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const copyToClipboard = async (text: string, key = "default") => {
@@ -221,7 +224,14 @@ export function PortalApiKeysView({
     }
   };
 
-  const siteOrigin = getSiteOrigin();
+  const [siteOrigin, setSiteOrigin] = useState<string>("https://rsl.alaqmar.dev");
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setSiteOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const exampleKey = savedUniversalKey || "rpk_live_YOUR_UNIVERSAL_API_KEY";
 
   const webComponentUniversalSnippet = `<!-- 1. Load RapidShift Embed Engine once with your Universal API Key -->
@@ -265,20 +275,6 @@ export default async function proxy(req: Request) {
 
   return (
     <div className="space-y-8">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium border ${
-            toast.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800"
-              : "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800"
-          }`}
-        >
-          {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-red-600" />}
-          {toast.message}
-        </div>
-      )}
-
       {/* Page Action Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -299,7 +295,7 @@ export default async function proxy(req: Request) {
           <button
             onClick={handleOneClickUniversalKey}
             disabled={submitting}
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             data-testid="one-click-universal-key-btn"
           >
             <Sparkles className="w-4 h-4" />
@@ -308,7 +304,7 @@ export default async function proxy(req: Request) {
 
           <button
             onClick={() => setShowGenerateModal(true)}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-2 bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 active:scale-[0.98] text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             data-testid="generate-key-btn"
           >
             <Plus className="w-4 h-4" />
@@ -318,10 +314,10 @@ export default async function proxy(req: Request) {
       </div>
 
       {/* Universal Embed Key Banner */}
-      <section className="bg-gradient-to-r from-indigo-950/90 via-slate-900 to-blue-950/90 text-white border border-indigo-500/30 rounded-2xl p-6 shadow-sm">
+      <section className="bg-gradient-to-r from-zinc-950 via-slate-900 to-blue-950 text-white border border-blue-500/30 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
               <Layers className="w-3.5 h-3.5" />
               <span>Zero Token Minting Required</span>
             </div>
@@ -329,26 +325,26 @@ export default async function proxy(req: Request) {
               Use One Universal API Key Across All 23 Embeds &amp; REST APIs
             </h2>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Instead of minting short-lived 15-minute <code className="text-indigo-300 font-mono">emb_...</code> tokens each time, generate a permanent{" "}
+              Instead of minting short-lived 15-minute <code className="text-blue-300 font-mono">emb_...</code> tokens each time, generate a permanent{" "}
               <strong className="text-white">Universal API Key (<code className="font-mono text-emerald-300">rpk_live_...</code>)</strong> once. Pass it via{" "}
-              <code className="text-indigo-300 font-mono">api-key=&quot;rpk_live_...&quot;</code> on Web Components,{" "}
-              <code className="text-indigo-300 font-mono">?apiKey=rpk_live_...</code> on Iframes, or{" "}
-              <code className="text-indigo-300 font-mono">x-api-key</code> on <code className="text-indigo-300 font-mono">/api/v1/client/data</code>.
+              <code className="text-blue-300 font-mono">api-key=&quot;rpk_live_...&quot;</code> on Web Components,{" "}
+              <code className="text-blue-300 font-mono">?apiKey=rpk_live_...</code> on Iframes, or{" "}
+              <code className="text-blue-300 font-mono">x-api-key</code> on <code className="text-blue-300 font-mono">/api/v1/client/data</code>.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <Link
               href="/portal/embeds"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-semibold transition"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-semibold transition-colors"
             >
-              <Code2 className="w-4 h-4 text-indigo-300" />
+              <Code2 className="w-4 h-4 text-blue-300" />
               <span>Open Embed Studio</span>
             </Link>
             <button
               onClick={handleOneClickUniversalKey}
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/20 transition-colors cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>Generate Universal Key Now</span>
@@ -471,7 +467,7 @@ export default async function proxy(req: Request) {
                       {k.type}
                     </span>
                     {k.scopes && k.scopes.length >= 10 && (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold uppercase bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold uppercase bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
                         Universal Embed + API
                       </span>
                     )}
@@ -524,7 +520,7 @@ export default async function proxy(req: Request) {
       <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-indigo-600" />
+            <Globe className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <h3 className="text-base font-bold text-zinc-900 dark:text-white">
               Universal Embeds (Web Component &amp; Iframe) + Client Data API
             </h3>

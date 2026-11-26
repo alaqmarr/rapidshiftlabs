@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
+import { ConfirmActionDialog } from "@/components/ui/motion-primitives";
 import type { SerializedProcess } from "./server-manager";
 
 interface RemoteFileEntry {
@@ -199,11 +200,13 @@ export function ServerFileManager({
   const [envRows, setEnvRows] = useState<EnvRow[]>([]);
   const [restartProcIdAfterSave, setRestartProcIdAfterSave] = useState<string>("");
 
-  // New file / folder modals
+  // New file / folder modals & delete confirmation
   const [newEntryModal, setNewEntryModal] = useState<"file" | "folder" | "env" | null>(null);
   const [newEntryName, setNewEntryName] = useState("");
   const [renameTarget, setRenameTarget] = useState<RemoteFileEntry | null>(null);
   const [renameNewName, setRenameNewName] = useState("");
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<RemoteFileEntry | null>(null);
+  const [deletingEntry, setDeletingEntry] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadDirectory = useCallback(
@@ -345,17 +348,22 @@ export function ServerFileManager({
     dir,
   ]);
 
-  // Ctrl+S / Cmd+S keyboard save shortcut inside editor
+  // Ctrl+S / Cmd+S and Cmd/Ctrl+Enter keyboard save shortcut inside editor + Escape modal close
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && openFile) {
+      if (e.key === "Escape") {
+        if (renameTarget) setRenameTarget(null);
+        else if (newEntryModal) setNewEntryModal(null);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "s" || e.key === "Enter") && openFile) {
         e.preventDefault();
         void handleSaveFile();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openFile, handleSaveFile]);
+  }, [openFile, handleSaveFile, renameTarget, newEntryModal]);
 
   async function handleCreateNewEntry(e: React.FormEvent) {
     e.preventDefault();
@@ -387,13 +395,14 @@ export function ServerFileManager({
     }
   }
 
-  async function handleDeleteEntry(entry: RemoteFileEntry) {
-    const msg =
-      entry.type === "directory"
-        ? `Recursively delete folder '${entry.path}' and ALL its contents on ${serverName}?`
-        : `Permanently delete file '${entry.path}' from ${serverName}?`;
-    if (!window.confirm(msg)) return;
+  function handleDeleteEntry(entry: RemoteFileEntry) {
+    setPendingDeleteEntry(entry);
+  }
 
+  async function executeDeleteEntry() {
+    if (!pendingDeleteEntry) return;
+    const entry = pendingDeleteEntry;
+    setDeletingEntry(true);
     try {
       const res = await fetch(
         `/api/v1/admin/servers/${serverId}/files?path=${encodeURIComponent(entry.path)}&recursive=${
@@ -404,10 +413,13 @@ export function ServerFileManager({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Delete failed");
       if (openFile?.path === entry.path) setOpenFile(null);
+      setPendingDeleteEntry(null);
       showSuccess("Deleted", `Removed ${entry.path}`);
       void loadDirectory(dir?.currentPath);
     } catch (err: any) {
       showError("Delete Failed", err.message);
+    } finally {
+      setDeletingEntry(false);
     }
   }
 
@@ -583,7 +595,7 @@ export function ServerFileManager({
               onClick={() => uploadInputRef.current?.click()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-200 transition cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5 text-indigo-400" />
+              <Upload className="w-3.5 h-3.5 text-blue-400" />
               Upload
             </button>
           </div>
@@ -1083,14 +1095,20 @@ export function ServerFileManager({
 
       {/* Create File / Folder Modal */}
       {newEntryModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setNewEntryModal(null);
+          }}
+        >
+          <div className="rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="font-steel font-bold text-sm text-white">
                 {newEntryModal === "folder" ? "Create New Directory" : "Create New File"}
               </h4>
               <button
                 type="button"
+                aria-label="Close new entry modal"
                 onClick={() => setNewEntryModal(null)}
                 className="text-zinc-400 hover:text-white cursor-pointer"
               >
@@ -1153,7 +1171,7 @@ export function ServerFileManager({
       {/* Rename Modal */}
       {renameTarget && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+          <div className="rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="font-steel font-bold text-sm text-white">
                 Rename {renameTarget.name}
@@ -1194,6 +1212,27 @@ export function ServerFileManager({
           </div>
         </div>
       )}
+
+      {/* Non-blocking Hold-to-Confirm Remote File/Folder Delete Dialog */}
+      <ConfirmActionDialog
+        open={Boolean(pendingDeleteEntry)}
+        title={
+          pendingDeleteEntry?.type === "directory"
+            ? `Delete Directory '${pendingDeleteEntry.name}'?`
+            : `Delete File '${pendingDeleteEntry?.name ?? ""}'?`
+        }
+        description={
+          pendingDeleteEntry?.type === "directory"
+            ? `Recursively delete folder '${pendingDeleteEntry.path}' and ALL its contents on ${serverName}? This cannot be undone.`
+            : `Permanently delete '${pendingDeleteEntry?.path ?? ""}' from ${serverName}?`
+        }
+        confirmLabel="Delete"
+        holdToConfirm={true}
+        tone="danger"
+        loading={deletingEntry}
+        onConfirm={executeDeleteEntry}
+        onCancel={() => setPendingDeleteEntry(null)}
+      />
     </div>
   );
 }

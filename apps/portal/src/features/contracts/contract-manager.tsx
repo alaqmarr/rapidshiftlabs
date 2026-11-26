@@ -23,6 +23,7 @@ import {
   Percent,
   RefreshCw,
 } from "lucide-react";
+import { sileo } from "sileo";
 import { useAlert } from "@/components/ui/alert-popup";
 import {
   formatCurrency as kernelFormatCurrency,
@@ -69,7 +70,6 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingContractId, setEditingContractId] = useState<string | null>(null);
   const [selectedContract, setSelectedContract] = useState<ContractItem | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [generatingInvoiceId, setGeneratingInvoiceId] = useState<string | null>(null);
   const [rollingForwardId, setRollingForwardId] = useState<string | null>(null);
@@ -98,8 +98,11 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
   }));
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const formatCurrency = (minor: number, curr = "INR") => {
@@ -544,21 +547,7 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium border ${
-            toast.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800"
-              : "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800"
-          }`}
-        >
-          {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-red-600" />}
-          {toast.message}
-        </div>
-      )}
-
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       {/* Main Content */}
       <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 flex-1 space-y-6">
         {/* Page Action Header */}
@@ -633,7 +622,7 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
           <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
             <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
               <span className="steel-metric-label">Normalized MRR</span>
-              <Calendar className="w-4 h-4 text-indigo-500" />
+              <Calendar className="w-4 h-4 text-blue-500" />
             </div>
             <div className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-zinc-100 mt-2 tabular-nums">
               {formatCurrency(telemetry.mrrMinor, "INR")}
@@ -677,11 +666,11 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
             </div>
             <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden mt-2.5 flex">
               <div
-                className="bg-blue-600 dark:bg-blue-500 h-full transition-all"
+                className="bg-blue-600 dark:bg-blue-500 h-full transition-[width]"
                 style={{ width: `${telemetry.gstPct}%` }}
               />
               <div
-                className="bg-emerald-500/70 h-full transition-all"
+                className="bg-emerald-500/70 h-full transition-[width]"
                 style={{ width: `${100 - telemetry.gstPct}%` }}
               />
             </div>
@@ -859,7 +848,7 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
                             <>
                               <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden my-1">
                                 <div
-                                  className={`h-full rounded-full transition-all ${
+                                  className={`h-full rounded-full transition-[width] ${
                                     isOverdueRenewal
                                       ? "bg-red-500"
                                       : isExpiringSoon
@@ -1001,8 +990,13 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
 
       {/* Interactive Contract Inspector Drawer */}
       {selectedContract && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-end">
-          <div className="bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-xl h-full overflow-y-auto p-6 flex flex-col justify-between">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-end"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedContract(null);
+          }}
+        >
+          <div className="bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-xl h-full overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe flex flex-col justify-between">
             <div className="space-y-6">
               {/* Header */}
               <div className="flex items-start justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
@@ -1208,8 +1202,16 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
 
       {/* Create / Edit Contract & Tenure Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) {
+              setShowCreateModal(false);
+              setEditingContractId(null);
+            }
+          }}
+        >
+          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <div>
                 <h3 className="font-semibold text-lg">
@@ -1220,11 +1222,13 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
                 </p>
               </div>
               <button
+                type="button"
+                aria-label="Close contract modal"
                 onClick={() => {
                   setShowCreateModal(false);
                   setEditingContractId(null);
                 }}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="w-5 h-5 text-zinc-400" />
               </button>

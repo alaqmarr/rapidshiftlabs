@@ -143,7 +143,7 @@ export function IosLoadingOverlay({
 
   return (
     <div
-      className={`absolute inset-0 z-50 flex flex-col items-center justify-center rounded-inherit backdrop-blur-xs bg-black/15 dark:bg-black/35 transition-all duration-200 ${className}`.trim()}
+      className={`absolute inset-0 z-50 flex flex-col items-center justify-center rounded-inherit backdrop-blur-xs bg-black/15 dark:bg-black/35 transition-opacity duration-200 ${className}`.trim()}
     >
       <div className="flex flex-col items-center gap-3 p-4 px-6 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 shadow-xl backdrop-blur-md">
         <IosSpinner size="xl" className="text-zinc-700 dark:text-zinc-200" />

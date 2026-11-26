@@ -483,7 +483,7 @@ export function PortalFleetView({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
         {/* TOP EXECUTIVE TELEMETRY BAR & HEADER */}
         <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-5 shadow-xs space-y-5">
@@ -610,11 +610,11 @@ export function PortalFleetView({
                 <span className="steel-metric-label text-zinc-400 block text-[10px]">
                   Aggregate RAM Usage
                 </span>
-                <span className="text-lg font-extrabold font-tech tabular-nums text-indigo-600 dark:text-indigo-400 mt-0.5 block">
+                <span className="text-lg font-extrabold font-tech tabular-nums text-blue-600 dark:text-blue-400 mt-0.5 block">
                   {fleetTelemetry.aggregateRamMb} MB
                 </span>
               </div>
-              <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <HardDrive className="w-4 h-4" />
               </div>
             </div>
@@ -704,7 +704,7 @@ export function PortalFleetView({
                         </div>
                         <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
                           <div
-                            className={`h-full transition-all duration-500 ${
+                            className={`h-full transition-[width] duration-500 ${
                               srv.cpuUsagePercent > 85
                                 ? "bg-rose-500"
                                 : srv.cpuUsagePercent > 70
@@ -736,7 +736,7 @@ export function PortalFleetView({
                     <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between space-y-3">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
-                          <Layers className="w-4 h-4 text-indigo-400" /> RAM Memory
+                          <Layers className="w-4 h-4 text-sky-400" /> RAM Memory
                         </span>
                         <span className="font-tech text-zinc-400 font-medium">
                           {(srv.memoryTotalMb / 1024).toFixed(1)} GB Total
@@ -748,7 +748,7 @@ export function PortalFleetView({
                         </div>
                         <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
                           <div
-                            className={`h-full transition-all duration-500 ${
+                            className={`h-full transition-[width] duration-500 ${
                               srv.memoryUsagePercent > 90
                                 ? "bg-rose-500"
                                 : srv.memoryUsagePercent > 75
@@ -794,7 +794,7 @@ export function PortalFleetView({
                         </div>
                         <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
                           <div
-                            className={`h-full transition-all duration-500 ${
+                            className={`h-full transition-[width] duration-500 ${
                               srv.diskUsagePercent > 90
                                 ? "bg-rose-500"
                                 : srv.diskUsagePercent > 70
@@ -985,7 +985,7 @@ export function PortalFleetView({
               return (
                 <div
                   key={proc.id}
-                  className={`bg-white dark:bg-zinc-900 border rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5 transition-all ${
+                  className={`bg-white dark:bg-zinc-900 border rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5 transition-colors ${
                     crashing
                       ? "border-rose-500/60 dark:border-rose-500/50 ring-1 ring-rose-500/20"
                       : "border-zinc-200 dark:border-zinc-800"
@@ -1400,7 +1400,7 @@ export function PortalFleetView({
               {/* Drawer Header */}
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center border border-indigo-500/20">
+                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center border border-blue-500/20">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
@@ -1415,7 +1415,7 @@ export function PortalFleetView({
                 <button
                   type="button"
                   onClick={() => setActiveDiagProcess(null)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1423,7 +1423,7 @@ export function PortalFleetView({
 
               {isRunningDiag ? (
                 <div className="p-10 text-center space-y-3">
-                  <IosSpinner size="md" className="text-indigo-500 mx-auto" />
+                  <IosSpinner size="md" className="text-blue-500 mx-auto" />
                   <div className="text-sm font-bold text-zinc-800 dark:text-zinc-200 font-tech">
                     Analyzing Process Telemetry &amp; Stderr Tail...
                   </div>
@@ -1472,8 +1472,8 @@ export function PortalFleetView({
                   )}
 
                   {/* Recommendation */}
-                  <div className="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider font-tech text-indigo-600 dark:text-indigo-400">
+                  <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 space-y-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider font-tech text-blue-600 dark:text-blue-400">
                       Recommended Remediation
                     </span>
                     <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -1495,7 +1495,7 @@ export function PortalFleetView({
                       type="button"
                       onClick={() => void runDiagnostics(activeDiagProcess, true)}
                       disabled={isAutoHealing || !activeDiagProcess.allowClientRestart}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-tech font-semibold transition cursor-pointer shrink-0 shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-tech font-semibold transition-colors cursor-pointer shrink-0 shadow-xs"
                     >
                       {isAutoHealing ? (
                         <IosSpinner size="xs" className="text-white" />

@@ -1,9 +1,5 @@
-import { IosPageLoader } from "@/components/ui/ios-spinner";
+import { WorkspaceRouteSkeleton } from "@/components/ui/workspace-primitives";
 
 export default function AdminLoading() {
-  return (
-    <div className="flex-1 flex items-center justify-center p-8 min-h-[500px]">
-      <IosPageLoader message="Loading Admin Console..." subtext="Retrieving real-time fleet, contracts, and telemetry" />
-    </div>
-  );
+  return <WorkspaceRouteSkeleton rows={6} cards={4} />;
 }

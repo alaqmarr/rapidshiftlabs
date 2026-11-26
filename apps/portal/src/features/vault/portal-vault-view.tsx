@@ -385,7 +385,7 @@ export function PortalVaultView({
                     {isRevealed && (
                       <div className="w-full h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                         <div
-                          className="h-full bg-blue-600 transition-all duration-300"
+                          className="h-full bg-blue-600 transition-[width] duration-300"
                           style={{
                             width: `${Math.min(100, (countdownSeconds / 30) * 100)}%`,
                           }}

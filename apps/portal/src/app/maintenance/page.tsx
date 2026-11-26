@@ -106,7 +106,7 @@ export default function MaintenancePage() {
             <span className="font-mono text-amber-600 dark:text-amber-400 font-bold">78%</span>
           </div>
           <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-            <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 transition-all" />
+            <div className="h-full w-[78%] rounded-full bg-amber-500 transition-[width]" />
           </div>
         </div>
 

@@ -283,33 +283,33 @@ export default async function StatusPage({ params }: StatusPageProps) {
   const StatusIcon = statusConfig.Icon;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-dvh bg-zinc-950 text-zinc-100 selection:bg-blue-600 selection:text-white pb-safe">
       {/* Header */}
-      <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur sticky top-0 z-50">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur sticky top-0 z-50 pt-safe">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <RapidShiftLogo size={32} />
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-base tracking-tight block leading-tight text-white">
+                <span className="font-bold text-base tracking-tight block leading-tight text-white truncate">
                   {client.name}
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold uppercase">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold uppercase shrink-0">
                   Status
                 </span>
               </div>
-              <span className="text-xs text-zinc-400 font-medium">
+              <span className="text-xs text-zinc-400 font-medium block truncate">
                 Live Infrastructure Health
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             <div
               className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-2 ${statusConfig.pillClass}`}
             >
               <span
-                className={`w-2 h-2 rounded-full animate-pulse ${statusConfig.dotClass}`}
+                className={`w-2 h-2 rounded-full ${overallStatus !== "operational" ? "animate-pulse" : ""} ${statusConfig.dotClass}`}
               />
               <span>{statusConfig.badge}</span>
             </div>
@@ -318,10 +318,10 @@ export default async function StatusPage({ params }: StatusPageProps) {
       </header>
 
       {/* Main Content */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-10 space-y-10">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 space-y-8 sm:space-y-10">
         {/* Global Status Banner */}
         <section
-          className={`p-6 sm:p-8 rounded-2xl border transition-all ${statusConfig.bannerClass}`}
+          className={`p-6 sm:p-8 rounded-2xl border transition-colors ${statusConfig.bannerClass}`}
         >
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/60 shrink-0">

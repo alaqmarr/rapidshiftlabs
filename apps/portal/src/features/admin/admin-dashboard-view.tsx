@@ -276,13 +276,13 @@ export function AdminDashboardView({
         );
       case "AT_RISK":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
             <AlertTriangle className="w-3.5 h-3.5" /> {score}/100 At Risk
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 animate-pulse">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
             <AlertCircle className="w-3.5 h-3.5" /> {score}/100 Critical
           </span>
         );
@@ -290,18 +290,18 @@ export function AdminDashboardView({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-8">
+    <div className="flex-1 bg-slate-50/50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-8">
         
         {/* Executive Hero Command Center */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-slate-900 to-blue-950 text-white p-7 sm:p-9 shadow-lg border border-zinc-800/80">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-slate-900 to-blue-950 text-white p-6 sm:p-9 shadow-lg border border-zinc-800/80">
           <div className="absolute -right-20 -top-20 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute right-1/3 -bottom-20 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute right-1/3 -bottom-20 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 backdrop-blur-md">
-                <Activity className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+                <Activity className="w-3.5 h-3.5 text-blue-400" />
                 <span className="font-tech text-[11px] tracking-wide">
                   Autonomous Fleet Control • Live Telemetry WAL
                 </span>
@@ -506,7 +506,7 @@ export function AdminDashboardView({
                               : sig.source === "domain"
                               ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
                               : sig.source === "release"
-                              ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+                              ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
                               : "bg-blue-500/15 text-blue-300 border-blue-500/30"
                           }`}
                         >

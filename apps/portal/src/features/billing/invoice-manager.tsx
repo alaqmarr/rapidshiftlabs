@@ -21,7 +21,9 @@ import {
   ShieldAlert,
   Percent,
 } from "lucide-react";
+import { sileo } from "sileo";
 import { useAlert } from "@/components/ui/alert-popup";
+import { SwipeableModalShell } from "@/components/ui/motion-primitives";
 import {
   formatCurrency as kernelFormatCurrency,
 } from "@/lib/currency";
@@ -99,7 +101,6 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
   const [tenantFilter, setTenantFilter] = useState("all");
   const [billingModeFilter, setBillingModeFilter] = useState<"all" | "gst" | "non_gst">("all");
   const [sortBy, setSortBy] = useState<"newest" | "due_asc" | "amount_desc" | "balance_desc">("newest");
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [now] = useState(() => Date.now());
 
   // Credit Notes tracked locally / enriched in session
@@ -137,8 +138,11 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
   });
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 4000);
+    if (type === "error") {
+      sileo.error({ title: message });
+    } else {
+      sileo.success({ title: message });
+    }
   };
 
   const formatCurrency = (minor: number, curr = "INR") => {
@@ -463,21 +467,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`fixed top-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium border ${
-            toast.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800"
-              : "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800"
-          }`}
-        >
-          {toast.type === "success" ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-red-600" />}
-          {toast.message}
-        </div>
-      )}
-
+    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
       {/* Main Content */}
       <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 flex-1 space-y-6">
         {/* Page Action Header */}
@@ -1137,12 +1127,21 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
       )}
 
       {/* Issue Credit Note Modal */}
-      {showCreditNoteModal && selectedInvoiceForView && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-sm w-full p-6">
+      <SwipeableModalShell
+        open={Boolean(showCreditNoteModal && selectedInvoiceForView)}
+        onClose={() => setShowCreditNoteModal(false)}
+        maxWidthClass="max-w-sm"
+      >
+        {selectedInvoiceForView && (
+          <div className="p-5 sm:p-6 overflow-y-auto scroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <h3 className="font-semibold text-base">Issue Credit Note</h3>
-              <button onClick={() => setShowCreditNoteModal(false)}>
+              <button
+                type="button"
+                aria-label="Close credit note modal"
+                onClick={() => setShowCreditNoteModal(false)}
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              >
                 <X className="w-5 h-5 text-zinc-400" />
               </button>
             </div>
@@ -1158,7 +1157,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
                   step="0.01"
                   value={creditNoteForm.amountMajor}
                   onChange={(e) => setCreditNoteForm({ ...creditNoteForm, amountMajor: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 tabular-nums"
                 />
               </div>
               <div>
@@ -1175,21 +1174,21 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
                 <button
                   type="button"
                   onClick={() => setShowCreditNoteModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="px-3 py-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer"
                 >
                   Apply Credit Note
                 </button>
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </SwipeableModalShell>
 
       {/* Create Manual Invoice Modal */}
       {showCreateModal && (
@@ -1334,14 +1333,32 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
       )}
 
       {/* Record Payment Modal */}
-      {showPaymentModal && selectedInvoiceForPayment && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-sm w-full p-6">
-            <h3 className="font-semibold text-base mb-1">Record Payment</h3>
-            <p className="text-xs text-zinc-500 mb-4">
-              Invoice #{selectedInvoiceForPayment.invoiceNumber} • Balance:{" "}
-              {kernelFormatCurrency(selectedInvoiceForPayment.balanceMinor, selectedInvoiceForPayment.currency)}
-            </p>
+      <SwipeableModalShell
+        open={Boolean(showPaymentModal && selectedInvoiceForPayment)}
+        onClose={() => {
+          if (!submitting) setShowPaymentModal(false);
+        }}
+        maxWidthClass="max-w-sm"
+      >
+        {selectedInvoiceForPayment && (
+          <div className="p-5 sm:p-6 overflow-y-auto scroll-contain">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h3 className="font-semibold text-base">Record Payment</h3>
+                <p className="text-xs text-zinc-500 tabular-nums mt-0.5">
+                  Invoice #{selectedInvoiceForPayment.invoiceNumber} • Balance:{" "}
+                  {kernelFormatCurrency(selectedInvoiceForPayment.balanceMinor, selectedInvoiceForPayment.currency)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close record payment modal"
+                onClick={() => setShowPaymentModal(false)}
+                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             <form onSubmit={handleRecordPayment} className="space-y-3.5 text-sm">
               <div>
@@ -1355,7 +1372,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
                   max={selectedInvoiceForPayment.balanceMinor / 100}
                   value={paymentForm.amountMajor}
                   onChange={(e) => setPaymentForm({ ...paymentForm, amountMajor: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500"
                   data-testid="payment-amount-input"
                 />
               </div>
@@ -1402,14 +1419,14 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
                 <button
                   type="button"
                   onClick={() => setShowPaymentModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                   data-testid="confirm-payment-btn"
                 >
                   {submitting ? "Recording..." : "Confirm Payment"}
@@ -1417,8 +1434,8 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </SwipeableModalShell>
     </div>
   );
 }

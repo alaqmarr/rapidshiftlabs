@@ -48,7 +48,7 @@ function SessionExpiredContent() {
 
 export default function SessionExpiredPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
       <SessionExpiredContent />
     </Suspense>
   );

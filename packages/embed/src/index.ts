@@ -35,11 +35,12 @@ export type WidgetType = (typeof WIDGETS)[number];
 
 export class RslWidgetElement extends HTMLElement {
   static get observedAttributes() {
-    return ["token", "theme", "accent", "endpoint", "client-id"];
+    return ["api-key", "data-api-key", "token", "data-token", "theme", "accent", "endpoint", "client-id", "data-client-id"];
   }
 
   protected widgetName: string = "client-dashboard";
   protected shadow: ShadowRoot;
+  public iframeEl: HTMLIFrameElement | null = null;
 
   constructor() {
     super();
@@ -50,8 +51,10 @@ export class RslWidgetElement extends HTMLElement {
     this.render();
   }
 
-  attributeChangedCallback() {
-    this.render();
+  attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null) {
+    if (oldVal !== newVal && this.isConnected) {
+      this.render();
+    }
   }
 
   public setWidgetName(name: string) {
@@ -59,73 +62,68 @@ export class RslWidgetElement extends HTMLElement {
   }
 
   protected render() {
+    const apiKey = this.getAttribute("api-key") || this.getAttribute("data-api-key") || "";
     const token = this.getAttribute("token") || this.getAttribute("data-token") || "";
     const clientId = this.getAttribute("client-id") || this.getAttribute("data-client-id") || "";
     const theme = this.getAttribute("theme") || "dark";
-    const accent = this.getAttribute("accent") || "#6366f1";
-    const endpoint =
+    const accent = this.getAttribute("accent") || "#2563eb";
+    const endpoint = (
       this.getAttribute("endpoint") ||
       (window as any).RSL_EMBED_ENDPOINT ||
-      window.location.origin;
+      window.location.origin
+    ).replace(/\/+$/, "");
 
-    const isDark = theme === "dark";
-    const bgColor = isDark ? "#09090b" : "#ffffff";
-    const textColor = isDark ? "#f4f4f5" : "#09090b";
-    const borderColor = isDark ? "#27272a" : "#e4e4e7";
+    const isDark = theme !== "light";
+    const params = new URLSearchParams();
+    if (apiKey) params.set("apiKey", apiKey);
+    if (token) params.set("token", token);
+    if (clientId) params.set("clientId", clientId);
+    if (theme) params.set("theme", theme);
+    if (accent) params.set("accent", accent);
 
-    const iframeSrc = `${endpoint}/embed/${this.widgetName}?token=${encodeURIComponent(token)}&clientId=${encodeURIComponent(clientId)}&theme=${theme}&accent=${encodeURIComponent(accent)}`;
+    const iframeSrc = `${endpoint}/embed/${encodeURIComponent(this.widgetName)}?${params.toString()}`;
 
     this.shadow.innerHTML = `
       <style>
         :host {
           display: block;
           font-family: system-ui, -apple-system, sans-serif;
-          color-scheme: ${theme};
+          color-scheme: ${isDark ? "dark" : "light"};
           width: 100%;
-        }
-        .rsl-widget-container {
-          background-color: ${bgColor};
-          color: ${textColor};
-          border: 1px solid ${borderColor};
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-          width: 100%;
-          min-height: 160px;
-          position: relative;
+          margin: 0;
+          padding: 0;
         }
         iframe {
           width: 100%;
-          height: 100%;
-          min-height: 240px;
+          height: 220px;
           border: none;
+          border-radius: 16px;
+          background: transparent;
           display: block;
+          overflow: hidden;
+          transition: height 160ms cubic-bezier(0.23, 1, 0.32, 1);
         }
-        .rsl-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 4px 10px;
-          border-radius: 9999px;
-          font-size: 12px;
-          font-weight: 500;
-          background: ${accent}20;
-          color: ${accent};
+        @media (prefers-reduced-motion: reduce) {
+          iframe {
+            transition: none;
+          }
         }
       </style>
-      <div class="rsl-widget-container">
-        <iframe
-          src="${iframeSrc}"
-          title="RapidShift ${this.widgetName} Widget"
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
-        ></iframe>
-      </div>
+      <iframe
+        src="${iframeSrc}"
+        title="RapidShift ${this.widgetName} Widget"
+        allowtransparency="true"
+        loading="lazy"
+        scrolling="no"
+        allow="clipboard-write"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
+      ></iframe>
     `;
+    this.iframeEl = this.shadow.querySelector("iframe");
   }
 }
 
-// Auto-register all 23 custom elements if running in browser
+// Auto-register all custom elements and auto-resize listener if running in browser
 if (typeof window !== "undefined" && typeof customElements !== "undefined") {
   for (const widget of WIDGETS) {
     const tagName = `rsl-${widget}`;
@@ -138,5 +136,23 @@ if (typeof window !== "undefined" && typeof customElements !== "undefined") {
       }
       customElements.define(tagName, SpecificWidgetElement);
     }
+  }
+
+  if (!(window as any).__RSL_EMBED_RESIZE_BOUND) {
+    (window as any).__RSL_EMBED_RESIZE_BOUND = true;
+    window.addEventListener("message", (event: MessageEvent) => {
+      if (!event?.data || event.data.type !== "rsl-embed-resize") return;
+      const newHeight = Math.ceil(Number(event.data.height));
+      if (!newHeight || newHeight < 60) return;
+
+      for (const widget of WIDGETS) {
+        const nodes = document.querySelectorAll<RslWidgetElement>(`rsl-${widget}`);
+        nodes.forEach((node) => {
+          if (node.iframeEl && node.iframeEl.contentWindow === event.source) {
+            node.iframeEl.style.height = `${newHeight}px`;
+          }
+        });
+      }
+    });
   }
 }

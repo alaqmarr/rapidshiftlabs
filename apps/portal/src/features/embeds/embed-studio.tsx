@@ -217,7 +217,14 @@ export function EmbedStudio({
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
-  const origin = getSiteOrigin();
+  const [origin, setOrigin] = useState<string>("https://rsl.alaqmar.dev");
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const displayApiKey = universalApiKey || "rpk_live_YOUR_UNIVERSAL_API_KEY";
 
   const webComponentSnippet =
@@ -296,7 +303,7 @@ console.log("Client Data:", data);`;
       <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-800">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
               <Code2 className="w-3.5 h-3.5" />
               <span>Embed Studio &bull; 23 Drop-In Web Components &amp; Iframes</span>
             </div>
@@ -304,7 +311,7 @@ console.log("Client Data:", data);`;
               Embed Studio &amp; Universal API Key Generator
             </h1>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
-              Generate one permanent Universal API Key (<code className="font-mono text-indigo-600 dark:text-indigo-400">rpk_live_...</code>) for any client and use it across all 23 Web Components, Iframes, and the Client Data API without ever having to mint short-lived tokens again.
+              Generate one permanent Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) for any client and use it across all 23 Web Components, Iframes, and the Client Data API without ever having to mint short-lived tokens again.
             </p>
           </div>
 
@@ -312,7 +319,7 @@ console.log("Client Data:", data);`;
             <button
               onClick={handleGenerateUniversalKey}
               disabled={generatingKey}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition-colors cursor-pointer disabled:opacity-50"
             >
               {generatingKey ? (
                 <IosSpinner size="xs" className="text-current" />
@@ -337,7 +344,7 @@ console.log("Client Data:", data);`;
             <select
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-600 font-medium"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
             >
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -351,7 +358,7 @@ console.log("Client Data:", data);`;
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5 text-indigo-600" />
+                <Key className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Authentication Mode</span>
               </label>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
@@ -362,9 +369,9 @@ console.log("Client Data:", data);`;
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setAuthMode("apikey")}
-                className={`py-2 px-2.5 text-xs font-semibold rounded-xl border transition cursor-pointer ${
+                className={`py-2 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                   authMode === "apikey"
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                     : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
                 }`}
               >
@@ -372,9 +379,9 @@ console.log("Client Data:", data);`;
               </button>
               <button
                 onClick={() => setAuthMode("token")}
-                className={`py-2 px-2.5 text-xs font-semibold rounded-xl border transition cursor-pointer ${
+                className={`py-2 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
                   authMode === "token"
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
                     : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
                 }`}
               >
@@ -401,7 +408,7 @@ console.log("Client Data:", data);`;
                 <button
                   onClick={handleGenerateUniversalKey}
                   disabled={generatingKey}
-                  className="w-full py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{generatingKey ? "Generating..." : "1-Click Generate Universal API Key"}</span>
@@ -435,10 +442,10 @@ console.log("Client Data:", data);`;
                   <button
                     key={t}
                     onClick={() => setTheme(t)}
-                    className={`py-1.5 text-xs font-semibold rounded-lg capitalize border transition ${
+                    className={`py-1.5 text-xs font-semibold rounded-lg capitalize border transition-colors cursor-pointer ${
                       theme === t
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                        : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100"
+                        ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                        : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
                     }`}
                   >
                     {t}
@@ -454,20 +461,20 @@ console.log("Client Data:", data);`;
               <div className="grid grid-cols-3 gap-2">
                 <button
                   onClick={() => setEmbedType("webcomponent")}
-                  className={`py-1.5 text-xs font-semibold rounded-lg border transition ${
+                  className={`py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                     embedType === "webcomponent"
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
                   }`}
                 >
                   Web Component
                 </button>
                 <button
                   onClick={() => setEmbedType("iframe")}
-                  className={`py-1.5 text-xs font-semibold rounded-lg border transition ${
+                  className={`py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                     embedType === "iframe"
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
                   }`}
                 >
                   Iframe
@@ -477,10 +484,10 @@ console.log("Client Data:", data);`;
                     setEmbedType("api");
                     setActiveTab("code");
                   }}
-                  className={`py-1.5 text-xs font-semibold rounded-lg border transition ${
+                  className={`py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                     embedType === "api"
-                      ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700"
                   }`}
                 >
                   Data API
@@ -498,7 +505,7 @@ console.log("Client Data:", data);`;
               <span className="text-[10px] font-mono text-zinc-400">rsl-*</span>
             </div>
 
-            <div className="max-h-[460px] overflow-y-auto space-y-1.5 pr-1">
+            <div className="max-h-[460px] overflow-y-auto scroll-contain space-y-1.5 pr-1">
               {widgets.map((w) => {
                 const Icon = getWidgetCategoryIcon(w.name);
                 const isSelected = w.name === selectedWidgetName;
@@ -506,13 +513,13 @@ console.log("Client Data:", data);`;
                   <button
                     key={w.name}
                     onClick={() => setSelectedWidgetName(w.name)}
-                    className={`w-full text-left p-2.5 rounded-xl transition flex items-center gap-2.5 ${
+                    className={`w-full text-left p-2.5 rounded-xl transition-colors flex items-center gap-2.5 cursor-pointer ${
                       isSelected
-                        ? "bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800 font-semibold"
+                        ? "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 font-semibold"
                         : "hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 flex-shrink-0 ${isSelected ? "text-indigo-600" : "text-zinc-400"}`} />
+                    <Icon className={`w-4 h-4 flex-shrink-0 ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs truncate">{w.title}</div>
                       <div className="text-[10px] font-mono text-zinc-400 truncate">{w.tag}</div>
@@ -538,7 +545,7 @@ console.log("Client Data:", data);`;
                 <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
                   {selectedWidget?.title}
                 </h2>
-                <code className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded">
+                <code className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded">
                   &lt;{selectedWidget?.tag}&gt;
                 </code>
               </div>
@@ -550,7 +557,7 @@ console.log("Client Data:", data);`;
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setActiveTab("preview")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   activeTab === "preview"
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
                     : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -561,7 +568,7 @@ console.log("Client Data:", data);`;
               </button>
               <button
                 onClick={() => setActiveTab("code")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                   activeTab === "code"
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm"
                     : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -610,7 +617,7 @@ console.log("Client Data:", data);`;
 
                 <button
                   onClick={handleCopyCode}
-                  className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm shadow-indigo-600/20 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm shadow-blue-600/20 transition-colors cursor-pointer"
                 >
                   {copiedCode ? (
                     <>
@@ -639,7 +646,7 @@ console.log("Client Data:", data);`;
                   <span>Universal API Key &amp; Scoped Token Architecture</span>
                 </div>
                 <p>
-                  Universal API keys (<code className="font-mono text-indigo-600">rpk_live_*</code>) are permanent, revocable from the API Keys dashboard at any time, and work across Web Components, Iframes, and <code className="font-mono text-indigo-600">GET {origin}/api/v1/client/data</code>.
+                  Universal API keys (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_*</code>) are permanent, revocable from the API Keys dashboard at any time, and work across Web Components, Iframes, and <code className="font-mono text-blue-600 dark:text-blue-400">GET {origin}/api/v1/client/data</code>.
                 </p>
               </div>
             </div>

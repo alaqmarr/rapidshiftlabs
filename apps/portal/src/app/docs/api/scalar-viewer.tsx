@@ -16,14 +16,15 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [scalarLoaded, setScalarLoaded] = useState(() => {
-    if (typeof document !== "undefined") {
-      return !!document.getElementById("scalar-script");
-    }
-    return false;
-  });
+  const [scalarLoaded, setScalarLoaded] = useState(false);
+  const [siteOrigin, setSiteOrigin] = useState<string>("https://rsl.alaqmar.dev");
 
-  const siteOrigin = getSiteOrigin();
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setSiteOrigin(getSiteOrigin());
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     if (activeTab !== "scalar") return;
