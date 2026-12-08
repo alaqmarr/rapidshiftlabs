@@ -45,29 +45,27 @@ const AlertContext = createContext<AlertContextValue | null>(null);
 
 const fallbackAlert: AlertContextValue = {
   showAlert: (opts) => {
-    if (typeof window !== "undefined") {
-      window.alert(`${opts.title}\n\n${opts.description || ""}`);
+    if (opts.type === "error") {
+      sileo.error({ title: opts.title, description: opts.description });
+    } else if (opts.type === "warning") {
+      sileo.warning({ title: opts.title, description: opts.description });
+    } else if (opts.type === "success") {
+      sileo.success({ title: opts.title, description: opts.description });
+    } else {
+      sileo.info({ title: opts.title, description: opts.description });
     }
   },
   showSuccess: (title, description) => {
-    if (typeof window !== "undefined") {
-      window.alert(`${title}\n\n${description || ""}`);
-    }
+    sileo.success({ title, description });
   },
   showError: (title, description) => {
-    if (typeof window !== "undefined") {
-      window.alert(`Error: ${title}\n\n${description || ""}`);
-    }
+    sileo.error({ title, description });
   },
   showWarning: (title, description) => {
-    if (typeof window !== "undefined") {
-      window.alert(`Warning: ${title}\n\n${description || ""}`);
-    }
+    sileo.warning({ title, description });
   },
   showInfo: (title, description) => {
-    if (typeof window !== "undefined") {
-      window.alert(`${title}\n\n${description || ""}`);
-    }
+    sileo.info({ title, description });
   },
   hideAlert: () => {},
 };
@@ -208,10 +206,10 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                   </div>
 
                   <div className="min-w-0">
-                    <h3 id="rsl-alert-title" className="font-bold text-base sm:text-lg text-zinc-900 dark:text-white leading-tight">
+                    <h3 id="rsl-alert-title" className="font-bold text-base sm:text-lg text-zinc-900 dark:text-white leading-tight [overflow-wrap:anywhere]">
                       {modalOptions.title}
                     </h3>
-                    <p id="rsl-alert-desc" className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed">
+                    <p id="rsl-alert-desc" className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed [overflow-wrap:anywhere]">
                       {modalOptions.description}
                     </p>
                   </div>
@@ -238,10 +236,11 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                       <span className="text-zinc-500 dark:text-zinc-400 font-medium shrink-0">
                         {item.label}:
                       </span>
-                      <div className="flex items-center gap-2 overflow-hidden">
+                      <div className="flex items-center gap-2 min-w-0">
                         <span
+                          title={item.value}
                           className={`truncate text-zinc-900 dark:text-zinc-100 font-semibold ${
-                            item.isMonospace ? "font-mono bg-zinc-200/80 dark:bg-zinc-700/80 px-2 py-0.5 rounded text-[11px]" : ""
+                            item.isMonospace ? "font-mono tabular-nums bg-zinc-200/80 dark:bg-zinc-700/80 px-2 py-0.5 rounded text-[11px]" : ""
                           }`}
                         >
                           {item.value}
@@ -250,11 +249,11 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                           <button
                             type="button"
                             onClick={() => handleCopy(item.value, `item-${idx}`)}
-                            className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition shrink-0"
+                            className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
                             title={`Copy ${item.label}`}
                           >
                             {copiedKey === `item-${idx}` ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-500" />
+                              <Check className="w-3.5 h-3.5 text-emerald-500 rsl-check-draw" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -271,16 +270,16 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleCopy(modalOptions.rawCopyPayload!, "raw-payload")}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 min-h-10 py-2.5 px-4 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
                 >
                   {copiedKey === "raw-payload" ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-500" />
-                      <span className="text-emerald-600 dark:text-emerald-400">Copied to Clipboard!</span>
+                      <Check className="w-4 h-4 text-emerald-500 rsl-check-draw shrink-0" />
+                      <span className="text-emerald-600 dark:text-emerald-400">Copied to Clipboard</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4" />
+                      <Copy className="w-4 h-4 shrink-0" />
                       <span>{modalOptions.copyPayloadLabel || "Copy All Details"}</span>
                     </>
                   )}
@@ -296,7 +295,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                       modalOptions.secondaryAction?.onClick?.();
                       hideAlert();
                     }}
-                    className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                    className="px-4 min-h-10 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   >
                     {modalOptions.secondaryAction.label}
                   </button>
@@ -308,7 +307,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                     modalOptions.primaryAction?.onClick?.();
                     hideAlert();
                   }}
-                  className={`px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-sm transition cursor-pointer ${
+                  className={`px-5 min-h-10 py-2.5 rounded-xl text-xs font-semibold text-white shadow-sm transition-colors cursor-pointer ${
                     alertType === "success"
                       ? "bg-emerald-600 hover:bg-emerald-500"
                       : alertType === "error"

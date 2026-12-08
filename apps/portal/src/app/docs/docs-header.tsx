@@ -40,12 +40,12 @@ export function DocsHeader() {
                   <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none truncate">
                     RapidShift<span className="text-blue-600 dark:text-blue-400">Labs</span>
                   </span>
-                  <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 shrink-0">
+                  <span className="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800 shrink-0">
                     Developers
                   </span>
                 </div>
-                <span className="hidden sm:block text-[10px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                  rsl.alaqmar.dev &bull; v1.0
+                <span className="hidden sm:block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                  rsl.alaqmar.dev API v1.0
                 </span>
               </div>
             </Link>

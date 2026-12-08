@@ -18,6 +18,11 @@
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --surface-elevated: #f1f5f9;
+  --grid-line: rgba(15, 23, 42, 0.055);
+  --container-max: 1280px;
   --input: #e2e8f0;
   --ring: #2563eb;
   --radius: 0.75rem;
@@ -65,6 +70,10 @@
     --destructive: #be123c;
     --destructive-foreground: #ffe4e6;
     --border: #27272a;
+    --border-subtle: #27272a;
+    --border-strong: #3f3f46;
+    --surface-elevated: #18181b;
+    --grid-line: rgba(255, 255, 255, 0.045);
     --input: #27272a;
     --ring: #3b82f6;
   }
@@ -74,6 +83,7 @@
 /* PLATFORM & MOBILE-NATIVE BASELINE                                         */
 /* ========================================================================= */
 html {
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
@@ -81,6 +91,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   caret-color: var(--primary);
@@ -255,12 +266,39 @@ button:not(:disabled):active,
   }
 }
 
+/* Precision engineering grid backdrop for software hero & split auth panels */
+.rsl-grid-surface {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
 .rsl-hero-enter {
   animation: rsl-hero-enter 420ms var(--ease-out) var(--rsl-delay, 0ms) both;
 }
 
+.rsl-section-enter {
+  animation: rsl-hero-enter 440ms var(--ease-out) var(--rsl-delay, 60ms) both;
+}
+
 .rsl-fade-only {
   animation: rsl-fade-only 320ms var(--ease-out) both;
+}
+
+@keyframes rsl-signal-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.rsl-signal-pulse {
+  animation: rsl-signal-pulse 2.6s var(--ease-in-out) infinite;
 }
 
 .rsl-check-draw {
@@ -278,10 +316,16 @@ button:not(:disabled):active,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rsl-hero-enter {
+  .rsl-hero-enter,
+  .rsl-section-enter {
     animation-name: rsl-fade-only;
     animation-duration: 180ms;
     animation-delay: 0ms;
+  }
+  .rsl-signal-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   *,
   *::before,

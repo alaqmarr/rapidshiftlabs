@@ -185,14 +185,14 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
 
               <Link
                 href="/admin"
-                className="flex items-center gap-2.5 group transition-transform active:scale-98"
+                className="flex items-center gap-2.5 group transition-transform active:scale-98 min-w-0"
               >
                 <RapidShiftLogo size={34} />
-                <div className="flex flex-col">
-                  <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none">
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none truncate">
                     RapidShift<span className="text-blue-600 dark:text-blue-400">Labs</span>
                   </span>
-                  <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 tracking-wider uppercase mt-0.5">
+                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                     Control Panel
                   </span>
                 </div>
@@ -200,35 +200,31 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
 
               {/* Breadcrumb separator on desktop */}
               {currentItem && currentItem.href !== "/admin" && (
-                <div className="hidden sm:flex items-center gap-2 text-zinc-400 dark:text-zinc-600 ml-2">
-                  <ChevronRight className="w-3.5 h-3.5" />
-                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                <div className="hidden sm:flex items-center gap-2 text-zinc-400 dark:text-zinc-600 ml-2 shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                     {currentItem.label}
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Center-Right: System Health Pulse & User Session Profile */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5">
+            {/* Center-Right: System Health & User Session Profile */}
+            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
               <SmartCommandPalette realm="admin" />
 
-              {/* Live engine badge */}
-              <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                </span>
-                <span className="font-mono tracking-tight">WAL Live</span>
+              {/* Engine status badge */}
+              <div className="hidden md:flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
+                <span className="font-mono tracking-tight">WAL Ready</span>
               </div>
 
               {/* Resources Runbooks Link */}
               <Link
                 href="/resources"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors shrink-0"
                 title="Operational Runbooks & Live Embeds"
               >
-                <BookOpen className="w-3.5 h-3.5 opacity-70" />
+                <BookOpen className="w-3.5 h-3.5 opacity-70 shrink-0" />
                 <span>Resources</span>
               </Link>
 
@@ -236,17 +232,21 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
               <Link
                 href="/portal"
                 target="_blank"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors shrink-0"
                 title="Preview Client Portal"
               >
                 <span>Client Portal</span>
-                <ExternalLink className="w-3 h-3 opacity-60" />
+                <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
               </Link>
 
               {/* User Account Chip */}
-              <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-zinc-200 dark:border-zinc-800">
-                <div className="hidden sm:flex flex-col text-right">
-                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight" data-testid="admin-email">
+              <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-zinc-200 dark:border-zinc-800 min-w-0">
+                <div className="hidden sm:flex flex-col text-right min-w-0 max-w-[200px]">
+                  <span
+                    title={userEmail}
+                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight truncate"
+                    data-testid="admin-email"
+                  >
                     {userEmail}
                   </span>
                   <div className="flex items-center justify-end gap-1 mt-0.5">
@@ -259,11 +259,11 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
                 <button
                   onClick={handleSignOut}
                   disabled={isSigningOut}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg border border-zinc-200 dark:border-zinc-700 transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-9 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                   title="Sign out of Admin Console"
                   data-testid="admin-sign-out"
                 >
-                  <LogOut className={`w-3.5 h-3.5 ${isSigningOut ? "animate-spin" : ""}`} />
+                  <LogOut className={`w-3.5 h-3.5 shrink-0 ${isSigningOut ? "animate-spin" : ""}`} />
                   <span className="hidden sm:inline">{isSigningOut ? "Signing out..." : "Sign Out"}</span>
                 </button>
               </div>
@@ -319,7 +319,7 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
           >
             {segregatedNav.map((group) => (
               <div key={group.category} className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-2">
+                <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 px-2">
                   {group.category}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -362,16 +362,13 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
       {/* Modern Compact Footer */}
       <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 py-4 pb-safe mt-auto">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold text-zinc-700 dark:text-zinc-300">RapidShift Labs Control Panel</span>
-            <span>&bull;</span>
-            <span>Self-Hosted Production Node</span>
+            <span className="text-zinc-400">Self-Hosted Production Node</span>
           </div>
-          <div className="flex items-center gap-3 text-[11px]">
+          <div className="flex flex-wrap items-center gap-4 text-[11px]">
             <span>SQLite libSQL WAL</span>
-            <span>&bull;</span>
             <Link href="/status/system" className="hover:underline">System Status</Link>
-            <span>&bull;</span>
             <Link href="/embed/billing-summary" target="_blank" className="hover:underline">Embed Preview</Link>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { sileo } from "sileo";
 import {
   ArrowLeft,
   RefreshCw,
@@ -100,13 +101,12 @@ const TONE_STYLES: Record<
     borderAccent: "border-blue-500/20",
   },
   emerald: {
-    glow: "from-emerald-600/15 via-teal-500/5 to-transparent",
+    glow: "from-emerald-600/12 via-teal-500/5 to-transparent",
     pill: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
-    dot: "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]",
+    dot: "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.7)]",
     iconBox:
       "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 shadow-emerald-500/5",
-    codeGradient:
-      "from-emerald-600 via-teal-500 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-300",
+    codeGradient: "text-emerald-600 dark:text-emerald-400",
     borderAccent: "border-emerald-500/20",
   },
 };
@@ -179,69 +179,67 @@ export function SystemStateShell({
           },
         ];
 
-  const handleCopyTrace = () => {
-    navigator.clipboard.writeText(
-      `Trace: ${resolvedTraceId} | Code: ${httpCode} | Path: ${pathname} | Time: ${timestampStr}`,
-    );
-    setCopiedTrace(true);
-    setTimeout(() => setCopiedTrace(false), 2000);
+  const handleCopyTrace = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `Trace: ${resolvedTraceId} | Code: ${httpCode} | Path: ${pathname} | Time: ${timestampStr}`,
+      );
+      setCopiedTrace(true);
+      sileo.success({ title: "Diagnostic trace copied" });
+      setTimeout(() => setCopiedTrace(false), 2000);
+    } catch {
+      sileo.error({ title: "Could not copy diagnostic trace" });
+    }
   };
 
   return (
     <div
       className={`${
         compact ? "min-h-[calc(100dvh-5rem)]" : "min-h-dvh"
-      } relative flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased overflow-hidden pt-safe pb-safe`}
+      } relative flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased overflow-x-clip pt-safe pb-safe`}
     >
-      {/* Subtle Ambient Background Grid & Radial Glow */}
+      {/* Subtle Ambient Grid & Directional Wash */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b ${style.glow} opacity-90`}
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b ${style.glow} opacity-90`}
       />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.05]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
-        }}
-      />
+      <div className="pointer-events-none absolute inset-0 rsl-grid-surface opacity-70" />
 
       {/* Optional Top Application Header */}
       {showHeader && (
-        <header className="relative z-20 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl">
+        <header className="relative z-20 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl backdrop-saturate-150">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <Link href={primaryHomeHref} className="flex items-center gap-2.5 group">
+            <Link href={primaryHomeHref} className="flex items-center gap-2.5 group min-w-0">
               <RapidShiftLogo size={32} />
-              <div className="flex flex-col">
-                <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none">
+              <div className="flex flex-col min-w-0">
+                <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none truncate">
                   RapidShift<span className="text-blue-600 dark:text-blue-400">Labs</span>
                 </span>
-                <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 tracking-wider uppercase mt-0.5">
-                  Service Layer &amp; Control Plane
+                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                  Service Layer and Control Plane
                 </span>
               </div>
             </Link>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <Link
                 href="/status/system"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                className="inline-flex items-center gap-1.5 px-2.5 min-h-9 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
-                <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                <Activity className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="hidden sm:inline">Platform Status</span>
               </Link>
               <Link
                 href="/docs"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                className="inline-flex items-center gap-1.5 px-2.5 min-h-9 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
-                <BookOpen className="w-3.5 h-3.5 text-blue-500" />
+                <BookOpen className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                 <span className="hidden sm:inline">Docs</span>
               </Link>
               <Link
                 href={isAdminRealm ? "/admin/support" : "/portal/support"}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition"
+                className="inline-flex items-center gap-1.5 px-3 min-h-9 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition-opacity"
               >
-                <LifeBuoy className="w-3.5 h-3.5" />
+                <LifeBuoy className="w-3.5 h-3.5 shrink-0" />
                 <span>Support Desk</span>
               </Link>
             </div>
@@ -253,34 +251,33 @@ export function SystemStateShell({
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div className="w-full max-w-3xl space-y-6">
           {/* Primary Hero Card */}
-          <div className="bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800/90 rounded-3xl p-6 sm:p-10 shadow-xl backdrop-blur-md space-y-7">
+          <div className="rsl-section-enter bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800/90 rounded-3xl p-6 sm:p-10 shadow-xl backdrop-blur-md space-y-7">
             {/* Top Status Row */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${style.pill}`}
+                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${style.pill}`}
               >
-                <span className={`w-2 h-2 rounded-full animate-pulse ${style.dot}`} />
-                <span className="font-mono uppercase tracking-wider">{badgeLabel}</span>
+                <span className="font-mono">{badgeLabel}</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-1 rounded-lg border border-zinc-200/70 dark:border-zinc-700/60">
+                <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-1 rounded-lg border border-zinc-200/70 dark:border-zinc-700/60">
                   HTTP {httpCode}
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyTrace}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-1 rounded-lg border border-zinc-200/70 dark:border-zinc-700/60 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white bg-zinc-100 dark:bg-zinc-800/80 px-2.5 py-1 rounded-lg border border-zinc-200/70 dark:border-zinc-700/60 transition-colors cursor-pointer"
                   title="Copy diagnostic reference"
                 >
                   {copiedTrace ? (
                     <>
-                      <Check className="w-3 h-3 text-emerald-500" />
+                      <Check className="w-3 h-3 text-emerald-500 rsl-check-draw shrink-0" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3 h-3" />
+                      <Copy className="w-3 h-3 shrink-0" />
                       <span>{resolvedTraceId}</span>
                     </>
                   )}
@@ -290,24 +287,24 @@ export function SystemStateShell({
 
             {/* Icon + Title + Watermark Code */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-              <div className="flex items-start gap-4 sm:gap-5">
+              <div className="flex items-start gap-4 sm:gap-5 min-w-0">
                 <div
                   className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border flex items-center justify-center shrink-0 shadow-lg ${style.iconBox}`}
                 >
-                  <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
+                  <Icon className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
                 </div>
-                <div className="space-y-2">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
+                <div className="space-y-2 min-w-0">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white [overflow-wrap:break-word]">
                     {title}
                   </h1>
-                  <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
+                  <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl [overflow-wrap:anywhere]">
                     {subtitle}
                   </p>
                 </div>
               </div>
 
               <div
-                className={`hidden md:block text-5xl font-black font-mono tracking-tighter ${style.codeGradient} select-none shrink-0 opacity-90`}
+                className={`hidden md:block text-5xl font-black font-mono tabular-nums tracking-tighter ${style.codeGradient} select-none shrink-0 opacity-90`}
               >
                 {httpCode}
               </div>
@@ -328,14 +325,14 @@ export function SystemStateShell({
                   return (
                     <div
                       key={idx}
-                      className="p-3 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-1"
+                      className="p-3 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-1 min-w-0"
                     >
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                      <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 truncate">
                         {m.label}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                      <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-100 truncate">
                         {m.status && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot}`} />}
-                        <span className="truncate">{m.value}</span>
+                        <span className="truncate" title={m.value}>{m.value}</span>
                       </div>
                     </div>
                   );
@@ -350,12 +347,12 @@ export function SystemStateShell({
             <div className="p-3.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-950/90 border border-zinc-200/80 dark:border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
               <div className="flex items-center gap-2 min-w-0">
                 <Terminal className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                <span className="truncate">
+                <span className="truncate" title={technicalDetail || `Requested route: ${pathname}`}>
                   {technicalDetail || `Requested route: ${pathname}`}
                 </span>
               </div>
               {timestampStr && (
-                <span className="text-[11px] text-zinc-400 dark:text-zinc-500 shrink-0">
+                <span className="text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500 shrink-0">
                   {timestampStr}
                 </span>
               )}
