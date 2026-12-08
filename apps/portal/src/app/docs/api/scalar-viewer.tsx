@@ -63,7 +63,7 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
         method: "get",
         summary: "Get Unified Client & Embed Data (All-in-One Endpoint)",
         description:
-          "Returns comprehensive client profile, realtime access gate status, billing summary, invoices, payments, contracts, mapped PM2 processes, monitored domains, support tickets, releases, and visitor analytics using a single Universal API Key.",
+          "Returns the full client profile, real-time access gate status, billing summary, invoices, payments, contracts, mapped PM2 processes, monitored domains, support tickets, releases, and visitor analytics using a single Universal API Key.",
         operationId: "getUnifiedClientData",
         tags: ["Universal Client Data"],
         parameters: [
@@ -269,7 +269,7 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Tag Filter Sidebar (3 cols) */}
           <aside className="lg:col-span-3 lg:sticky lg:top-32 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2 shadow-xs">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 px-2 pb-1">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 px-2 pb-1">
               API Categories ({allTags.length})
             </div>
             <div className="space-y-1 max-h-[65vh] overflow-y-auto pr-1">

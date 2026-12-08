@@ -85,7 +85,7 @@ export default function GlobalNotFoundPage() {
     >
       {/* Contextual Suggested Destinations */}
       <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+        <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
           Recommended Destinations
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">

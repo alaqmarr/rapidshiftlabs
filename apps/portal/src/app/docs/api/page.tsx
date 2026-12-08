@@ -22,7 +22,7 @@ export default function ApiDocsPage() {
               OpenAPI 3.1.0
             </span>
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              Version 1.0.0 &bull; Base URL: <code className="font-mono text-zinc-800 dark:text-zinc-200">https://rsl.alaqmar.dev</code>
+              Version 1.0.0 / Base URL: <code className="font-mono text-zinc-800 dark:text-zinc-200">https://rsl.alaqmar.dev</code>
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">

@@ -38,8 +38,8 @@ export function WorkspaceEmptyState({
       <div className="w-11 h-11 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-2xs mb-3.5">
         <Icon className="w-5 h-5" />
       </div>
-      <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{title}</h3>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-md leading-relaxed">
+      <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 [overflow-wrap:break-word]">{title}</h3>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-md leading-relaxed [overflow-wrap:anywhere]">
         {description}
       </p>
 
@@ -96,13 +96,13 @@ export function WorkspaceErrorBanner({
       role="alert"
       className="p-4 rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/90 dark:bg-rose-950/35 text-rose-800 dark:text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 min-w-0">
         <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-          <AlertCircle className="w-4 h-4" />
+          <AlertCircle className="w-4 h-4 shrink-0" />
         </div>
-        <div className="text-xs">
-          <div className="font-bold text-rose-900 dark:text-rose-100">{title}</div>
-          <p className="text-rose-700 dark:text-rose-300 mt-0.5 leading-relaxed">{message}</p>
+        <div className="text-xs min-w-0">
+          <div className="font-bold text-rose-900 dark:text-rose-100 [overflow-wrap:anywhere]">{title}</div>
+          <p className="text-rose-700 dark:text-rose-300 mt-0.5 leading-relaxed [overflow-wrap:anywhere]">{message}</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export function WorkspaceErrorBanner({
           disabled={retrying}
           className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-10 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${retrying ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${retrying ? "animate-spin" : ""}`} />
           <span>{retrying ? "Retrying..." : "Retry"}</span>
         </button>
       )}

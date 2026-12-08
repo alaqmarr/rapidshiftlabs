@@ -400,22 +400,22 @@ export default async function proxy(req: Request) {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider">RapidShift Plane</div>
+              <div className="text-[10px] text-zinc-400 font-semibold">RapidShift Plane</div>
               <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                 Online (200 OK)
               </div>
             </div>
 
             <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider">Pass Security</div>
+              <div className="text-[10px] text-zinc-400 font-semibold">Pass Security</div>
               <div className="text-xs font-bold text-blue-600 dark:text-blue-400 mt-1 font-mono">
-                Ed25519 • JWKS
+                Ed25519 — JWKS
               </div>
             </div>
 
             <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] uppercase text-zinc-400 font-semibold tracking-wider">Edge Cache TTL</div>
+              <div className="text-[10px] text-zinc-400 font-semibold">Edge Cache TTL</div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-1 font-mono">
                 {gate.ttlSeconds}s (sub-10ms)
               </div>
@@ -463,20 +463,20 @@ export default async function proxy(req: Request) {
                     <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-medium">
                       {k.keyPrefix}...
                     </span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
                       {k.type}
                     </span>
                     {k.scopes && k.scopes.length >= 10 && (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold uppercase bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
                         Universal Embed + API
                       </span>
                     )}
                     {k.revokedAt ? (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
                         Revoked
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Active
                       </span>
                     )}
@@ -488,11 +488,9 @@ export default async function proxy(req: Request) {
                         ? `All ${k.scopes.length} Scopes (${k.scopes.slice(0, 4).join(", ")}, ...)`
                         : k.scopes?.join(", ") || "access:read"}
                     </span>
-                    <span>&bull;</span>
                     <span>Created: {formatDate(k.createdAt)}</span>
                     {k.lastUsedAt && (
                       <>
-                        <span>&bull;</span>
                         <span>Last used: {formatDate(k.lastUsedAt)}</span>
                       </>
                     )}
@@ -623,8 +621,8 @@ export default async function proxy(req: Request) {
 
       {/* Generate API Key Modal */}
       {showGenerateModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <h3 className="font-semibold text-base">Generate New API Key</h3>
               <button
@@ -668,7 +666,7 @@ export default async function proxy(req: Request) {
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, scopes: [...ALL_UNIVERSAL_SCOPES] })}
-                      className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
                       Select All (Universal)
                     </button>
@@ -728,8 +726,8 @@ export default async function proxy(req: Request) {
 
       {/* Newly Generated Raw Key Display Modal */}
       {generatedSecret && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
                 <Key className="w-6 h-6" />

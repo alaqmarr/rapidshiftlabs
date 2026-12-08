@@ -517,8 +517,9 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
               {loading && <RefreshCw className="w-3.5 h-3.5 text-zinc-400 animate-spin shrink-0" />}
               <button
                 type="button"
+                aria-label="Close command palette"
                 onClick={() => setOpen(false)}
-                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1.5 min-w-9 min-h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -527,12 +528,12 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
             {/* Results List */}
             <div className="max-h-[62dvh] overflow-y-auto scroll-contain p-2 divide-y divide-zinc-100 dark:divide-zinc-800/60" role="listbox" aria-label="Search results">
               {filteredResults.length === 0 ? (
-                <div className="py-12 text-center">
+                <div className="py-12 text-center px-4">
                   <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     No matching entities or commands found
                   </p>
                   <p className="text-xs text-zinc-400 mt-1">
-                    Try searching by client name, contract code, invoice number, hostname, or PM2 process name.
+                    Try a client name, contract code, invoice number, hostname, or PM2 process.
                   </p>
                 </div>
               ) : (
@@ -546,7 +547,7 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
                         type="button"
                         onMouseEnter={() => setSelectedIndex(idx)}
                         onClick={() => handleSelect(item.href)}
-                        className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100"
                             : "hover:bg-zinc-50 dark:hover:bg-zinc-800/50 text-zinc-800 dark:text-zinc-200"
@@ -560,7 +561,7 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
                                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
                             }`}
                           >
-                            <Icon className="w-4 h-4" />
+                            <Icon className="w-4 h-4 shrink-0" />
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-semibold truncate">{item.title}</div>
@@ -572,14 +573,14 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badgeToneClass(
+                            className={`px-2 py-0.5 text-[11px] font-medium rounded-full border ${badgeToneClass(
                               item.badgeTone,
                             )}`}
                           >
                             {item.badge}
                           </span>
                           <ArrowRight
-                            className={`w-3.5 h-3.5 transition-transform ${
+                            className={`w-3.5 h-3.5 transition-transform shrink-0 ${
                               isSelected ? "translate-x-0.5 text-blue-600 dark:text-blue-400" : "text-zinc-300 dark:text-zinc-600"
                             }`}
                           />
@@ -592,8 +593,8 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
             </div>
 
             {/* Footer Shortcuts */}
-            <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex items-center gap-3">
+            <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center gap-3 shrink-0">
                 <span>
                   <kbd className="px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded text-[10px] font-mono">
                     ↑↓
@@ -613,8 +614,8 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
                   Close
                 </span>
               </div>
-              <span className="font-medium text-blue-600 dark:text-blue-400">
-                RapidShift Smart Copilot Index ({entities.length} live entities)
+              <span className="font-medium tabular-nums text-blue-600 dark:text-blue-400 truncate">
+                Smart Copilot ({entities.length} live entities)
               </span>
             </div>
           </div>

@@ -393,20 +393,25 @@ button:not(:disabled):active,
 }
 
 .steel-pill {
-  font-family: var(--font-tech), monospace;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.725rem;
+  font-weight: 600;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .steel-metric-label {
-  font-family: var(--font-steel), sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.725rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.rsl-surface-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
 }
 
 .steel-data-row {

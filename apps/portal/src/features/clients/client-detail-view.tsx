@@ -937,7 +937,7 @@ export function ClientDetailView({
                 <div className="flex items-center gap-2">
                   <h1 className="text-lg font-bold leading-none text-zinc-900 dark:text-white">{client.name}</h1>
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold  ${
                       client.status === "active"
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
                         : "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800"
@@ -1029,7 +1029,7 @@ export function ClientDetailView({
             <div className="flex items-center justify-between">
               <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Health Index (360°)</div>
               <span
-                className={`text-[9px] px-1.5 py-0.5 rounded-md font-semibold tracking-wider uppercase ${
+                className={`text-[9px] px-1.5 py-0.5 rounded-md font-semibold  ${
                   (healthReport?.overallScore ?? 100) >= 85
                     ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60"
                     : (healthReport?.overallScore ?? 100) >= 70
@@ -1050,8 +1050,8 @@ export function ClientDetailView({
                     : (healthReport?.overallScore ?? 100) >= 70
                     ? "bg-blue-500"
                     : (healthReport?.overallScore ?? 100) >= 50
-                    ? "bg-amber-500 animate-pulse"
-                    : "bg-red-500 animate-ping"
+                    ? "bg-amber-500"
+                    : "bg-red-500"
                 }`}
               />
               <span className="text-xl font-bold text-zinc-900 dark:text-white font-mono">
@@ -1081,7 +1081,7 @@ export function ClientDetailView({
             <div className="flex items-center justify-between">
               <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Contract &amp; Tenure</div>
               {primaryClientTenure && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold uppercase bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200/60">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200/60">
                   {primaryClientTenure.isOneTime ? "One-Time" : primaryClientTenure.cycleLabel}
                 </span>
               )}
@@ -1091,7 +1091,7 @@ export function ClientDetailView({
             </div>
             <div className="text-[11px] text-zinc-400 mt-1 truncate">
               {primaryClientTenure
-                ? `${primaryClientTenure.remainingLabel} • ${contractsList.length} total`
+                ? `${primaryClientTenure.remainingLabel} — ${contractsList.length} total`
                 : "Click to configure tenure"}
             </div>
           </div>
@@ -1287,7 +1287,7 @@ export function ClientDetailView({
                             </span>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
                               {user.status}
                             </span>
                           </td>
@@ -1401,7 +1401,7 @@ export function ClientDetailView({
               {/* Recommendations list */}
               {healthReport?.recommendations && healthReport.recommendations.length > 0 && (
                 <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/60 space-y-1.5">
-                  <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Autonomous Insights &amp; Recommendations:</span>
+                  <span className="text-[11px] font-semibold text-zinc-500">Autonomous Insights &amp; Recommendations:</span>
                   <div className="flex flex-wrap gap-2">
                     {healthReport.recommendations.map((rec, idx) => (
                       <span key={idx} className="inline-flex items-center gap-1.5 text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 px-2.5 py-1 rounded-lg">
@@ -1521,7 +1521,7 @@ export function ClientDetailView({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <div className="text-[10px] font-semibold text-zinc-400">
                         Engagement Type
                       </div>
                       <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1 flex items-center gap-1.5">
@@ -1532,12 +1532,12 @@ export function ClientDetailView({
                         </span>
                       </div>
                       <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
-                        {primaryClientContract.code} • {primaryClientContract.status.toUpperCase()}
+                        {primaryClientContract.code} — {primaryClientContract.status.toUpperCase()}
                       </div>
                     </div>
 
                     <div className="p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                      <div className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
                         Calculated Tenure
                       </div>
                       <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1">
@@ -1549,7 +1549,7 @@ export function ClientDetailView({
                     </div>
 
                     <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <div className="text-[10px] font-semibold text-zinc-400">
                         {primaryClientTenure.isOneTime ? "One-Time Value" : "Total Contract Value (TCV)"}
                       </div>
                       <div className="font-bold text-sm text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
@@ -1563,7 +1563,7 @@ export function ClientDetailView({
                     </div>
 
                     <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <div className="text-[10px] font-semibold text-zinc-400">
                         Next Scheduled Billing
                       </div>
                       <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1">
@@ -1582,7 +1582,7 @@ export function ClientDetailView({
                           Tenure Progress ({primaryClientTenure.elapsedDays} of {primaryClientTenure.totalDays} days elapsed)
                         </span>
                         <span className="font-mono font-bold text-zinc-900 dark:text-white">
-                          {primaryClientTenure.progressPct}% • {primaryClientTenure.remainingLabel}
+                          {primaryClientTenure.progressPct}% — {primaryClientTenure.remainingLabel}
                         </span>
                       </div>
                       <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
@@ -1823,7 +1823,7 @@ export function ClientDetailView({
                         </td>
                         <td className="py-3 px-4 text-zinc-500">{formatDate(inv.dueDate)}</td>
                         <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                             {inv.status}
                           </span>
                         </td>
@@ -1936,7 +1936,7 @@ export function ClientDetailView({
                           </span>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {k.status}
                           </span>
                         </td>
@@ -2099,8 +2099,8 @@ export function ClientDetailView({
 
       {/* Credentials Creation Modal */}
       {showCredentialsModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <div>
                 <h3 className="font-bold text-base text-zinc-900 dark:text-white">Client Portal Credentials</h3>
@@ -2254,8 +2254,8 @@ export function ClientDetailView({
 
       {/* Edit Client Organization Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <div className="flex items-center gap-2">
                 <Building className="w-5 h-5 text-blue-600" />
@@ -2573,8 +2573,8 @@ export function ClientDetailView({
 
       {/* Contract Creation & Tenure Edit Modal */}
       {showContractModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-blue-600" />
@@ -2821,7 +2821,7 @@ export function ClientDetailView({
               {/* Live Auto-Calculated Tenure & Valuation Summary Box */}
               <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                  <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">
                     Auto-Calculated Tenure &amp; Valuation Preview
                   </span>
                   <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-blue-600 text-white">
@@ -2900,8 +2900,8 @@ export function ClientDetailView({
 
       {/* Invoice Generation Modal */}
       {showInvoiceModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Receipt className="w-5 h-5 text-blue-600" />
@@ -2999,8 +2999,8 @@ export function ClientDetailView({
 
       {/* API Key Modal */}
       {showApiKeyModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Key className="w-5 h-5 text-blue-600" />
@@ -3085,8 +3085,8 @@ export function ClientDetailView({
 
       {/* Domain Monitoring Modal */}
       {showDomainModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-blue-600" />
@@ -3158,8 +3158,8 @@ export function ClientDetailView({
 
       {/* Access Gate Override Modal */}
       {showOverrideModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-blue-600" />

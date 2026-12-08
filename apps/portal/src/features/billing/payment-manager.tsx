@@ -547,7 +547,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${getMethodBadgeClass(
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold  border ${getMethodBadgeClass(
                             p.method,
                           )}`}
                         >
@@ -592,7 +592,7 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
           <div className="p-5 sm:p-6 overflow-y-auto scroll-contain space-y-5">
             <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div>
-                <span className="text-[10px] font-tech uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="text-[10px] font-tech text-emerald-600 dark:text-emerald-400 font-bold">
                   Verified Remittance Receipt
                 </span>
                 <h3 className="text-base font-bold text-zinc-900 dark:text-white mt-0.5 font-mono tabular-nums">

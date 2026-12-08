@@ -576,7 +576,7 @@ const { data } = await res.json();`;
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
               <Sparkles className="w-3.5 h-3.5" />
-              <span className="steel-pill">23 Zero-Code Widgets &bull; Card-Only Seamless Layout</span>
+              <span className="steel-pill">23 Zero-Code Widgets / Card-Only Self-Contained Layout</span>
             </div>
             <h1 className="text-2xl sm:text-3xl steel-heading text-zinc-900 dark:text-white">
               Embeddable Component Studio
@@ -738,7 +738,7 @@ const { data } = await res.json();`;
           {/* Scrollable 23-Widget Catalog Card */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="flex items-center justify-between mb-2.5 shrink-0">
-              <h2 className="steel-heading text-xs uppercase tracking-wider text-zinc-900 dark:text-white flex items-center gap-1.5">
+              <h2 className="steel-heading text-xs text-zinc-900 dark:text-white flex items-center gap-1.5">
                 <Layout className="w-3.5 h-3.5 text-blue-600" />
                 <span>Widget Catalog ({filteredWidgets.length}/{AVAILABLE_WIDGETS.length})</span>
               </h2>
@@ -814,7 +814,7 @@ const { data } = await res.json();`;
                         <span className="font-steel font-bold text-xs text-zinc-900 dark:text-white truncate">
                           {widget.title}
                         </span>
-                        <span className="text-[9px] font-tech uppercase px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 shrink-0">
+                        <span className="text-[9px] font-tech px-1.5 py-0.2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 shrink-0">
                           {widget.category}
                         </span>
                       </div>
@@ -838,7 +838,7 @@ const { data } = await res.json();`;
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xs overflow-hidden">
             <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
                 <span className="font-steel font-bold text-xs text-zinc-800 dark:text-zinc-200">
                   Live Card-Only Preview: {selectedWidget.title}
                 </span>

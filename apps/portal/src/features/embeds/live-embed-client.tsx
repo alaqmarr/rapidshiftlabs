@@ -798,7 +798,7 @@ export function LiveEmbedClient({
     return true;
   });
 
-  // Root is strictly the Card itself — no outer min-h-screen wrapper div
+  // Root is strictly the Card itself — no outer min-h-dvh wrapper div
   return (
     <div
       ref={containerRef}
@@ -845,7 +845,7 @@ export function LiveEmbedClient({
       <div className={`flex items-center justify-between gap-3 pb-3.5 mb-4 border-b ${headerBorderClass}`}>
         <div className="flex items-center gap-2.5 min-w-0">
           <span
-            className="w-2.5 h-2.5 rounded-full animate-pulse shadow-xs shrink-0"
+            className="w-2.5 h-2.5 rounded-full shadow-xs shrink-0"
             style={{ backgroundColor: accent }}
           />
           <div className="min-w-0">
@@ -856,13 +856,13 @@ export function LiveEmbedClient({
               title={clientName}
               className={`block text-[11px] font-medium font-sans truncate ${subtleTextClass}`}
             >
-              {clientName} &bull; Live Action
+              {clientName} / Live Action
             </span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold uppercase tracking-wider font-tech ${
+            className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold  font-tech ${
               isDark
                 ? "bg-zinc-800 text-zinc-300 border border-zinc-700"
                 : "bg-zinc-100 text-zinc-600 border border-zinc-200"
@@ -986,11 +986,11 @@ export function LiveEmbedClient({
                             </span>
                           </div>
                           <p className={`text-[11px] mt-0.5 ${subtleTextClass}`} suppressHydrationWarning>
-                            Agreement Period: {tenure.dateRangeLabel} &bull; {tenure.remainingLabel}
+                            Agreement Period: {tenure.dateRangeLabel} / {tenure.remainingLabel}
                           </p>
                         </div>
                         <span
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider font-tech shrink-0 ${
+                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold  font-tech shrink-0 ${
                             isActive
                               ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
                               : "bg-amber-500/15 text-amber-500 border border-amber-500/30"
@@ -1114,7 +1114,7 @@ export function LiveEmbedClient({
                     }`}
                   >
                     <div>
-                      <span className={`text-[10px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>
+                      <span className={`text-[10px] font-bold  font-steel ${subtleTextClass}`}>
                         {targetInvoice
                           ? `Invoice ${targetInvoice.invoiceNumber} Due Date`
                           : tenure && !tenure.isOneTime
@@ -1143,11 +1143,11 @@ export function LiveEmbedClient({
                       </div>
                       <p className={`text-[11px] mt-0.5 ${subtleTextClass}`} suppressHydrationWarning>
                         {targetInvoice
-                          ? `Target Date: ${formatDate(targetInvoice.dueDate)} • Balance: ₹${formatMinorToINR(
+                          ? `Target Date: ${formatDate(targetInvoice.dueDate)} — Balance: ₹${formatMinorToINR(
                               targetInvoice.balanceMinor ?? targetInvoice.totalMinor
                             )}`
                           : tenure && activeContract
-                          ? `${activeContract.title} • ${tenure.tenureLabel} (${tenure.remainingLabel})`
+                          ? `${activeContract.title} — ${tenure.tenureLabel} (${tenure.remainingLabel})`
                           : `${paidCount} settled invoice(s) on record`}
                       </p>
                     </div>
@@ -1213,7 +1213,7 @@ export function LiveEmbedClient({
                         </div>
                         <p className={`text-[11px] ${subtleTextClass}`} suppressHydrationWarning>
                           {unpaidCount} unpaid invoice{unpaidCount === 1 ? "" : "s"}
-                          {unpaidInvoice?.dueDate ? ` • Earliest Due: ${formatDate(unpaidInvoice.dueDate)}` : ""}
+                          {unpaidInvoice?.dueDate ? ` — Earliest Due: ${formatDate(unpaidInvoice.dueDate)}` : ""}
                         </p>
                       </div>
                     </div>
@@ -1284,19 +1284,19 @@ export function LiveEmbedClient({
                     <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                     <div>
                       <div className={`text-sm font-extrabold font-steel ${headingTextClass}`}>
-                        All Invoices Settled &bull; ₹0 Due
+                        All Invoices Settled / ₹0 Due
                       </div>
                       <p className={`text-[11px] ${subtleTextClass}`}>
                         {contracts[0]
                           ? (() => {
                               const t = calculateContractTenure(contracts[0]);
-                              return `Contract Tenure: ${t.tenureLabel} • Next Billing: ${t.nextBillingDateLabel}`;
+                              return `Contract Tenure: ${t.tenureLabel} — Next Billing: ${t.nextBillingDateLabel}`;
                             })()
                           : `Total Paid: ₹${formatMinorToINR(summary.totalPaidMinor)} across ${paidCount} invoice${paidCount === 1 ? "" : "s"}`}
                       </p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider font-tech">
+                  <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold font-tech">
                     Active
                   </span>
                 </div>
@@ -1312,13 +1312,13 @@ export function LiveEmbedClient({
                     <div className="p-4 rounded-xl bg-gradient-to-br from-rose-500/10 via-blue-500/5 to-transparent border border-rose-500/20 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <span className={`text-[11px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>Current Balance Due</span>
+                          <span className={`text-[11px] font-bold  font-steel ${subtleTextClass}`}>Current Balance Due</span>
                           <div className="text-2xl sm:text-3xl font-black font-steel tracking-tight text-rose-500 mt-0.5 tabular-nums">
                             ₹{formatMinorToINR(summary.outstandingMinor)}
                           </div>
                         </div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase tracking-wider font-tech">
+                          <span className="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold font-tech">
                             {summary.overdueMinor > 0 ? "Overdue" : `${unpaidCount} Due`}
                           </span>
                           {unpaidInvoice && (
@@ -1384,13 +1384,13 @@ export function LiveEmbedClient({
                   ) : (
                     <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 via-blue-500/5 to-transparent border border-emerald-500/20 flex items-center justify-between">
                       <div>
-                        <span className={`text-[11px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>Current Balance Due</span>
+                        <span className={`text-[11px] font-bold  font-steel ${subtleTextClass}`}>Current Balance Due</span>
                         <div className="text-xl sm:text-2xl font-black font-steel tracking-tight text-emerald-500 mt-0.5 flex items-center gap-1.5">
                           <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                           <span>Paid in Full</span>
                         </div>
                       </div>
-                      <span className="px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider font-tech">
+                      <span className="px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold font-tech">
                         Settled
                       </span>
                     </div>
@@ -1399,19 +1399,19 @@ export function LiveEmbedClient({
                   {/* Real 3-Column Financial Ledger Totals */}
                   <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
                     <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                      <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Total Billed</p>
+                      <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Total Billed</p>
                       <p className={`font-tech font-bold text-xs mt-0.5 tracking-tight tabular-nums ${headingTextClass}`}>
                         ₹{formatMinorToINR(summary.totalBilledMinor)}
                       </p>
                     </div>
                     <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                      <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Total Paid</p>
+                      <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Total Paid</p>
                       <p className="font-tech font-bold text-xs text-emerald-500 mt-0.5 tracking-tight tabular-nums">
                         ₹{formatMinorToINR(summary.totalPaidMinor)}
                       </p>
                     </div>
                     <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                      <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Overdue</p>
+                      <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Overdue</p>
                       <p className={`font-tech font-bold text-xs mt-0.5 tracking-tight tabular-nums ${summary.overdueMinor > 0 ? "text-rose-500" : headingTextClass}`}>
                         ₹{formatMinorToINR(summary.overdueMinor)}
                       </p>
@@ -1447,7 +1447,7 @@ export function LiveEmbedClient({
                                 </span>
                               </div>
                               <p className={`text-[10px] mt-0.5 ${subtleTextClass}`} suppressHydrationWarning>
-                                {tenure.dateRangeLabel} &bull;{" "}
+                                {tenure.dateRangeLabel} /{" "}
                                 {tenure.isOneTime
                                   ? "One-Time Engagement"
                                   : `Next Billing: ${tenure.nextBillingDateLabel} (${tenure.remainingLabel})`}
@@ -1475,7 +1475,7 @@ export function LiveEmbedClient({
                                   <span>Request Tenure Renewal</span>
                                 </button>
                               )}
-                              <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-500 text-[10px] font-bold font-tech uppercase tracking-wider shrink-0">
+                              <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-500 text-[10px] font-bold font-tech shrink-0">
                                 {activeContract.status}
                               </span>
                             </div>
@@ -1570,13 +1570,13 @@ export function LiveEmbedClient({
                 {summary.outstandingMinor > 0 ? (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-rose-500/10 via-blue-500/5 to-transparent border border-rose-500/20 flex items-center justify-between">
                     <div>
-                      <span className={`text-[11px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>Outstanding Balance</span>
+                      <span className={`text-[11px] font-bold  font-steel ${subtleTextClass}`}>Outstanding Balance</span>
                       <div className="text-2xl sm:text-3xl font-black font-steel tracking-tight text-rose-500 mt-0.5 tabular-nums">
                         ₹{formatMinorToINR(summary.outstandingMinor)}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold uppercase tracking-wider font-tech">
+                      <span className="px-2.5 py-1 rounded-md bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold font-tech">
                         Due
                       </span>
                       {unpaidInvoices[0] && (
@@ -1596,13 +1596,13 @@ export function LiveEmbedClient({
                 ) : (
                   <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 via-blue-500/5 to-transparent border border-emerald-500/20 flex items-center justify-between">
                     <div>
-                      <span className={`text-[11px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>Account Balance</span>
+                      <span className={`text-[11px] font-bold  font-steel ${subtleTextClass}`}>Account Balance</span>
                       <div className="text-xl sm:text-2xl font-black font-steel tracking-tight text-emerald-500 mt-0.5 flex items-center gap-1.5">
                         <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                         <span>Paid in Full</span>
                       </div>
                     </div>
-                    <span className="px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider font-tech">
+                    <span className="px-3 py-1 rounded-md bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold font-tech">
                       Settled
                     </span>
                   </div>
@@ -1611,19 +1611,19 @@ export function LiveEmbedClient({
                 {/* 3-Metric Summary Grid */}
                 <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Total Billed</p>
+                    <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Total Billed</p>
                     <p className={`font-tech font-bold text-xs mt-0.5 tracking-tight tabular-nums ${headingTextClass}`}>
                       ₹{formatMinorToINR(summary.totalBilledMinor)}
                     </p>
                   </div>
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Total Settled</p>
+                    <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Total Settled</p>
                     <p className="font-tech font-bold text-xs text-emerald-500 mt-0.5 tracking-tight tabular-nums">
                       ₹{formatMinorToINR(summary.totalPaidMinor)}
                     </p>
                   </div>
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>Invoices</p>
+                    <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>Invoices</p>
                     <p className={`font-tech font-bold text-xs mt-0.5 tracking-tight tabular-nums ${headingTextClass}`}>
                       {invoices.length} Total {unpaidCount > 0 ? `(${unpaidCount} Due)` : ""}
                     </p>
@@ -1711,7 +1711,7 @@ export function LiveEmbedClient({
                                 {inv.invoiceNumber}
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider font-tech ${
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-bold  font-tech ${
                                   isPaid
                                     ? "bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30"
                                     : "bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30"
@@ -1722,11 +1722,9 @@ export function LiveEmbedClient({
                             </div>
                             <div className={`text-[11px] ${subtleTextClass} flex items-center gap-2 flex-wrap font-sans`}>
                               <span suppressHydrationWarning>Due: {formatDate(inv.dueDate)}</span>
-                              <span>&bull;</span>
                               <span className="font-tech tabular-nums">Total: ₹{formatMinorToINR(inv.totalMinor)}</span>
                               {!isPaid && inv.balanceMinor !== undefined && (
                                 <>
-                                  <span>&bull;</span>
                                   <span className="font-tech font-semibold text-rose-500 dark:text-rose-400 tabular-nums">
                                     Bal: ₹{formatMinorToINR(inv.balanceMinor)}
                                   </span>
@@ -1861,7 +1859,7 @@ export function LiveEmbedClient({
                           {p.reference || p.id}
                         </span>
                         <p className={`text-[11px] ${subtleTextClass}`}>
-                          <span suppressHydrationWarning>{formatDate(p.paymentDate)}</span> &bull; Method:{" "}
+                          <span suppressHydrationWarning>{formatDate(p.paymentDate)}</span> / Method:{" "}
                           {p.method?.toUpperCase()}
                         </p>
                       </div>
@@ -1956,14 +1954,14 @@ export function LiveEmbedClient({
                   return (
                     <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-sky-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
                       <div>
-                        <span className={`text-[10px] font-bold uppercase tracking-wider font-steel ${subtleTextClass}`}>
+                        <span className={`text-[10px] font-bold  font-steel ${subtleTextClass}`}>
                           PM2 Managed Fleet
                         </span>
                         <div className="text-base font-extrabold text-blue-500 mt-0.5 flex items-center gap-1.5 font-steel tracking-tight">
                           <span
                             className={`w-2 h-2 rounded-full ${
                               onlineCount === processes.length
-                                ? "bg-emerald-500 animate-pulse"
+                                ? "bg-emerald-500"
                                 : onlineCount > 0
                                 ? "bg-amber-500"
                                 : "bg-rose-500"
@@ -2006,7 +2004,7 @@ export function LiveEmbedClient({
                                 {proc.name}
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider font-tech ${
+                                className={`px-2 py-0.5 rounded-md text-[9px] font-bold  font-tech ${
                                   isOnline
                                     ? "bg-emerald-500/20 text-emerald-500"
                                     : "bg-rose-500/20 text-rose-500"
@@ -2022,17 +2020,14 @@ export function LiveEmbedClient({
                             </div>
                             <div className="font-tech text-[11px] text-emerald-500 font-semibold tabular-nums flex items-center gap-1.5 flex-wrap mt-0.5">
                               <span>CPU {cpuVal !== undefined && cpuVal !== null ? `${cpuVal}%` : "0%"}</span>
-                              <span>&bull;</span>
                               <span>RAM {memLabel}</span>
                               {uptimeLabel && (
                                 <>
-                                  <span>&bull;</span>
                                   <span className={subtleTextClass}>Up {uptimeLabel}</span>
                                 </>
                               )}
                               {typeof proc.restarts === "number" && proc.restarts > 0 && (
                                 <>
-                                  <span>&bull;</span>
                                   <span className={subtleTextClass}>{proc.restarts} restarts</span>
                                 </>
                               )}
@@ -2165,7 +2160,7 @@ export function LiveEmbedClient({
                   return (
                     <div key={domId} className="space-y-2.5">
                       {/* Availability Box with real domain telemetry */}
-                      <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 flex items-center justify-between gap-2">
+                      <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-transparent border border-blue-500/20 flex items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
                             <span className={`text-sm font-bold font-steel tracking-tight ${headingTextClass}`}>
@@ -2187,7 +2182,7 @@ export function LiveEmbedClient({
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span
-                            className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider font-tech ${
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-bold  font-tech ${
                               isUp
                                 ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
                                 : isDown
@@ -2215,7 +2210,7 @@ export function LiveEmbedClient({
                       {/* Real 3-Column Metrics Grid */}
                       <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
                         <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                          <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>
+                          <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>
                             HTTP Probe
                           </p>
                           <p
@@ -2231,7 +2226,7 @@ export function LiveEmbedClient({
                           </p>
                         </div>
                         <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                          <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>
+                          <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>
                             SSL Certificate
                           </p>
                           <p
@@ -2254,7 +2249,7 @@ export function LiveEmbedClient({
                           </p>
                         </div>
                         <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                          <p className={`text-[10px] uppercase font-bold tracking-wider font-steel ${subtleTextClass}`}>
+                          <p className={`text-[10px]  font-bold  font-steel ${subtleTextClass}`}>
                             DNS Status
                           </p>
                           <p
@@ -2302,7 +2297,7 @@ export function LiveEmbedClient({
                 (t) => t.slaBreached && t.status !== "resolved" && t.status !== "closed"
               ).length;
               return (
-                <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
+                <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-transparent border border-blue-500/20 flex items-center justify-between text-xs">
                   <div>
                     <span className={subtleTextClass}>Support Desk &amp; SLA</span>
                     <div className="text-base font-bold text-blue-500 mt-0.5">
@@ -2368,8 +2363,8 @@ export function LiveEmbedClient({
                         <span className={`font-semibold truncate ${headingTextClass}`}>{t.subject}</span>
                       </div>
                       <p className={`text-[10px] ${subtleTextClass} mt-0.5`}>
-                        Priority: {String(t.priority).toUpperCase()} &bull; Status: {t.status}
-                        {t.escalationLevel ? ` • L${t.escalationLevel}` : ""}
+                        Priority: {String(t.priority).toUpperCase()} / Status: {t.status}
+                        {t.escalationLevel ? ` — L${t.escalationLevel}` : ""}
                       </p>
                     </div>
                     <span className="text-blue-500 font-bold text-[11px] shrink-0">View Thread &rarr;</span>
@@ -2562,7 +2557,7 @@ export function LiveEmbedClient({
                         <span className={`font-mono font-bold ${headingTextClass}`}>
                           {rel.version || rel.name}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-500 border border-blue-500/20">
                           {rel.environment || "Production"}
                         </span>
                       </div>
@@ -2682,7 +2677,7 @@ export function LiveEmbedClient({
                 {/* 4-Card KPI Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
+                    <p className={`text-[10px]  font-bold  ${subtleTextClass}`}>
                       Pageviews (30d)
                     </p>
                     <p className="font-extrabold text-blue-500 text-base font-mono mt-0.5">
@@ -2690,7 +2685,7 @@ export function LiveEmbedClient({
                     </p>
                   </div>
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
+                    <p className={`text-[10px]  font-bold  ${subtleTextClass}`}>
                       Unique Visitors
                     </p>
                     <p className={`font-mono font-extrabold text-base mt-0.5 ${headingTextClass}`}>
@@ -2698,7 +2693,7 @@ export function LiveEmbedClient({
                     </p>
                   </div>
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
+                    <p className={`text-[10px]  font-bold  ${subtleTextClass}`}>
                       Repeat Viewers
                     </p>
                     <p className="font-mono font-extrabold text-base text-blue-500 mt-0.5 tabular-nums">
@@ -2709,7 +2704,7 @@ export function LiveEmbedClient({
                     </p>
                   </div>
                   <div className={`p-3 rounded-xl border ${itemBgClass}`}>
-                    <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
+                    <p className={`text-[10px]  font-bold  ${subtleTextClass}`}>
                       Bounce Rate
                     </p>
                     <p className="font-mono font-extrabold text-base text-emerald-500 mt-0.5">
@@ -2772,7 +2767,7 @@ export function LiveEmbedClient({
                   widget.includes("analytics")) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className={`p-3.5 rounded-xl border ${itemBgClass} space-y-2`}>
-                      <p className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass}`}>
+                      <p className={`text-[11px] font-bold  ${subtleTextClass}`}>
                         Top Visited Pages
                       </p>
                       {(analytics.topPaths || []).length === 0 ? (
@@ -2790,7 +2785,7 @@ export function LiveEmbedClient({
                     </div>
 
                     <div className={`p-3.5 rounded-xl border ${itemBgClass} space-y-2`}>
-                      <p className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass}`}>
+                      <p className={`text-[11px] font-bold  ${subtleTextClass}`}>
                         From Where (Countries &amp; Referrers)
                       </p>
                       <div className="space-y-1.5">
@@ -2816,7 +2811,7 @@ export function LiveEmbedClient({
                   analytics.webVitals &&
                   analytics.webVitals.length > 0 && (
                     <div className={`p-3.5 rounded-xl border ${itemBgClass} space-y-2`}>
-                      <p className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass}`}>
+                      <p className={`text-[11px] font-bold  ${subtleTextClass}`}>
                         Core Web Vitals (p75)
                       </p>
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -2848,7 +2843,7 @@ export function LiveEmbedClient({
                   analytics.visitorSessions &&
                   analytics.visitorSessions.length > 0 && (
                     <div className={`p-3.5 rounded-xl border ${itemBgClass} space-y-2`}>
-                      <p className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass}`}>
+                      <p className={`text-[11px] font-bold  ${subtleTextClass}`}>
                         Recent Visitor Journeys
                       </p>
                       <div className="space-y-1.5">
@@ -3000,7 +2995,7 @@ export function LiveEmbedClient({
                 <div className="flex items-center gap-2">
                   <Terminal className="w-4 h-4 text-emerald-500" />
                   <h3 className={`text-sm font-bold font-mono ${headingTextClass}`}>
-                    {selectedProcess.name} &bull; Output Stream
+                    {selectedProcess.name} / Output Stream
                   </h3>
                 </div>
                 <div className="flex items-center gap-2">
@@ -3123,7 +3118,7 @@ export function LiveEmbedClient({
                 <div>
                   <h3 className={`text-sm font-bold ${headingTextClass}`}>{selectedTicket.subject}</h3>
                   <span className={`text-[11px] ${subtleTextClass}`}>
-                    Priority: {selectedTicket.priority} &bull; Status: {selectedTicket.status}
+                    Priority: {selectedTicket.priority} / Status: {selectedTicket.status}
                   </span>
                 </div>
                 <button
@@ -3200,7 +3195,7 @@ export function LiveEmbedClient({
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold  ${
                       selectedInvoice.status === "paid"
                         ? "bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30"
                         : "bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30"
@@ -3220,19 +3215,19 @@ export function LiveEmbedClient({
               {/* Meta Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div className={`p-2.5 rounded-xl border ${itemBgClass}`}>
-                  <span className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>Due Date</span>
+                  <span className={`text-[10px]  font-bold  ${subtleTextClass}`}>Due Date</span>
                   <p className={`font-semibold mt-0.5 ${headingTextClass}`} suppressHydrationWarning>
                     {formatDate(selectedInvoice.dueDate)}
                   </p>
                 </div>
                 <div className={`p-2.5 rounded-xl border ${itemBgClass}`}>
-                  <span className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>Tax Mode</span>
+                  <span className={`text-[10px]  font-bold  ${subtleTextClass}`}>Tax Mode</span>
                   <p className={`font-semibold mt-0.5 uppercase ${headingTextClass}`}>
                     {selectedInvoice.billingMode?.replace("_", " ") || "Non GST"}
                   </p>
                 </div>
                 <div className={`p-2.5 rounded-xl border ${itemBgClass} col-span-2 sm:col-span-1`}>
-                  <span className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>Currency</span>
+                  <span className={`text-[10px]  font-bold  ${subtleTextClass}`}>Currency</span>
                   <p className={`font-semibold mt-0.5 ${headingTextClass}`}>
                     {selectedInvoice.currency || "INR (₹)"}
                   </p>
@@ -3242,7 +3237,7 @@ export function LiveEmbedClient({
               {/* Itemized Line Items Breakdown */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass}`}>
+                  <span className={`text-[11px] font-bold  ${subtleTextClass}`}>
                     Itemized Line Items
                   </span>
                   <span className={`text-[10px] ${subtleTextClass}`}>
@@ -3253,7 +3248,7 @@ export function LiveEmbedClient({
                 <div className={`rounded-xl border ${itemBgClass} overflow-hidden`}>
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className={`border-b ${headerBorderClass} text-[10px] uppercase tracking-wider font-semibold ${subtleTextClass}`}>
+                      <tr className={`border-b ${headerBorderClass} text-[10px]  font-semibold ${subtleTextClass}`}>
                         <th className="py-2 px-3">Description</th>
                         <th className="py-2 px-2 text-center">SAC</th>
                         <th className="py-2 px-2 text-right">Qty</th>
@@ -3404,7 +3399,7 @@ export function LiveEmbedClient({
                       <div>
                         <span className={`font-mono font-bold ${headingTextClass}`}>{inv.invoiceNumber}</span>
                         <p className={`text-[10px] ${subtleTextClass}`}>
-                          Total: ₹{formatMinorToINR(inv.totalMinor)} &bull; Status: {inv.status}
+                          Total: ₹{formatMinorToINR(inv.totalMinor)} / Status: {inv.status}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -3473,7 +3468,7 @@ export function LiveEmbedClient({
                       <div>
                         <span className={`font-mono font-bold ${headingTextClass}`}>{p.reference || p.id}</span>
                         <p className={`text-[10px] ${subtleTextClass}`}>
-                          <span suppressHydrationWarning>{formatDate(p.paymentDate)}</span> &bull;{" "}
+                          <span suppressHydrationWarning>{formatDate(p.paymentDate)}</span> /{" "}
                           {p.method?.toUpperCase()}
                         </p>
                       </div>
@@ -3621,8 +3616,8 @@ function NotConfiguredCard({
         </div>
         <div className="space-y-1 flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               {badgeText}
             </span>
           </div>
@@ -3638,7 +3633,7 @@ function NotConfiguredCard({
       {/* Benefits checklist */}
       {benefits && benefits.length > 0 && (
         <div className={`p-3 rounded-xl border ${itemBgClass} space-y-1.5`}>
-          <p className={`text-[10px] uppercase font-bold tracking-wider ${subtleTextClass}`}>
+          <p className={`text-[10px]  font-bold  ${subtleTextClass}`}>
             {benefitsTitle}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -3654,7 +3649,7 @@ function NotConfiguredCard({
 
       {/* Step by Step Resolution Guide */}
       <div className="space-y-2">
-        <p className={`text-[11px] font-bold uppercase tracking-wider ${subtleTextClass} flex items-center gap-1.5`}>
+        <p className={`text-[11px] font-bold  ${subtleTextClass} flex items-center gap-1.5`}>
           <Clock className="w-3.5 h-3.5 text-blue-500" />
           <span>{stepsTitle}</span>
         </p>

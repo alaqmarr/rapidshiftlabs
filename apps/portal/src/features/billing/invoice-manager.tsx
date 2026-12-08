@@ -566,7 +566,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-blue-500" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-tech">
+                <h3 className="text-xs font-bold text-zinc-700 dark:text-zinc-300 font-tech">
                   Receivables Aging Buckets
                 </h3>
               </div>
@@ -577,7 +577,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50">
-                <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400 block">
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block">
                   Current (Not Due)
                 </span>
                 <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-1 block tabular-nums">
@@ -586,7 +586,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
               </div>
 
               <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/50">
-                <span className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400 block">
+                <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 block">
                   1–15d Overdue
                 </span>
                 <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-1 block tabular-nums">
@@ -595,7 +595,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
               </div>
 
               <div className="p-3 rounded-lg bg-orange-50/60 dark:bg-orange-950/20 border border-orange-200/70 dark:border-orange-900/50">
-                <span className="text-[10px] font-bold uppercase text-orange-700 dark:text-orange-400 block">
+                <span className="text-[10px] font-bold text-orange-700 dark:text-orange-400 block">
                   16–30d Overdue
                 </span>
                 <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-1 block tabular-nums">
@@ -604,7 +604,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
               </div>
 
               <div className="p-3 rounded-lg bg-red-50/60 dark:bg-red-950/20 border border-red-200/70 dark:border-red-900/50">
-                <span className="text-[10px] font-bold uppercase text-red-700 dark:text-red-400 block">
+                <span className="text-[10px] font-bold text-red-700 dark:text-red-400 block">
                   30d+ Critical
                 </span>
                 <span className="text-sm font-bold font-tech text-red-600 dark:text-red-400 mt-1 block tabular-nums">
@@ -619,7 +619,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Percent className="w-4 h-4 text-blue-500" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-tech">
+                <h3 className="text-xs font-bold text-zinc-700 dark:text-zinc-300 font-tech">
                   GST Tax Ledger Breakdown
                 </h3>
               </div>
@@ -630,7 +630,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
 
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                <span className="text-[10px] font-semibold uppercase text-zinc-500 block">
+                <span className="text-[10px] font-semibold text-zinc-500 block">
                   Intra-State (CGST + SGST)
                 </span>
                 <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-1 block tabular-nums">
@@ -638,7 +638,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
                 </span>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                <span className="text-[10px] font-semibold uppercase text-zinc-500 block">
+                <span className="text-[10px] font-semibold text-zinc-500 block">
                   Inter-State (IGST 18%)
                 </span>
                 <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-1 block tabular-nums">
@@ -883,7 +883,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
       {/* Rich Invoice Detail Drawer */}
       {selectedInvoiceForView && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-end">
-          <div className="bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-xl h-full overflow-y-auto p-6 flex flex-col">
+          <div className="scroll-contain pb-safe rsl-drawer-panel bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-xl h-full overflow-y-auto p-6 flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
               <div>
                 <h3 className="font-bold text-lg font-mono">{selectedInvoiceForView.invoiceNumber}</h3>
@@ -952,7 +952,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
 
               {/* Line Items Table */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <h4 className="text-xs font-bold text-zinc-500">
                   Invoice Line Items &amp; SAC Breakdown
                 </h4>
                 <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
@@ -1192,8 +1192,8 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
 
       {/* Create Manual Invoice Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
               <h3 className="font-semibold text-base">Create Invoice</h3>
               <button onClick={() => setShowCreateModal(false)}>
@@ -1346,7 +1346,7 @@ export function InvoiceManager({ initialInvoices, initialSummary, clients }: Inv
               <div>
                 <h3 className="font-semibold text-base">Record Payment</h3>
                 <p className="text-xs text-zinc-500 tabular-nums mt-0.5">
-                  Invoice #{selectedInvoiceForPayment.invoiceNumber} • Balance:{" "}
+                  Invoice #{selectedInvoiceForPayment.invoiceNumber} — Balance:{" "}
                   {kernelFormatCurrency(selectedInvoiceForPayment.balanceMinor, selectedInvoiceForPayment.currency)}
                 </p>
               </div>

@@ -305,7 +305,7 @@ console.log("Client Data:", data);`;
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
               <Code2 className="w-3.5 h-3.5" />
-              <span>Embed Studio &bull; 23 Drop-In Web Components &amp; Iframes</span>
+              <span>Embed Studio / 23 Drop-In Web Components &amp; Iframes</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
               Embed Studio &amp; Universal API Key Generator
@@ -338,7 +338,7 @@ console.log("Client Data:", data);`;
         <div className="lg:col-span-4 space-y-5">
           {/* Target Client */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               Target Client Account
             </label>
             <select
@@ -357,7 +357,7 @@ console.log("Client Data:", data);`;
           {/* Authentication Mode */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
                 <Key className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Authentication Mode</span>
               </label>
@@ -434,7 +434,7 @@ console.log("Client Data:", data);`;
           {/* Theme & Format Controls */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
                 Theme Customization
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -455,7 +455,7 @@ console.log("Client Data:", data);`;
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
                 Integration Format
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -499,7 +499,7 @@ console.log("Client Data:", data);`;
           {/* Widget Catalog List */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Catalog ({widgets.length} Widgets)
               </span>
               <span className="text-[10px] font-mono text-zinc-400">rsl-*</span>
@@ -586,7 +586,7 @@ console.log("Client Data:", data);`;
               <div className="flex items-center justify-between text-xs text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 pb-3">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  Sandbox Viewport &bull; Works via Web Component or Iframe
+                  Sandbox Viewport / Works via Web Component or Iframe
                 </span>
                 <span className="font-mono text-[11px] truncate max-w-[360px]">{previewUrl}</span>
               </div>

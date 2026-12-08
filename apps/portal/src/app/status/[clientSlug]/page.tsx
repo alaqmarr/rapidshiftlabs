@@ -294,7 +294,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                 <span className="font-bold text-base tracking-tight block leading-tight text-white truncate">
                   {client.name}
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold uppercase shrink-0">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold shrink-0">
                   Status
                 </span>
               </div>
@@ -309,7 +309,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
               className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-2 ${statusConfig.pillClass}`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${overallStatus !== "operational" ? "animate-pulse" : ""} ${statusConfig.dotClass}`}
+                className={`w-2 h-2 rounded-full ${statusConfig.dotClass}`}
               />
               <span>{statusConfig.badge}</span>
             </div>
@@ -356,13 +356,13 @@ export default async function StatusPage({ params }: StatusPageProps) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                         {incident.severity}
                       </span>
                       <span className="font-semibold text-white text-sm sm:text-base">
                         {incident.domainName}
                       </span>
-                      <span className="text-xs text-zinc-400 uppercase tracking-wider">
+                      <span className="text-xs text-zinc-400">
                         ({incident.type})
                       </span>
                     </div>
@@ -493,7 +493,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                     {/* Uptime Statistics Row */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-950/40 p-3 rounded-xl border border-zinc-900 text-center">
                       <div>
-                        <div className="text-[11px] text-zinc-400 uppercase font-medium">
+                        <div className="text-[11px] text-zinc-400 font-medium">
                           24 Hours
                         </div>
                         <div className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -501,7 +501,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                         </div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-zinc-400 uppercase font-medium">
+                        <div className="text-[11px] text-zinc-400 font-medium">
                           7 Days
                         </div>
                         <div className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -509,7 +509,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                         </div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-zinc-400 uppercase font-medium">
+                        <div className="text-[11px] text-zinc-400 font-medium">
                           30 Days
                         </div>
                         <div className="text-sm sm:text-base font-bold text-white mt-0.5">
@@ -517,7 +517,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                         </div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-zinc-400 uppercase font-medium">
+                        <div className="text-[11px] text-zinc-400 font-medium">
                           90 Days
                         </div>
                         <div className="text-sm sm:text-base font-bold text-white mt-0.5">

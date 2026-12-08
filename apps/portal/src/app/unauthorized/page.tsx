@@ -27,7 +27,7 @@ function UnauthorizedContent() {
       badgeLabel={
         isRealmMismatch
           ? "Realm Isolation Enforced"
-          : "RBAC Role Segregation • Access Restricted"
+          : "RBAC Role Segregation — Access Restricted"
       }
       tone="purple"
       title={
@@ -71,7 +71,7 @@ function UnauthorizedContent() {
       ]}
     >
       <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5 text-xs">
-        <div className="font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5">
+        <div className="font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5">
           <Users className="w-3.5 h-3.5 text-blue-500" />
           <span>RapidShift Role-Based Access Control (RBAC) Matrix</span>
         </div>

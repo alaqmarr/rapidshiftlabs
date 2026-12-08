@@ -227,7 +227,7 @@ export function PortalVaultView({
               </span>
             </div>
             <h1 className="text-fluid-title steel-heading text-zinc-900 dark:text-white">
-              Client Secret Vault &bull; {clientName}
+              Client Secret Vault / {clientName}
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-3xl font-sans">
               Access encrypted database connection strings, SSH keys, API tokens, and environment variables provisioned for {clientName}.
@@ -236,7 +236,7 @@ export function PortalVaultView({
 
           <div className="flex items-center gap-3 self-start md:self-center">
             <div className="px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800 text-right">
-              <div className="text-[10px] font-tech uppercase tracking-wider text-zinc-400">
+              <div className="text-[10px] font-tech text-zinc-400">
                 Provisioned Secrets
               </div>
               <div className="text-lg font-bold font-tech text-zinc-900 dark:text-white tabular-nums">
@@ -347,7 +347,7 @@ export function PortalVaultView({
                     <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="steel-pill text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+                    <span className="steel-pill text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
                       {categoryLabels[cred.category] ||
                         cred.category.replace("_", " ")}
                     </span>

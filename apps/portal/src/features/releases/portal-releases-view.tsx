@@ -284,7 +284,7 @@ export function PortalReleasesView({
               <span>Release Hub &amp; Artifact Delivery Suite</span>
             </div>
             <h1 className="text-fluid-title steel-heading text-zinc-900 dark:text-white">
-              Application Releases &bull; {clientName}
+              Application Releases / {clientName}
             </h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-3xl font-sans">
               Track live environments, deployed version tags, commit SHAs, and structured feature summaries synced directly from GitHub.
@@ -340,7 +340,7 @@ export function PortalReleasesView({
         {/* Telemetry Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="text-[11px] font-semibold text-zinc-400">
               Total Releases
             </div>
             <div className="text-xl font-bold font-tech text-zinc-900 dark:text-white mt-1 tabular-nums">
@@ -352,7 +352,7 @@ export function PortalReleasesView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               Stable vs. Beta/RC
             </div>
             <div className="text-xl font-bold font-tech text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums">
@@ -367,7 +367,7 @@ export function PortalReleasesView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/40">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+            <div className="text-[11px] font-semibold text-blue-700 dark:text-blue-400">
               Connected GitHub Repos
             </div>
             <div className="text-xl font-bold font-tech text-blue-700 dark:text-blue-300 mt-1 tabular-nums truncate">
@@ -379,7 +379,7 @@ export function PortalReleasesView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="text-[11px] font-semibold text-zinc-400">
               Latest Release Version
             </div>
             <div className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-1 truncate">
@@ -770,7 +770,7 @@ export function PortalReleasesView({
                           </span>
 
                           {item.versionTag && (
-                            <span className="font-tech text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded border border-purple-200 dark:border-purple-800 tabular-nums">
+                            <span className="font-tech text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800 tabular-nums">
                               {item.versionTag}
                             </span>
                           )}
@@ -827,8 +827,8 @@ export function PortalReleasesView({
 
       {/* Release Inspector & Deployment Verification Drawer/Modal */}
       {inspectRelease && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6 space-y-5 max-h-[90dvh] overflow-y-auto animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -874,7 +874,7 @@ export function PortalReleasesView({
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <div className="text-xs font-bold text-zinc-400">
                 Release Highlights &amp; Changelog Summary
               </div>
               <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
@@ -884,7 +884,7 @@ export function PortalReleasesView({
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <div className="text-xs font-bold text-zinc-400">
                 Client Acceptance &amp; Rollback Checklist
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -950,7 +950,7 @@ export function PortalReleasesView({
 
       {/* Release Diff Comparison Modal */}
       {showCompareModal && comparePair.length === 2 && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
           <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-3xl shadow-2xl p-6 space-y-5 max-h-[90dvh] overflow-y-auto scroll-contain">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-2">
@@ -991,7 +991,7 @@ export function PortalReleasesView({
                     {rel.title}
                   </div>
                   <div className="text-[11px] font-mono text-zinc-500">
-                    SHA: {deriveReleaseSha(rel)} &bull;{" "}
+                    SHA: {deriveReleaseSha(rel)} /{" "}
                     {formatDate(rel.createdAt)}
                   </div>
                   <div className="p-3 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-300 whitespace-pre-line">

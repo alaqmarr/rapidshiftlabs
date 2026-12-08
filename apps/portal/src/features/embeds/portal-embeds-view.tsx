@@ -280,7 +280,7 @@ export function PortalEmbedsView({
       ? `<!-- 1. RapidShift Embed Runtime (Place once in your page — works for all 23 widgets!) -->
 <script defer src="${origin}/embed.js" data-api-key="${displayApiKey}"></script>
 
-<!-- 2. ${selectedWidget?.title || "Embed Widget"} (Permanent API Key — Card-Only Seamless Layout) -->
+<!-- 2. ${selectedWidget?.title || "Embed Widget"} (Permanent API Key — Card-Only Self-Contained Layout) -->
 <${selectedWidget?.tag || "rsl-widget"}
   api-key="${displayApiKey}"
   theme="${theme}"
@@ -402,10 +402,10 @@ console.log("Client Data:", data);`;
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
               <Code2 className="w-3.5 h-3.5" />
-              <span>23 Card-Only Embeddable Widgets &bull; Universal API Key Ready</span>
+              <span>23 Card-Only Embeddable Widgets / Universal API Key Ready</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
-              Embed Studio &bull; {clientName}
+              Embed Studio / {clientName}
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
               Generate one permanent Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) and use it across all {widgets.length} Web Components, Iframes, and the Client Data API without outer wrapper divs.
@@ -452,7 +452,7 @@ console.log("Client Data:", data);`;
           {/* Authentication & Theme Compact Card */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs space-y-3 shrink-0">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
                 <Key className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Auth &amp; Theme</span>
               </label>
@@ -532,7 +532,7 @@ console.log("Client Data:", data);`;
           {/* Independently Scrollable Widget Catalog */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="flex items-center justify-between mb-2.5 shrink-0">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Available Widgets ({filteredWidgets.length}/{widgets.length})
               </span>
               <span className="text-[10px] font-mono text-zinc-400">rsl-*</span>
@@ -654,8 +654,8 @@ console.log("Client Data:", data);`;
             <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
               <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40">
                 <span className="flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Card-Only Viewport &bull; Zero Wrapper Padding
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Card-Only Viewport / Zero Wrapper Padding
                 </span>
 
                 <div className="flex items-center gap-2">

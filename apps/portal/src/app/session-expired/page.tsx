@@ -15,7 +15,7 @@ function SessionExpiredContent() {
   return (
     <SystemStateShell
       httpCode="440"
-      badgeLabel="Session Expired • Re-Authentication Required"
+      badgeLabel="Session Expired — Re-Authentication Required"
       tone="blue"
       title="Your Security Session Has Expired"
       subtitle="For your organization's security, your encrypted JWT session token has expired or was invalidated after account switching. Please sign in again to continue."

@@ -84,39 +84,38 @@ export function AdminHeader({ userEmail, userRole }: AdminHeaderProps) {
         {/* Top Branding & Admin Account Strip */}
         <div className="h-16 flex items-center justify-between">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-blue-950 text-white dark:bg-gradient-to-br dark:from-white dark:to-zinc-200 dark:text-zinc-900 flex items-center justify-center font-bold shadow-sm shadow-blue-500/10">
-              <Shield className="w-5 h-5 text-blue-400 dark:text-blue-600" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-blue-950 text-white dark:bg-gradient-to-br dark:from-white dark:to-zinc-200 dark:text-zinc-900 flex items-center justify-center font-bold shadow-sm shadow-blue-500/10 shrink-0">
+              <Shield className="w-5 h-5 text-blue-400 dark:text-blue-600 shrink-0" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Link
                   href="/admin"
-                  className="font-steel font-extrabold text-base tracking-tight text-zinc-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition"
+                  className="font-steel font-extrabold text-base tracking-tight text-zinc-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate"
                 >
                   RapidShift Labs
                 </Link>
-                <span className="steel-pill px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700">
+                <span className="steel-pill px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700 shrink-0">
                   Admin Console
                 </span>
               </div>
-              <div className="font-tech text-[11px] text-zinc-400 font-medium hidden sm:block">
-                Internal Ops • Control Panel Kernel
+              <div className="font-tech text-[11px] text-zinc-400 font-medium hidden sm:block truncate">
+                Internal Ops — Control Panel Kernel
               </div>
             </div>
           </div>
 
           {/* User Session Info & Sign Out */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="font-tech text-xs font-bold text-zinc-900 dark:text-white" data-testid="admin-email">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div className="hidden sm:flex flex-col text-right min-w-0 max-w-[200px]">
+              <span title={userEmail} className="font-tech text-xs font-bold text-zinc-900 dark:text-white truncate" data-testid="admin-email">
                 {userEmail}
               </span>
               <span
-                className="font-tech text-[11px] text-zinc-500 dark:text-zinc-400 capitalize flex items-center justify-end gap-1.5 mt-0.5 font-medium"
+                className="font-tech text-[11px] text-zinc-500 dark:text-zinc-400 capitalize mt-0.5 font-medium truncate"
                 data-testid="admin-role"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Role: {userRole}
               </span>
             </div>

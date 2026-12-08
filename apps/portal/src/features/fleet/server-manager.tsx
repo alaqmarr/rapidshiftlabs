@@ -1192,7 +1192,7 @@ export function ServerManager({
           <span
             className={`${base} bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Online
           </span>
         );
@@ -1275,13 +1275,13 @@ export function ServerManager({
             {/* Compact Fleet KPIs */}
             <div className="hidden sm:flex items-center divide-x divide-zinc-200 dark:divide-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-1.5 text-xs font-tech">
               <div className="pr-3">
-                <span className="text-zinc-400 text-[10px] block uppercase">Hosts</span>
+                <span className="text-zinc-400 text-[10px] block">Hosts</span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100">
                   {fleetSummary.onlineServers}/{fleetSummary.totalServers} Online
                 </span>
               </div>
               <div className="px-3">
-                <span className="text-zinc-400 text-[10px] block uppercase">PM2 Processes</span>
+                <span className="text-zinc-400 text-[10px] block">PM2 Processes</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
                   {fleetSummary.onlineProcs} up
                 </span>
@@ -1292,13 +1292,13 @@ export function ServerManager({
                 )}
               </div>
               <div className="px-3">
-                <span className="text-zinc-400 text-[10px] block uppercase">Tenant Mapped</span>
+                <span className="text-zinc-400 text-[10px] block">Tenant Mapped</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">
                   {fleetSummary.mappedProcs}/{fleetSummary.totalProcs}
                 </span>
               </div>
               <div className="pl-3">
-                <span className="text-zinc-400 text-[10px] block uppercase">PM2 Memory</span>
+                <span className="text-zinc-400 text-[10px] block">PM2 Memory</span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100">
                   {(fleetSummary.totalMemMb / 1024).toFixed(2)} GB
                 </span>
@@ -1318,7 +1318,7 @@ export function ServerManager({
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  autoPollEnabled ? "bg-emerald-500 animate-ping" : "bg-zinc-400"
+                  autoPollEnabled ? "bg-emerald-500" : "bg-zinc-400"
                 }`}
               />
               Auto-Poll {autoPollEnabled ? "ON (30s)" : "OFF"}
@@ -1507,7 +1507,7 @@ export function ServerManager({
                                     ? "bg-rose-500"
                                     : st.memoryUsagePercent > 70
                                     ? "bg-amber-500"
-                                    : "bg-indigo-500"
+                                    : "bg-blue-500"
                                 }`}
                                 style={{ width: `${Math.max(3, st.memoryUsagePercent)}%` }}
                               />
@@ -1576,7 +1576,7 @@ export function ServerManager({
                               e.stopPropagation();
                               openEditServerModal(s);
                             }}
-                            className="p-1.5 rounded-lg hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-400 hover:text-indigo-500 transition cursor-pointer"
+                            className="p-1.5 rounded-lg hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-400 hover:text-blue-500 transition cursor-pointer"
                             title="Edit Server Name & Options"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -1763,7 +1763,7 @@ export function ServerManager({
                         onClick={() => switchWorkspaceTab("files")}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition font-tech cursor-pointer ${
                           activeWorkspaceTab === "files"
-                            ? "bg-indigo-600 text-white border-indigo-500"
+                            ? "bg-blue-600 text-white border-blue-500"
                             : "bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700"
                         }`}
                         title="Open SFTP File Manager & .env Studio"
@@ -1792,7 +1792,7 @@ export function ServerManager({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 transition font-tech cursor-pointer"
                         title="Edit Server Name, Host & SSH Options"
                       >
-                        <Pencil className="w-3.5 h-3.5 text-indigo-400" />
+                        <Pencil className="w-3.5 h-3.5 text-blue-400" />
                         <span>Edit Server</span>
                       </button>
 
@@ -1890,7 +1890,7 @@ export function ServerManager({
                         {/* CPU Usage Card */}
                         <div className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 flex flex-col justify-between space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
+                            <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
                               <Cpu className="w-4 h-4 text-blue-500" /> CPU Usage
                             </span>
                             <span className="text-xs font-tech text-zinc-400 font-medium">
@@ -1949,7 +1949,7 @@ export function ServerManager({
                         {/* RAM & Swap Card */}
                         <div className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 flex flex-col justify-between space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
+                            <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
                               <Layers className="w-4 h-4 text-sky-400" /> RAM Memory
                             </span>
                             <span className="text-xs font-tech text-zinc-400 font-medium">
@@ -2009,7 +2009,7 @@ export function ServerManager({
                         {/* Disk Storage Card */}
                         <div className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 flex flex-col justify-between space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
+                            <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
                               <HardDrive className="w-4 h-4 text-amber-500" /> Storage (
                               {selectedStats.diskMount || "/"})
                             </span>
@@ -2057,7 +2057,7 @@ export function ServerManager({
                         {/* PM2 Runtime Footprint Card */}
                         <div className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 flex flex-col justify-between space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider font-tech text-zinc-400 flex items-center gap-1.5">
+                            <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
                               <Gauge className="w-4 h-4 text-emerald-400" /> PM2 Footprint
                             </span>
                             <span className="text-xs font-tech text-emerald-400 font-semibold">
@@ -2173,7 +2173,7 @@ export function ServerManager({
                     onClick={() => switchWorkspaceTab("files")}
                     className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-tech font-bold transition cursor-pointer ${
                       activeWorkspaceTab === "files"
-                        ? "bg-indigo-600 text-white shadow-xs"
+                        ? "bg-blue-600 text-white shadow-xs"
                         : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/70"
                     }`}
                   >
@@ -2552,7 +2552,7 @@ export function ServerManager({
                                   >
                                     <span
                                       className={`w-1.5 h-1.5 rounded-full ${
-                                        isOnline ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
+                                        isOnline ? "bg-emerald-500" : "bg-rose-500"
                                       }`}
                                     />
                                     {proc.status}
@@ -2683,7 +2683,7 @@ export function ServerManager({
                                     <button
                                       type="button"
                                       onClick={() => runDiagnostics(proc, false)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-tech font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-indigo-400 transition cursor-pointer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-tech font-semibold bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 text-blue-400 transition cursor-pointer"
                                       title="Run Autonomous Diagnostics & Log Analysis"
                                     >
                                       <Stethoscope className="w-3.5 h-3.5" />
@@ -2743,7 +2743,7 @@ export function ServerManager({
          ===================================================================== */}
       {logsTarget && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
-          <div className="bg-zinc-950 border-l border-zinc-800 w-full max-w-3xl h-full flex flex-col shadow-2xl">
+          <div className="scroll-contain pb-safe rsl-drawer-panel bg-zinc-950 border-l border-zinc-800 w-full max-w-3xl h-full flex flex-col shadow-2xl">
             {/* Drawer Header */}
             <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
@@ -2819,7 +2819,7 @@ export function ServerManager({
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      autoRefreshLogs ? "bg-emerald-400 animate-ping" : "bg-zinc-500"
+                      autoRefreshLogs ? "bg-emerald-400" : "bg-zinc-500"
                     }`}
                   />
                   Live Tail (5s)
@@ -2921,8 +2921,8 @@ export function ServerManager({
           MODAL 2: SMART DIAGNOSTICS & AUTO-HEAL ENGINE
          ===================================================================== */}
       {diagTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
@@ -2960,7 +2960,7 @@ export function ServerManager({
               <div className="space-y-4 text-xs">
                 <div className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                   <div>
-                    <div className="text-[10px] font-tech uppercase text-zinc-400">
+                    <div className="text-[10px] font-tech text-zinc-400">
                       Diagnostic Verdict
                     </div>
                     <div className="font-bold text-sm text-zinc-900 dark:text-white mt-0.5">
@@ -3054,8 +3054,8 @@ export function ServerManager({
           MODAL 3: REGISTER NEW FLEET SERVER
          ===================================================================== */}
       {isRegisterOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-lg">Register New Fleet Server</h3>
               <button
@@ -3197,8 +3197,8 @@ export function ServerManager({
           MODAL 4: SINGLE PROCESS POLICY & TENANT CONFIGURATION
          ===================================================================== */}
       {isMappingOpen && mappingProcess && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-base">Configure Process Ownership &amp; Policy</h3>
               <button
@@ -3287,8 +3287,8 @@ export function ServerManager({
           MODAL 5: BULK TENANT ASSIGNMENT
          ===================================================================== */}
       {isBulkMappingOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-base">
                 Bulk Assign {selectedProcessIds.length} Processes
@@ -3369,8 +3369,8 @@ export function ServerManager({
           MODAL 6: EDIT SERVER NAME & CONNECTION OPTIONS
          ===================================================================== */}
       {editingServer && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">

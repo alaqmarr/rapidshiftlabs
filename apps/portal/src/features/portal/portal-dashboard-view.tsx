@@ -322,7 +322,7 @@ export async function middleware(req) {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 backdrop-blur-md">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                 <span className="font-tech text-[11px] tracking-wide">
-                  {isOverdue ? "Payment Due • Fail-Open Mode Engaged" : "Access Gate Active • Dues Reconciled"}
+                  {isOverdue ? "Payment Due — Fail-Open Mode Engaged" : "Access Gate Active — Dues Reconciled"}
                 </span>
               </div>
               <h1 className="text-fluid-title steel-heading text-white">
@@ -393,7 +393,7 @@ export async function middleware(req) {
                 {billingSummary.overdueCount > 0
                   ? `${billingSummary.overdueCount} overdue`
                   : contractTenure
-                  ? `${contractTenure.shortTenureLabel} • Next: ${contractTenure.nextBillingDateLabel}`
+                  ? `${contractTenure.shortTenureLabel} — Next: ${contractTenure.nextBillingDateLabel}`
                   : "Dues current"}
               </span>
               <Link href="/portal/billing" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 shrink-0">
@@ -475,7 +475,7 @@ export async function middleware(req) {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-tech font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <Sparkles className="w-3 h-3" />
-                <span>{executiveDigest.monthLabel} • Monthly Operations &amp; Value Executive Digest</span>
+                <span>{executiveDigest.monthLabel} — Monthly Operations &amp; Value Executive Digest</span>
               </div>
               <h2 className="steel-heading text-lg text-zinc-900 dark:text-white">
                 Monthly Operations &amp; Value Executive Digest
@@ -507,7 +507,7 @@ export async function middleware(req) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-              <span className="text-[10px] font-tech uppercase tracking-wider text-zinc-400 block">
+              <span className="text-[10px] font-tech text-zinc-400 block">
                 HTTP Availability ({executiveDigest.monthLabel})
               </span>
               <div className="mt-1 text-base font-tech font-bold text-emerald-600 dark:text-emerald-400">
@@ -519,7 +519,7 @@ export async function middleware(req) {
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-              <span className="text-[10px] font-tech uppercase tracking-wider text-zinc-400 block">
+              <span className="text-[10px] font-tech text-zinc-400 block">
                 PM2 Fleet &amp; Deployments
               </span>
               <div className="mt-1 text-base font-tech font-bold text-zinc-900 dark:text-white">
@@ -531,7 +531,7 @@ export async function middleware(req) {
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-              <span className="text-[10px] font-tech uppercase tracking-wider text-zinc-400 block">
+              <span className="text-[10px] font-tech text-zinc-400 block">
                 Releases Shipped
               </span>
               <div className="mt-1 text-base font-tech font-bold text-blue-600 dark:text-blue-400">
@@ -543,14 +543,14 @@ export async function middleware(req) {
             </div>
 
             <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-              <span className="text-[10px] font-tech uppercase tracking-wider text-zinc-400 block">
+              <span className="text-[10px] font-tech text-zinc-400 block">
                 Active Contract Tenure
               </span>
               <div className="mt-1 text-sm font-tech font-bold text-zinc-900 dark:text-white truncate">
                 {executiveDigest.contractSummary.tenureLabel}
               </div>
               <span className="text-[11px] text-zinc-500 block truncate">
-                {executiveDigest.contractSummary.dateRangeLabel} • Next: {executiveDigest.contractSummary.nextBillingDateLabel}
+                {executiveDigest.contractSummary.dateRangeLabel} — Next: {executiveDigest.contractSummary.nextBillingDateLabel}
               </span>
             </div>
           </div>
@@ -634,7 +634,7 @@ export async function middleware(req) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Service Name</th>
                         <th className="pb-3 font-semibold">Status</th>
                         <th className="pb-3 font-semibold">CPU / Memory</th>
@@ -651,7 +651,7 @@ export async function middleware(req) {
                           <tr key={proc.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
                             <td className="py-3.5 font-medium text-zinc-900 dark:text-white">
                               <div className="font-tech font-bold text-sm">{proc.name}</div>
-                              <div className="text-[11px] text-zinc-400 font-sans">Instance #{proc.pm2Id} &bull; {proc.serverName}</div>
+                              <div className="text-[11px] text-zinc-400 font-sans">Instance #{proc.pm2Id} / {proc.serverName}</div>
                             </td>
                             <td className="py-3.5">
                               <span
@@ -745,7 +745,7 @@ export async function middleware(req) {
                       </span>
                     </div>
                     <p className="text-zinc-500">
-                      Period: <strong className="text-zinc-700 dark:text-zinc-300">{contractTenure.dateRangeLabel}</strong> &bull;{" "}
+                      Period: <strong className="text-zinc-700 dark:text-zinc-300">{contractTenure.dateRangeLabel}</strong> /{" "}
                       {contractTenure.isOneTime
                         ? "One-Time Engagement"
                         : `${getBillingCycleLabel(activeContract.billingCycle, activeContract.intervalCount)} (${contractTenure.remainingLabel})`}
@@ -753,13 +753,13 @@ export async function middleware(req) {
                   </div>
                   <div className="flex items-center gap-5 font-tech shrink-0">
                     <div>
-                      <span className="text-[10px] text-zinc-400 uppercase block">Total Value (TCV)</span>
+                      <span className="text-[10px] text-zinc-400 block">Total Value (TCV)</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">
                         {formatCurrency(contractTenure.totalContractValueMinor, activeContract.currency || client.currency)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-zinc-400 uppercase block">Next Billing</span>
+                      <span className="text-[10px] text-zinc-400 block">Next Billing</span>
                       <span className="font-bold text-zinc-900 dark:text-white">
                         {contractTenure.nextBillingDateLabel}
                       </span>
@@ -777,7 +777,7 @@ export async function middleware(req) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Invoice #</th>
                         <th className="pb-3 font-semibold">Due Date</th>
                         <th className="pb-3 font-semibold">Total Amount</th>
@@ -869,7 +869,7 @@ export async function middleware(req) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Endpoint Hostname</th>
                         <th className="pb-3 font-semibold">Availability Status</th>
                         <th className="pb-3 font-semibold">SSL Certificate</th>
@@ -950,7 +950,7 @@ export async function middleware(req) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Subject</th>
                         <th className="pb-3 font-semibold">Priority</th>
                         <th className="pb-3 font-semibold">Status</th>
@@ -1105,8 +1105,8 @@ export async function middleware(req) {
 
         {/* Printable Monthly Operations & Value Executive Digest Modal */}
         {showDigestModal && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+            <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90dvh] overflow-y-auto">
               <div className="flex items-start justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
                 <div>
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-tech font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-2">
@@ -1117,7 +1117,7 @@ export async function middleware(req) {
                     Monthly Operations &amp; Value Executive Digest
                   </h3>
                   <p className="text-xs text-zinc-500 mt-1">
-                    Prepared for <strong className="text-zinc-800 dark:text-zinc-200">{client.name}</strong> ({client.id}) &bull; Health Standing: {executiveDigest.overallHealthScore}/100 ({executiveDigest.healthTier})
+                    Prepared for <strong className="text-zinc-800 dark:text-zinc-200">{client.name}</strong> ({client.id}) / Health Standing: {executiveDigest.overallHealthScore}/100 ({executiveDigest.healthTier})
                   </p>
                 </div>
                 <button
@@ -1131,7 +1131,7 @@ export async function middleware(req) {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-tech uppercase text-zinc-400">HTTP Availability</div>
+                  <div className="text-[10px] font-tech text-zinc-400">HTTP Availability</div>
                   <div className="text-lg font-tech font-bold text-emerald-600 dark:text-emerald-400 mt-1">
                     {executiveDigest.uptimeDeliveredPct}%
                   </div>
@@ -1140,7 +1140,7 @@ export async function middleware(req) {
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-tech uppercase text-zinc-400">PM2 Processes</div>
+                  <div className="text-[10px] font-tech text-zinc-400">PM2 Processes</div>
                   <div className="text-lg font-tech font-bold text-zinc-900 dark:text-white mt-1">
                     {executiveDigest.onlineProcessesCount}/{executiveDigest.activeProcessesCount}
                   </div>
@@ -1149,7 +1149,7 @@ export async function middleware(req) {
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-tech uppercase text-zinc-400">Releases Shipped</div>
+                  <div className="text-[10px] font-tech text-zinc-400">Releases Shipped</div>
                   <div className="text-lg font-tech font-bold text-blue-600 dark:text-blue-400 mt-1">
                     {executiveDigest.releasesShippedCount}
                   </div>
@@ -1158,7 +1158,7 @@ export async function middleware(req) {
                   </div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                  <div className="text-[10px] font-tech uppercase text-zinc-400">SLA Support</div>
+                  <div className="text-[10px] font-tech text-zinc-400">SLA Support</div>
                   <div className="text-lg font-tech font-bold text-zinc-900 dark:text-white mt-1">
                     {executiveDigest.ticketsResolvedCount} Resolved
                   </div>
@@ -1169,7 +1169,7 @@ export async function middleware(req) {
               </div>
 
               <div className="p-4 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-800/50 space-y-1.5 text-xs">
-                <div className="font-tech font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider text-[11px]">
+                <div className="font-tech font-bold text-blue-700 dark:text-blue-300 text-[11px]">
                   Contract &amp; Commercial Tenure Summary ({executiveDigest.contractSummary.code})
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-zinc-700 dark:text-zinc-300">
@@ -1183,7 +1183,7 @@ export async function middleware(req) {
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs font-tech font-bold uppercase tracking-wider text-zinc-400">
+                <div className="text-xs font-tech font-bold text-zinc-400">
                   Executive Value &amp; Operations Highlights
                 </div>
                 <div className="space-y-2">

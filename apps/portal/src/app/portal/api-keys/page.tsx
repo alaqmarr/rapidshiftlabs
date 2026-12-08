@@ -44,7 +44,7 @@ export default async function PortalApiKeysPage() {
       status: entitlement.status || "Active",
       allowed: entitlement.allowed !== false,
       rapidshiftStatus: "online",
-      reason: entitlement.reason || (entitlement.allowed ? "Dues cleared • Active subscription" : "Dues pending"),
+      reason: entitlement.reason || (entitlement.allowed ? "Dues cleared — Active subscription" : "Dues pending"),
       ttlSeconds: 10,
       overrideMode: entitlement.manualOverrideMode || undefined,
     };

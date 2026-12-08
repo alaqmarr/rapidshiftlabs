@@ -775,7 +775,7 @@ export function ResourcesView() {
                   <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none">
                     RapidShift<span className="text-blue-600 dark:text-blue-400">Labs</span>
                   </span>
-                  <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 tracking-wider uppercase mt-0.5">
+                  <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 mt-0.5">
                     Engineering Resources & Runbooks
                   </span>
                 </div>
@@ -829,28 +829,28 @@ export function ResourcesView() {
           {/* Quick Metrics Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xs">
-              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
                 Admin Runbooks
               </span>
               <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">9 Guides</p>
               <p className="text-[11px] text-zinc-500 mt-0.5">Clients, GST, Fleet, SLA</p>
             </div>
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xs">
-              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
                 Portal Runbooks
               </span>
               <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">7 Guides</p>
               <p className="text-[11px] text-zinc-500 mt-0.5">Embeds, Gate, Logs, Vault</p>
             </div>
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xs">
-              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
                 Interactive Embeds
               </span>
               <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">8 Widgets</p>
               <p className="text-[11px] text-zinc-500 mt-0.5">Zero Redirection In-Place</p>
             </div>
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xs">
-              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
                 Access Gate
               </span>
               <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">100% Fail-Open</p>
@@ -954,7 +954,7 @@ export function ResourcesView() {
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2.5">
                         <span
-                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                          className={`text-[10px] font-extrabold  px-2 py-0.5 rounded-full ${
                             rb.category === "admin"
                               ? "bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20"
                               : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
@@ -962,7 +962,6 @@ export function ResourcesView() {
                         >
                           {rb.badge}
                         </span>
-                        <span className="text-xs text-zinc-400 dark:text-zinc-500">&bull;</span>
                         <span className="text-xs text-zinc-500 font-medium">{rb.timeToRead}</span>
                       </div>
                       <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
@@ -1100,7 +1099,7 @@ export function ResourcesView() {
             {/* Left Controls & Code Generator (5 Cols) */}
             <div className="lg:col-span-5 min-w-0 space-y-6">
               <div className="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-md space-y-5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                <h3 className="text-sm font-bold text-zinc-400 dark:text-zinc-500">
                   Widget Configuration
                 </h3>
 
@@ -1257,7 +1256,7 @@ export function ResourcesView() {
             <div className="lg:col-span-7 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                   <span className="text-xs font-bold tracking-tight uppercase text-zinc-700 dark:text-zinc-300">
                     Live Interactive Preview Frame
                   </span>
@@ -1312,7 +1311,7 @@ export function ResourcesView() {
         {/* Footer Support Callout */}
         <section className="pt-8 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <p>
-            RapidShift Labs &copy; {new Date().getFullYear()} &bull; Control Panel Documentation & Operational Runbooks
+            RapidShift Labs &copy; {new Date().getFullYear()} / Control Panel Documentation & Operational Runbooks
           </p>
           <div className="flex items-center gap-4 font-semibold">
             <Link href="/docs" className="hover:text-blue-600 dark:hover:text-blue-400 transition">

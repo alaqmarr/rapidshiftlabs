@@ -119,7 +119,7 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
             </Link>
 
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 space-y-3 shadow-xs">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 px-2">
+              <div className="text-[11px] font-extrabold text-zinc-400 dark:text-zinc-500 px-2">
                 Developer Guides
               </div>
               <nav className="space-y-1">
@@ -189,7 +189,6 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
                 <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800">
                   {guide.category}
                 </span>
-                <span className="text-xs text-zinc-400">&bull;</span>
                 <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                   docs/guides/{slug}.md
                 </span>

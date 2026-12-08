@@ -459,7 +459,7 @@ export function AdminVaultView({
                 <span>AES-256-GCM Encrypted Zero-Knowledge Vault</span>
               </div>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-tech font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 HSM Master Key Verified
               </span>
             </div>
@@ -495,7 +495,7 @@ export function AdminVaultView({
         {/* Security Telemetry Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 pt-5 border-t border-zinc-100 dark:border-zinc-800/80">
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Encrypted Secrets</span>
               <KeyRound className="w-3.5 h-3.5 text-blue-500" />
             </div>
@@ -508,7 +508,7 @@ export function AdminVaultView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               <span>Vault Cipher</span>
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             </div>
@@ -521,7 +521,7 @@ export function AdminVaultView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Mapped Clients</span>
               <Users className="w-3.5 h-3.5 text-blue-500" />
             </div>
@@ -543,7 +543,7 @@ export function AdminVaultView({
                 : "bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200/80 dark:border-zinc-800"
             }`}
           >
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-amber-600 dark:text-amber-400">
               <span>Rotation Age &gt;90d</span>
               <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
             </div>
@@ -558,7 +558,7 @@ export function AdminVaultView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/40 col-span-2 sm:col-span-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-blue-700 dark:text-blue-400">
               <span>Audited Reveals</span>
               <Eye className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             </div>
@@ -577,7 +577,7 @@ export function AdminVaultView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-blue-400" />
-                <span className="text-xs font-bold font-tech uppercase tracking-wider text-blue-400">
+                <span className="text-xs font-bold font-tech text-blue-400">
                   CSPRNG Cryptographic Secret &amp; Token Generator
                 </span>
               </div>
@@ -654,7 +654,7 @@ export function AdminVaultView({
             </div>
             <div>
               <div className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                Plaintext Secret Exposed &bull; Auto-Masking in {countdownSeconds}s
+                Plaintext Secret Exposed / Auto-Masking in {countdownSeconds}s
               </div>
               <div className="text-[11px] text-amber-700 dark:text-amber-400">
                 Decryption event logged to security audit trail. Secret will automatically re-mask when timer expires.
@@ -795,7 +795,7 @@ export function AdminVaultView({
                       <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className="steel-pill text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                      <span className="steel-pill text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                         {categoryLabels[cred.category] || cred.category}
                       </span>
                     </div>
@@ -994,7 +994,7 @@ export function AdminVaultView({
                         {cred.clientName || cred.clientId}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                           {categoryLabels[cred.category] || cred.category}
                         </span>
                       </td>
@@ -1071,8 +1071,8 @@ export function AdminVaultView({
 
       {/* Create Secret Modal with Built-in Cryptographic Generator */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold font-steel text-zinc-900 dark:text-white flex items-center gap-2">
                 <KeyRound className="w-5 h-5 text-blue-600" />
@@ -1161,7 +1161,7 @@ export function AdminVaultView({
               {/* Built-in Cryptographic Secret Generator Toolbar */}
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/80 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-tech font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
+                  <span className="text-[11px] font-tech font-bold text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5">
                     <Wand2 className="w-3.5 h-3.5 text-blue-600" />
                     Cryptographic Secret Generator
                   </span>

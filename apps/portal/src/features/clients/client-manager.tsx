@@ -703,29 +703,29 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
           {/* Quick Metrics Ribbon */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
             <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Total Tenants</span>
+              <span className="text-[11px] font-medium text-zinc-400">Total Tenants</span>
               <div className="text-lg font-bold text-zinc-900 dark:text-white mt-0.5">{clients.length}</div>
             </div>
             <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Active Status</span>
+              <span className="text-[11px] font-medium text-zinc-400">Active Status</span>
               <div className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-0.5">
                 {clients.filter((c) => c.status === "active").length}
               </div>
             </div>
             <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">GST Compliant</span>
+              <span className="text-[11px] font-medium text-zinc-400">GST Compliant</span>
               <div className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-0.5">
                 {clients.filter((c) => c.billingMode === "gst").length}
               </div>
             </div>
             <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Gate Issues</span>
+              <span className="text-[11px] font-medium text-zinc-400">Gate Issues</span>
               <div className="text-lg font-bold text-zinc-900 dark:text-white mt-0.5">
                 {clients.filter((c) => c.entitlementAllowed === false).length}
               </div>
             </div>
             <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Health Alert</span>
+              <span className="text-[11px] font-medium text-zinc-400">Health Alert</span>
               <div className="text-lg font-bold text-amber-600 dark:text-amber-400 mt-0.5">
                 {clients.filter((c) => (c.healthScore ?? 100) < 70).length} At Risk
               </div>
@@ -869,7 +869,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm" data-testid="clients-table">
               <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/50 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/50 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                   <th className="py-3.5 px-6">Organization</th>
                   <th className="py-3.5 px-6">Health Index</th>
                   <th className="py-3.5 px-6">Contract &amp; Tenure</th>
@@ -968,15 +968,15 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                                 : (client.healthScore ?? 100) >= 70
                                 ? "bg-blue-500"
                                 : (client.healthScore ?? 100) >= 50
-                                ? "bg-amber-500 animate-pulse"
-                                : "bg-red-500 animate-ping"
+                                ? "bg-amber-500"
+                                : "bg-red-500"
                             }`}
                           />
                           <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100 font-mono">
                             {client.healthScore ?? 100}%
                           </span>
                           <span
-                            className={`text-[9px] px-1.5 py-0.5 rounded-md font-semibold tracking-wider uppercase ${
+                            className={`text-[9px] px-1.5 py-0.5 rounded-md font-semibold  ${
                               client.healthTier === "EXCELLENT" || !client.healthTier
                                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
                                 : client.healthTier === "GOOD"
@@ -1076,7 +1076,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                client.entitlementAllowed !== false ? "bg-emerald-500 animate-pulse" : "bg-red-500"
+                                client.entitlementAllowed !== false ? "bg-emerald-500" : "bg-red-500"
                               }`}
                             />
                             {client.entitlementStatus || "Active"}
@@ -1655,7 +1655,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                                       },
                                     })
                                   }
-                                  className="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 hover:border-indigo-500 cursor-pointer"
+                                  className="px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 hover:border-blue-500 cursor-pointer"
                                 >
                                   {p.label}
                                 </button>
@@ -1923,7 +1923,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
       {/* Client Details Drawer */}
       {selectedClient && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-end">
-          <div className="bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-md h-full overflow-y-auto p-6 flex flex-col">
+          <div className="scroll-contain pb-safe rsl-drawer-panel bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-md h-full overflow-y-auto p-6 flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
               <div>
                 <h3 className="font-bold text-lg">{selectedClient.name}</h3>
@@ -1932,7 +1932,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/admin/clients/${selectedClient.id}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/80 border border-indigo-200 dark:border-indigo-800 transition"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/80 border border-blue-200 dark:border-blue-800 transition"
                   title="Open dedicated workspace page"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -2015,7 +2015,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                           <span className="font-mono font-bold text-zinc-900 dark:text-white">
                             {selectedClient.activeContract.code}
                           </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-blue-600 text-white">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-600 text-white">
                             {dTenure.isOneTime ? "One-Time" : dTenure.cycleLabel}
                           </span>
                         </div>
@@ -2051,7 +2051,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                               />
                             </div>
                             <div className="text-[10px] text-right font-mono text-zinc-500">
-                              {dTenure.progressPct}% elapsed • {dTenure.remainingLabel}
+                              {dTenure.progressPct}% elapsed — {dTenure.remainingLabel}
                             </div>
                           </div>
                         )}
@@ -2350,8 +2350,8 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
       {/* Success Credentials Display Modal */}
       {credentialsSuccess && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
@@ -2399,7 +2399,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
 
               {credentialsSuccess.password && (
                 <div className="flex items-center justify-between pt-1 border-t border-zinc-200 dark:border-zinc-700">
-                  <span className="text-zinc-500 font-semibold text-indigo-600 dark:text-indigo-400">Password:</span>
+                  <span className="text-zinc-500 font-semibold text-blue-600 dark:text-blue-400">Password:</span>
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded text-zinc-900 dark:text-zinc-100 font-bold">
                       {credentialsSuccess.password}
@@ -2425,7 +2425,7 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                   const payload = `RapidShift Labs Client Portal Access\nOrganization: ${credentialsSuccess.clientName}\nLogin URL: ${url}\nEmail: ${credentialsSuccess.email}${credentialsSuccess.password ? `\nPassword: ${credentialsSuccess.password}` : ""}`;
                   copyToClipboard(payload, "all");
                 }}
-                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg text-xs font-medium transition cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg text-xs font-medium transition cursor-pointer"
               >
                 {copiedKey === "all" ? <Check className="w-4 h-4 text-emerald-200" /> : <Copy className="w-4 h-4" />}
                 Copy Full Login Details
@@ -2444,8 +2444,8 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
       )}
       {/* Entitlement Override Modal */}
       {entitlementClient && (
-        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-blue-600" />
@@ -2633,26 +2633,24 @@ export function ClientManager({ initialClients }: ClientManagerProps) {
                         <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-medium">
                           {k.keyPrefix}...
                         </span>
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
                           {k.type}
                         </span>
                         {k.revokedAt ? (
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
                             Revoked
                           </span>
                         ) : (
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                             Active
                           </span>
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-zinc-400 text-[11px]">
                         <span>Scopes: {k.scopes?.join(", ") || "access:read"}</span>
-                        <span>&bull;</span>
                         <span>Created: {formatDate(k.createdAt)}</span>
                         {k.lastUsedAt && (
                           <>
-                            <span>&bull;</span>
                             <span>Last used: {formatDate(k.lastUsedAt)}</span>
                           </>
                         )}

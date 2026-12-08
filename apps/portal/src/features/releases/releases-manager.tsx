@@ -185,19 +185,19 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
       {/* Stats Cards */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Releases</div>
+          <div className="text-xs font-semibold text-zinc-500">Total Releases</div>
           <div className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{totalCount}</div>
         </div>
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Production</div>
+          <div className="text-xs font-semibold text-emerald-600">Production</div>
           <div className="text-2xl font-bold text-emerald-600 mt-1">{prodCount}</div>
         </div>
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-blue-600 uppercase tracking-wider">Staging</div>
+          <div className="text-xs font-semibold text-blue-600">Staging</div>
           <div className="text-2xl font-bold text-blue-600 mt-1">{stagingCount}</div>
         </div>
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-amber-600 uppercase tracking-wider">Beta Previews</div>
+          <div className="text-xs font-semibold text-amber-600">Beta Previews</div>
           <div className="text-2xl font-bold text-amber-600 mt-1">{betaCount}</div>
         </div>
       </section>
@@ -337,8 +337,8 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
 
       {/* Publish Release Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div>
                 <h3 className="font-bold text-base text-zinc-900 dark:text-white">Publish Release</h3>
@@ -356,7 +356,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
 
             <form onSubmit={handleCreate} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Client Account *
                 </label>
                 <select
@@ -373,7 +373,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Release Title *
                 </label>
                 <input
@@ -388,7 +388,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Version Tag *
                   </label>
                   <input
@@ -402,7 +402,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Environment *
                   </label>
                   <select
@@ -418,7 +418,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Target URL *
                 </label>
                 <input
@@ -432,7 +432,7 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Changelog / Release Notes
                 </label>
                 <textarea

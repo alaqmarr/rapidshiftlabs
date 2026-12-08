@@ -142,9 +142,9 @@ export function PortalBillingView({
         tier: "Active" as const,
         badgeColor: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
         bannerColor: "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20",
-        headline: "All Services Operational • Entitlement Pass Active",
+        headline: "All Services Operational — Entitlement Pass Active",
         subtext: "Your Ed25519 access pass and production fleet endpoints are operating with zero restrictions.",
-        countdownText: "0 Days Overdue • Full SLA Access",
+        countdownText: "0 Days Overdue — Full SLA Access",
       };
     }
 
@@ -157,7 +157,7 @@ export function PortalBillingView({
         tier: "Grace Period" as const,
         badgeColor: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
         bannerColor: "border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20",
-        headline: `Payment Overdue (${daysOverdue}d) • Grace Period Active`,
+        headline: `Payment Overdue (${daysOverdue}d) — Grace Period Active`,
         subtext: "Your services remain online during the 72-hour grace window. Please settle outstanding invoices to prevent route restrictions.",
         countdownText: `${graceRemaining} day(s) remaining before Restricted Mode`,
       };
@@ -262,7 +262,7 @@ export function PortalBillingView({
                 Billing &amp; Invoices
               </h1>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 font-sans">
-                {client ? client.name : "Your Organization"} &bull; Financial statements, payments &amp; GST tax receipts
+                {client ? client.name : "Your Organization"} / Financial statements, payments &amp; GST tax receipts
               </p>
             </div>
           </div>
@@ -304,7 +304,7 @@ export function PortalBillingView({
             </p>
           </div>
           <div className="shrink-0 text-left sm:text-right">
-            <span className="text-[10px] font-tech uppercase tracking-wider text-zinc-500 block">
+            <span className="text-[10px] font-tech text-zinc-500 block">
               Gate Enforcement Countdown
             </span>
             <span className="text-xs font-bold font-tech text-zinc-900 dark:text-white">
@@ -426,7 +426,7 @@ export function PortalBillingView({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-tech font-bold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
+                  <span className="text-[10px] font-tech font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
                     {activeContract.code}
                   </span>
                   <h3 className="text-xs font-bold text-zinc-900 dark:text-white">
@@ -437,7 +437,7 @@ export function PortalBillingView({
                   </span>
                 </div>
                 <p className="text-xs text-zinc-500">
-                  Agreement Period: <strong className="text-zinc-700 dark:text-zinc-300">{contractTenure.dateRangeLabel}</strong> &bull;{" "}
+                  Agreement Period: <strong className="text-zinc-700 dark:text-zinc-300">{contractTenure.dateRangeLabel}</strong> /{" "}
                   {contractTenure.isOneTime
                     ? "One-Time Engagement"
                     : `${getBillingCycleLabel(activeContract.billingCycle, activeContract.intervalCount)} (${contractTenure.remainingLabel})`}
@@ -445,7 +445,7 @@ export function PortalBillingView({
               </div>
               <div className="flex flex-wrap items-center gap-6 text-xs font-tech shrink-0">
                 <div>
-                  <span className="text-[10px] text-zinc-400 uppercase block">
+                  <span className="text-[10px] text-zinc-400 block">
                     {contractTenure.isOneTime ? "Engagement Fee" : "Cycle Retainer"}
                   </span>
                   <span className="font-bold text-zinc-900 dark:text-white">
@@ -453,13 +453,13 @@ export function PortalBillingView({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 uppercase block">Total Contract Value (TCV)</span>
+                  <span className="text-[10px] text-zinc-400 block">Total Contract Value (TCV)</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {formatCurrency(contractTenure.totalContractValueMinor, activeContract.currency)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-400 uppercase block">Next Billing Date</span>
+                  <span className="text-[10px] text-zinc-400 block">Next Billing Date</span>
                   <span className="font-bold text-blue-600 dark:text-blue-400">
                     {contractTenure.nextBillingDateLabel}
                   </span>
@@ -475,7 +475,7 @@ export function PortalBillingView({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h3 className="steel-heading text-xs uppercase tracking-wider text-blue-900 dark:text-blue-300">
+                <h3 className="steel-heading text-xs text-blue-900 dark:text-blue-300">
                   Direct Remittance Account Details
                 </h3>
               </div>
@@ -613,7 +613,7 @@ export function PortalBillingView({
                         >
                           <td className="px-4 py-3.5 font-tech tabular-nums font-semibold text-zinc-900 dark:text-white">
                             <div>{inv.invoiceNumber}</div>
-                            <span className="text-[10px] font-normal text-zinc-400 uppercase">
+                            <span className="text-[10px] font-normal text-zinc-400">
                               {inv.billingMode === "gst" ? "GST 18%" : "Non-GST"}
                             </span>
                           </td>
@@ -713,7 +713,7 @@ export function PortalBillingView({
                         {formatDate(p.paymentDate)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="steel-pill inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                        <span className="steel-pill inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                           {p.method}
                         </span>
                       </td>
@@ -743,14 +743,14 @@ export function PortalBillingView({
           <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-5">
             <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div>
-                <span className="text-[10px] font-tech uppercase tracking-wider text-blue-600 dark:text-blue-400 font-bold">
+                <span className="text-[10px] font-tech text-blue-600 dark:text-blue-400 font-bold">
                   Statement &amp; Tax Breakdown
                 </span>
                 <h3 className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-0.5 tabular-nums">
                   {selectedInvoiceModal.invoiceNumber}
                 </h3>
                 <p className="text-xs text-zinc-500">
-                  Issued: {formatDate(selectedInvoiceModal.issueDate)} &bull; Due: {formatDate(selectedInvoiceModal.dueDate)}
+                  Issued: {formatDate(selectedInvoiceModal.issueDate)} / Due: {formatDate(selectedInvoiceModal.dueDate)}
                 </p>
               </div>
               <button
@@ -797,7 +797,7 @@ export function PortalBillingView({
 
             {/* Bank & UPI Settlement Instructions */}
             <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/60 space-y-2.5 text-xs">
-              <div className="flex items-center gap-2 font-bold text-blue-900 dark:text-blue-300 font-tech uppercase tracking-wider">
+              <div className="flex items-center gap-2 font-bold text-blue-900 dark:text-blue-300 font-tech">
                 <Landmark className="w-4 h-4" />
                 <span>Instant Settlement Instructions</span>
               </div>

@@ -531,7 +531,7 @@ export function PortalDomainsView({
                 <span className="font-semibold">
                   {inc.title || `${inc.type.toUpperCase()} Failure`}:
                 </span>{" "}
-                {inc.reason} • Started: {formatTime(inc.startedAt)}
+                {inc.reason} — Started: {formatTime(inc.startedAt)}
               </div>
             ))}
           </div>
@@ -917,7 +917,7 @@ export function PortalDomainsView({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 w-full max-w-xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between space-y-6"
+            className="rsl-drawer-panel bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 w-full max-w-xl h-full overflow-y-auto scroll-contain p-6 pb-safe shadow-2xl flex flex-col justify-between space-y-6"
           >
             <div className="space-y-6">
               {/* Drawer Header */}
@@ -1042,13 +1042,13 @@ export function PortalDomainsView({
 
                 <div className="grid grid-cols-2 gap-3 pt-1 text-xs font-tech">
                   <div>
-                    <span className="text-[10px] uppercase text-zinc-400 block">Certificate Issuer</span>
+                    <span className="text-[10px] text-zinc-400 block">Certificate Issuer</span>
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                       {inspectedDomain.sslIssuer || "Automated TLS Authority"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase text-zinc-400 block">SSL Status</span>
+                    <span className="text-[10px] text-zinc-400 block">SSL Status</span>
                     <span className="font-semibold uppercase text-zinc-800 dark:text-zinc-200">
                       {inspectedDomain.sslStatus || "Pending"}
                     </span>
@@ -1059,7 +1059,7 @@ export function PortalDomainsView({
               {/* HTTP, DNS & RDAP Details Grid */}
               <div className="grid grid-cols-2 gap-3 text-xs font-tech">
                 <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50">
-                  <span className="text-[10px] uppercase text-zinc-400 block">
+                  <span className="text-[10px] text-zinc-400 block">
                     HTTP Response Latency
                   </span>
                   <span className="text-base font-extrabold text-zinc-900 dark:text-white mt-0.5 block tabular-nums">
@@ -1070,7 +1070,7 @@ export function PortalDomainsView({
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50">
-                  <span className="text-[10px] uppercase text-zinc-400 block">
+                  <span className="text-[10px] text-zinc-400 block">
                     DNS Verification
                   </span>
                   <span className="text-base font-extrabold capitalize text-zinc-900 dark:text-white mt-0.5 block">
@@ -1081,7 +1081,7 @@ export function PortalDomainsView({
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50">
-                  <span className="text-[10px] uppercase text-zinc-400 block">
+                  <span className="text-[10px] text-zinc-400 block">
                     Domain Registrar
                   </span>
                   <span className="text-sm font-bold text-zinc-900 dark:text-white mt-0.5 block truncate">
@@ -1090,7 +1090,7 @@ export function PortalDomainsView({
                 </div>
 
                 <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50">
-                  <span className="text-[10px] uppercase text-zinc-400 block">
+                  <span className="text-[10px] text-zinc-400 block">
                     Registration Expiry
                   </span>
                   <span className="text-sm font-bold text-zinc-900 dark:text-zinc-200 mt-0.5 block tabular-nums">
@@ -1103,7 +1103,7 @@ export function PortalDomainsView({
 
               {/* Incident History for this Domain */}
               <div className="space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider font-tech text-zinc-400">
+                <h3 className="text-xs font-bold font-tech text-zinc-400">
                   Endpoint Incident History
                 </h3>
                 {inspectedDomainIncidents.length > 0 || inspectedDomain.lastHttpError ? (
@@ -1157,8 +1157,8 @@ export function PortalDomainsView({
 
       {/* Register Domain Modal */}
       {isRegisterOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="steel-heading text-lg">Add Endpoint for Monitoring</h3>
               <button

@@ -183,7 +183,7 @@ export function ServerSshTerminal({
                         ? "bg-amber-400"
                         : "bg-emerald-400"
                       : tab.status === "connecting"
-                      ? "bg-blue-400 animate-ping"
+                      ? "bg-blue-400"
                       : "bg-rose-500"
                   }`}
                 />
@@ -572,7 +572,7 @@ function SshPtyTabViewport({
       {/* Quick Snippet & Clipboard Toolbar */}
       <div className="px-3 py-1.5 bg-zinc-950 border-b border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] font-tech">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-zinc-500 text-[10px] uppercase mr-1">Quick Exec:</span>
+          <span className="text-zinc-500 text-[10px] mr-1">Quick Exec:</span>
           {QUICK_COMMANDS.map((item) => (
             <button
               key={item.label}

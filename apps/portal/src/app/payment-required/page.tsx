@@ -58,8 +58,8 @@ function PaymentRequiredContent() {
       httpCode="402"
       badgeLabel={
         isRestrictedOnly
-          ? "Stage 2 • Admin Routes Restricted"
-          : "Stage 3 • Access Gate Locked (Payment Due)"
+          ? "Stage 2 — Admin Routes Restricted"
+          : "Stage 3 — Access Gate Locked (Payment Due)"
       }
       tone={isRestrictedOnly ? "amber" : "rose"}
       title={
@@ -120,7 +120,7 @@ function PaymentRequiredContent() {
         {/* 3-Stage Tiered Access Gate Progression Visual */}
         <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-zinc-400 dark:text-zinc-500">
               RapidShift 3-Stage Tiered Entitlement Policy
             </span>
             <span className="font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
@@ -130,8 +130,8 @@ function PaymentRequiredContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-3 rounded-xl border bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800">
-              <div className="font-mono text-[10px] uppercase text-blue-500 font-bold">
-                Stage 1 • Days 1–3
+              <div className="font-mono text-[10px] text-blue-500 font-bold">
+                Stage 1 — Days 1–3
               </div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 Grace Period Banner
@@ -148,8 +148,8 @@ function PaymentRequiredContent() {
                   : "bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800"
               }`}
             >
-              <div className="font-mono text-[10px] uppercase text-amber-500 font-bold">
-                Stage 2 • Days 4–7
+              <div className="font-mono text-[10px] text-amber-500 font-bold">
+                Stage 2 — Days 4–7
               </div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 Admin Restricted Mode
@@ -166,8 +166,8 @@ function PaymentRequiredContent() {
                   : "bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800"
               }`}
             >
-              <div className="font-mono text-[10px] uppercase text-rose-500 font-bold">
-                Stage 3 • Day 8+
+              <div className="font-mono text-[10px] text-rose-500 font-bold">
+                Stage 3 — Day 8+
               </div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 Strict Access Gate Lock

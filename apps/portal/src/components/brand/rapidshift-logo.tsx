@@ -132,11 +132,11 @@ export function RapidShiftLogo({
             <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-white">
               RapidShift
             </span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 tracking-wider uppercase">
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
               Labs
             </span>
           </div>
-          <span className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 tracking-wider uppercase mt-1">
+          <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">
             Control Panel
           </span>
         </div>

@@ -203,7 +203,7 @@ export function DocsMarkdownViewer({ markdown }: DocsMarkdownViewerProps) {
               className="my-5 rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 overflow-hidden shadow-sm"
             >
               <div className="px-4 py-2 border-b border-zinc-800/90 bg-zinc-900/90 flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span className="uppercase tracking-wider text-[11px] font-bold text-blue-400">
+                <span className="text-[11px] font-bold text-blue-400">
                   {langLabel}
                 </span>
                 <button
@@ -396,7 +396,7 @@ export function DocsMarkdownViewer({ markdown }: DocsMarkdownViewerProps) {
       {/* Right Sticky Table of Contents */}
       {toc.length > 0 && (
         <aside className="hidden xl:block xl:col-span-3 sticky top-32 space-y-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 pb-2 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100 pb-2 border-b border-zinc-100 dark:border-zinc-800">
             <ListTree className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span>On This Page</span>
           </div>

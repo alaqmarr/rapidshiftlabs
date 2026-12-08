@@ -707,7 +707,7 @@ export function AdminSupportView({
                 <span>24×7 Support Desk &amp; SLA Command Center</span>
               </div>
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-tech font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 SSE Live Stream Active
               </span>
             </div>
@@ -953,8 +953,7 @@ export function AdminSupportView({
                       >
                         {ESCALATION_MATRIX_INFO[selectedTicket.level].label}
                       </span>
-                      <span className="text-xs text-zinc-500">
-                        &bull; Tenant:{" "}
+                      <span className="text-xs text-zinc-500"> / Tenant:{" "}
                         <strong className="text-zinc-800 dark:text-zinc-200">
                           {selectedTicket.clientName || selectedTicket.clientId}
                         </strong>
@@ -1013,7 +1012,7 @@ export function AdminSupportView({
                         }`}
                       >
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                          <div className="text-[10px] font-semibold text-zinc-400">
                             SLA Breach Countdown
                           </div>
                           <div
@@ -1029,7 +1028,7 @@ export function AdminSupportView({
                         <Clock
                           className={`w-4 h-4 ${
                             sla.isBreached
-                              ? "text-rose-500 animate-pulse"
+                              ? "text-rose-500"
                               : "text-emerald-500"
                           }`}
                         />
@@ -1038,19 +1037,18 @@ export function AdminSupportView({
                   })()}
 
                   <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <div className="text-[10px] font-semibold text-zinc-400">
                       Response / Resolution Targets
                     </div>
                     <div className="text-xs font-bold font-tech text-zinc-800 dark:text-zinc-200 mt-0.5">
-                      1st: {formatTime(selectedTicket.firstResponseDueAt)}{" "}
-                      &bull; Res: {formatTime(selectedTicket.resolutionDueAt)}
+                      1st: {formatTime(selectedTicket.firstResponseDueAt)}{" "} / Res: {formatTime(selectedTicket.resolutionDueAt)}
                     </div>
                   </div>
 
                   {/* Interactive Escalation Matrix Indicator */}
                   <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      <div className="text-[10px] font-semibold text-zinc-400">
                         Escalation Matrix
                       </div>
                       <div className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
@@ -1091,9 +1089,9 @@ export function AdminSupportView({
                       {formatDateTime(selectedTicket.createdAt)}
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-wide">
-                    {selectedTicket.category} &bull; Priority{" "}
-                    {selectedTicket.priority} &bull; Via {selectedTicket.source}
+                  <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 tracking-wide">
+                    {selectedTicket.category} / Priority{" "}
+                    {selectedTicket.priority} / Via {selectedTicket.source}
                   </div>
                   <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 mt-1.5 font-medium">
                     {selectedTicket.subject}
@@ -1132,7 +1130,7 @@ export function AdminSupportView({
                           className="rounded-2xl border border-emerald-500/30 dark:border-emerald-700/50 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 dark:from-emerald-950/25 dark:via-zinc-900 dark:to-blue-950/25 p-4 shadow-xs space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 dark:border-emerald-800/50 pb-2">
-                            <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                            <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                               <Terminal className="w-3.5 h-3.5 text-emerald-500" />
                               Live System Telemetry Snapshot
                             </span>
@@ -1146,7 +1144,7 @@ export function AdminSupportView({
                                 key={idx}
                                 className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 text-xs"
                               >
-                                <div className="text-[10px] font-tech font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                <div className="text-[10px] font-tech font-bold text-blue-600 dark:text-blue-400">
                                   {r.label}
                                 </div>
                                 <div className="text-zinc-800 dark:text-zinc-200 font-medium mt-0.5 leading-snug">
@@ -1166,9 +1164,9 @@ export function AdminSupportView({
                           className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 space-y-1"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="inline-flex items-center gap-1 font-bold text-amber-800 dark:text-amber-400 text-[11px] uppercase tracking-wider">
+                            <span className="inline-flex items-center gap-1 font-bold text-amber-800 dark:text-amber-400 text-[11px]">
                               <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                              Internal Staff Note &bull; {m.authorName}
+                              Internal Staff Note / {m.authorName}
                             </span>
                             <span className="font-mono text-[11px] text-amber-700/70 dark:text-amber-400/70">
                               {formatDateTime(m.createdAt)}
@@ -1199,7 +1197,6 @@ export function AdminSupportView({
                                   selectedTicket.clientName || "Client"
                                 }: ${m.authorName}`}
                           </span>
-                          <span>&bull;</span>
                           <span className="font-mono">
                             {formatTime(m.createdAt)}
                           </span>
@@ -1223,7 +1220,7 @@ export function AdminSupportView({
               <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900 space-y-2.5 shrink-0">
                 {/* One-Click Staff Quick Macros */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                  <span className="text-[10px] font-tech font-bold uppercase tracking-wider text-zinc-400 shrink-0 flex items-center gap-1 mr-1">
+                  <span className="text-[10px] font-tech font-bold text-zinc-400 shrink-0 flex items-center gap-1 mr-1">
                     <Zap className="w-3 h-3 text-blue-500" />
                     Quick Macros:
                   </span>
@@ -1301,8 +1298,8 @@ export function AdminSupportView({
 
       {/* Log Ticket Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                 <LifeBuoy className="w-5 h-5 text-blue-600" />
@@ -1438,7 +1435,7 @@ export function AdminSupportView({
                   >
                     <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
-                      <div className="font-tech font-bold text-[11px] uppercase tracking-wider flex items-center gap-2">
+                      <div className="font-tech font-bold text-[11px] flex items-center gap-2">
                         <span>Smart Context-Aware Triage</span>
                         {matchedKeyword && (
                           <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">

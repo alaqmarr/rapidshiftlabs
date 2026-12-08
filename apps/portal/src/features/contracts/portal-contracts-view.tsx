@@ -161,7 +161,7 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
                 Service Contracts &amp; SLAs
               </h1>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 font-sans">
-                {client ? client.name : "Your Organization"} &bull; Legal agreements, retainer schedules, and SLA entitlements
+                {client ? client.name : "Your Organization"} / Legal agreements, retainer schedules, and SLA entitlements
               </p>
             </div>
           </div>
@@ -254,7 +254,7 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-300 font-tech">
+                <h3 className="text-xs font-bold text-blue-900 dark:text-blue-300 font-tech">
                   Enterprise SLA &amp; Deliverable Terms Guarantee
                 </h3>
               </div>
@@ -264,19 +264,19 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs shrink-0">
               <div className="px-3 py-2 rounded-lg bg-white/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80">
-                <span className="text-[10px] text-zinc-400 uppercase block font-tech">Target Uptime</span>
+                <span className="text-[10px] text-zinc-400 block font-tech">Target Uptime</span>
                 <span className="font-bold font-tech text-emerald-600 dark:text-emerald-400">99.95% SLA</span>
               </div>
               <div className="px-3 py-2 rounded-lg bg-white/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80">
-                <span className="text-[10px] text-zinc-400 uppercase block font-tech">P1 Response</span>
+                <span className="text-[10px] text-zinc-400 block font-tech">P1 Response</span>
                 <span className="font-bold font-tech text-zinc-900 dark:text-white">&lt; 15 Mins</span>
               </div>
               <div className="px-3 py-2 rounded-lg bg-white/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80">
-                <span className="text-[10px] text-zinc-400 uppercase block font-tech">Settlement Terms</span>
+                <span className="text-[10px] text-zinc-400 block font-tech">Settlement Terms</span>
                 <span className="font-bold font-tech text-zinc-900 dark:text-white">Net-15 Days</span>
               </div>
               <div className="px-3 py-2 rounded-lg bg-white/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80">
-                <span className="text-[10px] text-zinc-400 uppercase block font-tech">Security &amp; IP</span>
+                <span className="text-[10px] text-zinc-400 block font-tech">Security &amp; IP</span>
                 <span className="font-bold font-tech text-blue-600 dark:text-blue-400">100% Client IP</span>
               </div>
             </div>
@@ -347,12 +347,11 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
                           <span className="font-tech text-xs font-bold text-blue-600 dark:text-blue-400">
                             {c.code}
                           </span>
-                          <span>&bull;</span>
                           <h3 className="text-sm font-bold font-steel text-zinc-900 dark:text-white">
                             {c.title}
                           </h3>
                           {/* Billing Cycle & Tax Mode Badges */}
-                          <span className="px-2 py-0.5 rounded text-[10px] font-tech font-semibold uppercase bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-tech font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                             {c.billingCycle.replace(/_/g, " ")} Cycle
                           </span>
                           <span
@@ -366,7 +365,7 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
                           </span>
                         </div>
                         <p className="text-xs text-zinc-500 font-sans">
-                          Anchor Day: {c.anchorDay} of each cycle &bull; Tax Profile: {c.taxProfile.toUpperCase()}
+                          Anchor Day: {c.anchorDay} of each cycle / Tax Profile: {c.taxProfile.toUpperCase()}
                         </p>
                       </div>
 
@@ -461,7 +460,7 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
                     {/* Line Items / Deliverables */}
                     {c.items && c.items.length > 0 && (
                       <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80">
-                        <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block mb-2">
+                        <span className="text-[11px] font-semibold text-zinc-500 block mb-2">
                           Deliverables &amp; Scope Breakdown
                         </span>
                         <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
@@ -521,8 +520,8 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
           <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-2xl w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe space-y-6">
             <div className="flex items-start justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800 gap-3">
               <div className="min-w-0">
-                <span className="text-[11px] font-tech uppercase tracking-wider text-blue-600 dark:text-blue-400 font-bold">
-                  RapidShift Labs • Commercial Retainer Summary
+                <span className="text-[11px] font-tech text-blue-600 dark:text-blue-400 font-bold">
+                  RapidShift Labs — Commercial Retainer Summary
                 </span>
                 <h3 className="text-lg font-bold text-zinc-900 dark:text-white mt-0.5 [overflow-wrap:anywhere]">
                   {summaryModalContract.title} ({summaryModalContract.code})
@@ -577,7 +576,7 @@ export function PortalContractsView({ client, contracts }: PortalContractsViewPr
             })()}
 
             <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs">
-              <h4 className="font-bold uppercase tracking-wider text-zinc-500">
+              <h4 className="font-bold text-zinc-500">
                 Included SLA &amp; Governance Entitlements
               </h4>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">

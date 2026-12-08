@@ -65,8 +65,8 @@ export default function DowntimePage() {
       httpCode="503"
       badgeLabel={
         healthState.reachable
-          ? "Service Recovered • Online"
-          : "Service Outage • Fail-Open Active"
+          ? "Service Recovered — Online"
+          : "Service Outage — Fail-Open Active"
       }
       tone={healthState.reachable ? "emerald" : "rose"}
       title={

@@ -604,7 +604,7 @@ export function ServerFileManager({
         {/* Quick Project & System Bookmarks */}
         {dir && dir.bookmarks.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-tech">
-            <span className="text-zinc-400 text-[10px] uppercase mr-1">Jump to:</span>
+            <span className="text-zinc-400 text-[10px] mr-1">Jump to:</span>
             {dir.bookmarks.map((bm) => (
               <button
                 key={bm.path}
@@ -724,7 +724,7 @@ export function ServerFileManager({
             </div>
           ) : (
             <table className="w-full text-left text-xs font-tech mt-2">
-              <thead className="bg-zinc-50 dark:bg-zinc-950/60 text-zinc-400 border-b border-zinc-200 dark:border-zinc-800 text-[10px] uppercase">
+              <thead className="bg-zinc-50 dark:bg-zinc-950/60 text-zinc-400 border-b border-zinc-200 dark:border-zinc-800 text-[10px]">
                 <tr>
                   <th className="px-4 py-2.5">Name</th>
                   <th className="px-3 py-2.5">Perm</th>
@@ -1096,7 +1096,7 @@ export function ServerFileManager({
       {/* Create File / Folder Modal */}
       {newEntryModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setNewEntryModal(null);
           }}
@@ -1170,8 +1170,8 @@ export function ServerFileManager({
 
       {/* Rename Modal */}
       {renameTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="font-steel font-bold text-sm text-white">
                 Rename {renameTarget.name}

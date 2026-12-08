@@ -659,10 +659,10 @@ export function AnalyticsSuiteDashboard({
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    activeNow > 0 ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
+                    activeNow > 0 ? "bg-emerald-500" : "bg-zinc-400"
                   }`}
                 />
-                <span>{activeNow} Active Now</span>
+                <span className="tabular-nums">{activeNow} Active Now</span>
               </div>
             </div>
 
@@ -756,7 +756,7 @@ export function AnalyticsSuiteDashboard({
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800/80">
           {/* 1. Pageviews */}
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Pageviews</span>
               <Eye className="w-3.5 h-3.5 text-zinc-400" />
             </div>
@@ -770,7 +770,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 2. Unique Visitors */}
           <div className="p-3.5 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/70 dark:border-blue-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-blue-600 dark:text-blue-400">
               <span>Visitors</span>
               <Users className="w-3.5 h-3.5" />
             </div>
@@ -784,7 +784,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 3. Repeat Viewers */}
           <div className="p-3.5 rounded-xl bg-sky-50/60 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-sky-600 dark:text-sky-400">
               <span>Repeat Viewers</span>
               <Repeat className="w-3.5 h-3.5" />
             </div>
@@ -803,7 +803,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 4. Avg Session Duration */}
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Avg Duration</span>
               <Clock className="w-3.5 h-3.5 text-zinc-400" />
             </div>
@@ -817,7 +817,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 5. Bounce Rate */}
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Bounce Rate</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
             </div>
@@ -831,7 +831,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 6. Top Origin Country */}
           <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
               <span>Top Region</span>
               <Globe2 className="w-3.5 h-3.5" />
             </div>
@@ -853,7 +853,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 7. Real Avg LCP */}
           <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400">
               <span>Avg LCP</span>
               <Gauge className="w-3.5 h-3.5 text-blue-500" />
             </div>
@@ -871,7 +871,7 @@ export function AnalyticsSuiteDashboard({
 
           {/* 8. Custom Events & Errors */}
           <div className="p-3.5 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-amber-600 dark:text-amber-400">
               <span>Events / Err</span>
               <Activity className="w-3.5 h-3.5" />
             </div>
@@ -1436,7 +1436,7 @@ export function AnalyticsSuiteDashboard({
                     {/* Expanded Chronological Journey Timeline */}
                     {isExpanded && (
                       <div className="p-4 bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                        <div className="text-[11px] font-bold text-zinc-400 mb-2">
                           Chronological Session Timeline ({formatExactTime(session.startedAt)})
                         </div>
                         <div className="space-y-1.5 relative before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-zinc-200 dark:before:bg-zinc-800">

@@ -340,13 +340,13 @@ export function ServerPackagesPanel({
         {report && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-tech">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] uppercase text-zinc-400">Total Outdated</div>
+              <div className="text-[10px] text-zinc-400">Total Outdated</div>
               <div className="text-2xl font-extrabold text-zinc-900 dark:text-white mt-0.5">
                 {report.totalCount}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] uppercase text-zinc-400">Security Advisories</div>
+              <div className="text-[10px] text-zinc-400">Security Advisories</div>
               <div
                 className={`text-2xl font-extrabold mt-0.5 ${
                   report.securityCount > 0 ? "text-rose-400" : "text-emerald-400"
@@ -356,11 +356,11 @@ export function ServerPackagesPanel({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] uppercase text-zinc-400">OS Packages (APT)</div>
+              <div className="text-[10px] text-zinc-400">OS Packages (APT)</div>
               <div className="text-2xl font-extrabold text-blue-400 mt-0.5">{report.osCount}</div>
             </div>
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800">
-              <div className="text-[10px] uppercase text-zinc-400">Global Node / CLI</div>
+              <div className="text-[10px] text-zinc-400">Global Node / CLI</div>
               <div className="text-2xl font-extrabold text-sky-400 mt-0.5 tabular-nums">
                 {report.globalNodeCount}
               </div>

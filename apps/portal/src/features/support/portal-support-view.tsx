@@ -547,7 +547,7 @@ export function PortalSupportView({
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold font-steel text-zinc-900 dark:text-white">
-              Technical Support &amp; SLA Command Center &bull; {clientName}
+              Technical Support &amp; SLA Command Center / {clientName}
             </h1>
           </div>
 
@@ -737,8 +737,7 @@ export function PortalSupportView({
                     <span className="text-xs font-semibold uppercase text-zinc-500">
                       Tier {activeTicket.level} Engineering
                     </span>
-                    <span className="text-xs text-zinc-400 font-tech">
-                      &bull; Resolution Due:{" "}
+                    <span className="text-xs text-zinc-400 font-tech"> / Resolution Due:{" "}
                       {formatTime(activeTicket.resolutionDueAt)}
                     </span>
                   </div>
@@ -816,7 +815,7 @@ export function PortalSupportView({
                           className="rounded-2xl border border-emerald-500/30 dark:border-emerald-700/50 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 dark:from-emerald-950/25 dark:via-zinc-900 dark:to-blue-950/25 p-4 shadow-xs space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 dark:border-emerald-800/50 pb-2">
-                            <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                            <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                               <Terminal className="w-3.5 h-3.5 text-emerald-500" />
                               Live System Telemetry Snapshot
                             </span>
@@ -830,7 +829,7 @@ export function PortalSupportView({
                                 key={idx}
                                 className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 text-xs"
                               >
-                                <div className="text-[10px] font-tech font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                                <div className="text-[10px] font-tech font-bold text-blue-600 dark:text-blue-400">
                                   {r.label}
                                 </div>
                                 <div className="text-zinc-800 dark:text-zinc-200 font-medium mt-0.5 leading-snug">
@@ -856,7 +855,6 @@ export function PortalSupportView({
                           <span className="font-semibold text-zinc-700 dark:text-zinc-300">
                             {isStaff ? "RapidShift Support" : m.senderName}
                           </span>
-                          <span>&bull;</span>
                           <span className="font-mono">
                             {formatTime(m.createdAt)}
                           </span>
@@ -880,7 +878,7 @@ export function PortalSupportView({
                   <div className="mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-950/60 dark:bg-emerald-950/20 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Ticket Resolved &bull; Rate Support Experience</span>
+                      <span>Ticket Resolved / Rate Support Experience</span>
                     </div>
                     {activeTicket.csatRating ? (
                       <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
@@ -969,8 +967,8 @@ export function PortalSupportView({
 
       {/* Self-Service Escalation Modal with Reason Prompt */}
       {showEscalateModal && activeTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <Flame className="w-5 h-5 text-rose-600" />
@@ -1029,8 +1027,8 @@ export function PortalSupportView({
 
       {/* Raise Support Ticket Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div>
                 <h3 className="font-bold text-base text-zinc-900 dark:text-white">
@@ -1051,7 +1049,7 @@ export function PortalSupportView({
 
             <form onSubmit={handleCreateTicket} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Subject / Summary *
                 </label>
                 <input
@@ -1068,7 +1066,7 @@ export function PortalSupportView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Category
                   </label>
                   <select
@@ -1091,7 +1089,7 @@ export function PortalSupportView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Priority / SLA
                   </label>
                   <select
@@ -1113,7 +1111,7 @@ export function PortalSupportView({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Detailed Description *
                 </label>
                 <textarea
@@ -1152,7 +1150,7 @@ export function PortalSupportView({
                   >
                     <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                     <div className="space-y-0.5">
-                      <div className="font-tech font-bold text-[11px] uppercase tracking-wider flex items-center gap-2">
+                      <div className="font-tech font-bold text-[11px] flex items-center gap-2">
                         <span>Smart Context-Aware Triage</span>
                         {matchedKeyword && (
                           <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">

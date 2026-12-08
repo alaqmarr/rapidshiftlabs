@@ -1112,7 +1112,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                   {/* GST Series */}
                   <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3 bg-zinc-50/50 dark:bg-zinc-800/30">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-blue-600">
                         GST Invoice Series
                       </span>
                       <span className="text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded font-tech tabular-nums">
@@ -1168,7 +1168,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                   {/* Non-GST Series */}
                   <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3 bg-zinc-50/50 dark:bg-zinc-800/30">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-600 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-zinc-600">
                         Non-GST Invoice Series
                       </span>
                       <span className="text-[10px] bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 px-2 py-0.5 rounded font-tech tabular-nums">
@@ -1243,7 +1243,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                   </div>
                   {settings.github?.hasToken && (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       Token Configured {settings.github.tokenPreview ? `(${settings.github.tokenPreview})` : ""}
                     </span>
                   )}

@@ -303,7 +303,7 @@ export function AdminDashboardView({
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 backdrop-blur-md">
                 <Activity className="w-3.5 h-3.5 text-blue-400" />
                 <span className="font-tech text-[11px] tracking-wide">
-                  Autonomous Fleet Control • Live Telemetry WAL
+                  Autonomous Fleet Control — Live Telemetry WAL
                 </span>
               </div>
               <h1 className="text-fluid-title steel-heading text-white">
@@ -438,7 +438,7 @@ export function AdminDashboardView({
               </span>
             </div>
             <div className="mt-2.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-sans">HTTP &bull; SSL &bull; DNS</span>
+              <span className="text-zinc-400 font-sans">HTTP / SSL / DNS</span>
               <Link href="/admin/domains" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
                 <span>Probes</span>
                 <ArrowRight className="w-3 h-3" />
@@ -480,7 +480,7 @@ export function AdminDashboardView({
                       <span className="font-tech font-bold text-sm text-white flex items-center gap-2">
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            inc.severity === "critical" ? "bg-rose-500 animate-ping" : "bg-amber-400"
+                            inc.severity === "critical" ? "bg-rose-500" : "bg-amber-400"
                           }`}
                         />
                         {inc.title}
@@ -609,7 +609,7 @@ export function AdminDashboardView({
                                 >
                                   {act.priority}
                                 </span>
-                                <span className="px-2 py-0.5 rounded text-[10px] font-tech uppercase bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-tech bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                                   {act.category}
                                 </span>
                               </div>
@@ -696,7 +696,7 @@ export function AdminDashboardView({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                        <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                           <th className="pb-3 font-semibold">Client Organization</th>
                           <th className="pb-3 font-semibold">Health Score</th>
                           <th className="pb-3 font-semibold">Factor Breakdown</th>
@@ -789,7 +789,7 @@ export function AdminDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Process / Host</th>
                         <th className="pb-3 font-semibold">Client Tenant</th>
                         <th className="pb-3 font-semibold">Status</th>
@@ -823,7 +823,7 @@ export function AdminDashboardView({
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                   proc.status === "online"
                                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 animate-pulse"
+                                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
                                 }`}
                               >
                                 <span className={`w-1.5 h-1.5 rounded-full ${proc.status === "online" ? "bg-emerald-500" : "bg-rose-500"}`} />
@@ -859,7 +859,7 @@ export function AdminDashboardView({
                                   disabled={isDiagnosing}
                                   className={`px-3 py-1.5 rounded-lg text-xs font-tech font-semibold transition inline-flex items-center gap-1.5 ${
                                     isErrored
-                                      ? "bg-rose-600 hover:bg-rose-500 text-white shadow-xs animate-pulse"
+                                      ? "bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
                                       : "bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
                                   }`}
                                   title="Run AI crash triage and auto-heal restart"
@@ -914,7 +914,7 @@ export function AdminDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Invoice Number</th>
                         <th className="pb-3 font-semibold">Client Name</th>
                         <th className="pb-3 font-semibold">Due Date</th>
@@ -998,7 +998,7 @@ export function AdminDashboardView({
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech uppercase text-zinc-400 block">Expected 30-Day Collections</span>
+                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 30-Day Collections</span>
                   <span className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-1 block">
                     {formatCurrency(cashflowForecast.expectedNext30DaysMinor, "INR")}
                   </span>
@@ -1007,21 +1007,21 @@ export function AdminDashboardView({
                   </span>
                 </div>
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech uppercase text-zinc-400 block">Expected 60-Day Collections</span>
+                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 60-Day Collections</span>
                   <span className="text-lg font-bold font-tech text-blue-600 dark:text-blue-400 mt-1 block">
                     {formatCurrency(cashflowForecast.expectedNext60DaysMinor, "INR")}
                   </span>
                   <span className="text-[11px] text-zinc-500">Cumulative 60d retainer velocity</span>
                 </div>
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech uppercase text-zinc-400 block">Expected 90-Day Collections</span>
+                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 90-Day Collections</span>
                   <span className="text-lg font-bold font-tech text-emerald-600 dark:text-emerald-400 mt-1 block">
                     {formatCurrency(cashflowForecast.expectedNext90DaysMinor, "INR")}
                   </span>
                   <span className="text-[11px] text-zinc-500">Quarterly projected pipeline</span>
                 </div>
                 <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech uppercase text-zinc-400 block">Scheduled Renewals (30d)</span>
+                  <span className="text-[11px] font-tech text-zinc-400 block">Scheduled Renewals (30d)</span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-lg font-bold font-tech text-zinc-900 dark:text-white">
                       {cashflowForecast.scheduledRenewals30DaysCount}
@@ -1040,7 +1040,7 @@ export function AdminDashboardView({
                 <div className="overflow-x-auto pt-2">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-2.5 font-semibold">Contract</th>
                         <th className="pb-2.5 font-semibold">Client Tenant</th>
                         <th className="pb-2.5 font-semibold">Cycle</th>
@@ -1131,7 +1131,7 @@ export function AdminDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Hostname</th>
                         <th className="pb-3 font-semibold">Client Tenant</th>
                         <th className="pb-3 font-semibold">HTTP Status</th>
@@ -1222,7 +1222,7 @@ export function AdminDashboardView({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech uppercase tracking-wider">
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
                         <th className="pb-3 font-semibold">Ticket Subject</th>
                         <th className="pb-3 font-semibold">Client</th>
                         <th className="pb-3 font-semibold">Priority</th>

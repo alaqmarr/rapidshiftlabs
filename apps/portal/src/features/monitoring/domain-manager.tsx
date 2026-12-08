@@ -875,7 +875,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
                                   : dom.status === "degraded"
                                   ? "bg-amber-500"
                                   : dom.status === "down"
-                                  ? "bg-rose-500 animate-ping"
+                                  ? "bg-rose-500"
                                   : "bg-zinc-400"
                               }`}
                             />
@@ -1378,7 +1378,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
 
                     <div className="grid grid-cols-3 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 font-tech">
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">Status Code</span>
+                        <span className="text-[10px] text-zinc-400 block">Status Code</span>
                         <span
                           className={`text-base font-extrabold tabular-nums mt-0.5 block ${
                             selectedDomain.lastHttpStatus &&
@@ -1395,7 +1395,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
                       </div>
 
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">Latency</span>
+                        <span className="text-[10px] text-zinc-400 block">Latency</span>
                         <span className="text-base font-extrabold tabular-nums text-zinc-900 dark:text-white mt-0.5 block">
                           {selectedDomain.lastLatencyMs != null
                             ? `${selectedDomain.lastLatencyMs} ms`
@@ -1404,7 +1404,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
                       </div>
 
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">Failures</span>
+                        <span className="text-[10px] text-zinc-400 block">Failures</span>
                         <span
                           className={`text-base font-extrabold tabular-nums mt-0.5 block ${
                             selectedDomain.consecutiveFailures > 0
@@ -1481,13 +1481,13 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
 
                     <div className="grid grid-cols-2 gap-3 text-xs font-tech">
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">Certificate Authority</span>
+                        <span className="text-[10px] text-zinc-400 block">Certificate Authority</span>
                         <span className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5 block truncate">
                           {selectedDomain.sslIssuer || "Not inspected"}
                         </span>
                       </div>
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">Expiration Date</span>
+                        <span className="text-[10px] text-zinc-400 block">Expiration Date</span>
                         <span className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5 block">
                           {selectedDomain.sslExpiresAt
                             ? formatDate(selectedDomain.sslExpiresAt)
@@ -1532,7 +1532,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
 
                     <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70 flex items-center justify-between font-tech">
                       <div>
-                        <span className="text-[10px] uppercase text-zinc-400 block">
+                        <span className="text-[10px] text-zinc-400 block">
                           Primary Resolved A/AAAA Record
                         </span>
                         <span className="text-sm font-bold text-zinc-900 dark:text-white font-mono mt-0.5 block">
@@ -1597,7 +1597,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
 
                     <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 font-tech text-xs">
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">
+                        <span className="text-[10px] text-zinc-400 block">
                           Sponsoring Registrar
                         </span>
                         <span className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5 block truncate">
@@ -1606,7 +1606,7 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
                       </div>
 
                       <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/60 dark:border-zinc-800/70">
-                        <span className="text-[10px] uppercase text-zinc-400 block">
+                        <span className="text-[10px] text-zinc-400 block">
                           Registration Expiry
                         </span>
                         <span className="font-bold text-zinc-800 dark:text-zinc-200 mt-0.5 block">
@@ -1757,8 +1757,8 @@ export function DomainManager({ initialDomains, clients }: DomainManagerProps) {
 
       {/* Register Domain Modal */}
       {isRegisterOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-lg steel-heading">Register Monitored Domain</h3>
               <button

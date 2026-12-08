@@ -82,41 +82,39 @@ export function PortalHeader({ userEmail, userRole, clientId }: PortalHeaderProp
         {/* Top Branding & Account Strip */}
         <div className="h-16 flex items-center justify-between">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-white flex items-center justify-center font-bold shadow-sm shadow-blue-500/20">
-              <Building2 className="w-5 h-5 text-white" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-white flex items-center justify-center font-bold shadow-sm shadow-blue-500/20 shrink-0">
+              <Building2 className="w-5 h-5 text-white shrink-0" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Link
                   href="/portal"
-                  className="font-steel font-extrabold text-base tracking-tight text-zinc-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition"
+                  className="font-steel font-extrabold text-base tracking-tight text-zinc-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate"
                 >
                   RapidShift Labs
                 </Link>
-                <span className="steel-pill px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60">
+                <span className="steel-pill px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60 shrink-0">
                   Client Portal
                 </span>
               </div>
-              <div className="font-tech text-[11px] text-zinc-400 font-medium hidden sm:block">
+              <div className="font-tech text-[11px] text-zinc-400 font-medium hidden sm:block truncate">
                 Client Operations &amp; Tenant Service Layer
               </div>
             </div>
           </div>
 
           {/* User Session Info & Sign Out */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="hidden sm:flex flex-col text-right">
-              <span className="font-tech text-xs font-bold text-zinc-900 dark:text-white" data-testid="client-email">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div className="hidden sm:flex flex-col text-right min-w-0 max-w-[200px]">
+              <span title={userEmail} className="font-tech text-xs font-bold text-zinc-900 dark:text-white truncate" data-testid="client-email">
                 {userEmail}
               </span>
-              <div className="font-tech text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-end gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span data-testid="client-role" className="capitalize font-medium">Role: {userRole}</span>
-                <span>&bull;</span>
+              <div className="font-tech text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-end gap-2 mt-0.5">
+                <span data-testid="client-role" className="capitalize font-medium truncate">Role: {userRole}</span>
                 <span
                   data-testid="client-id"
-                  className="font-tech text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-zinc-700/60"
+                  className="font-tech text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/60 dark:border-zinc-700/60 shrink-0"
                 >
                   {clientId}
                 </span>
