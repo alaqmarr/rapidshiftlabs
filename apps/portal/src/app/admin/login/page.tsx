@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { Lock, Mail, AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Lock, Mail, AlertCircle, ArrowRight, Eye, EyeOff, Shield, Server, Receipt } from "lucide-react";
 import { RapidShiftLogo } from "@/components/brand/rapidshift-logo";
 import { IosSpinner } from "@/components/ui/ios-spinner";
 
@@ -46,44 +46,79 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-dvh grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      {/* Left Architectural Staff Overview (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-6 rsl-grid-surface bg-zinc-950 text-white border-r border-zinc-800 p-10 xl:p-14 flex-col justify-between">
-        <div className="flex items-center justify-between gap-4">
+      {/* Left Luminous Midnight Showcase (Desktop) */}
+      <aside className="hidden lg:flex lg:col-span-6 relative overflow-hidden rsl-grid-surface bg-[#060a14] text-white border-r border-slate-800 p-10 xl:p-14 flex-col justify-between">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl"
+        />
+
+        <div className="relative flex items-center justify-between gap-4">
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl focus:outline-none">
-            <RapidShiftLogo size={34} showWordmark={true} />
+            <RapidShiftLogo size={34} />
+            <div className="flex flex-col">
+              <span className="font-bold text-base tracking-tight text-white">RapidShift Labs</span>
+              <span className="text-[11px] font-medium text-blue-400">Admin Console</span>
+            </div>
           </Link>
-          <span className="px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300">
+          <span className="px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-xs font-semibold text-blue-300">
             Internal Staff Realm
           </span>
         </div>
 
-        <div className="max-w-lg space-y-8">
+        <div className="relative max-w-lg space-y-6">
           <div className="space-y-3">
             <h1 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight text-white">
               RapidShift<span className="text-blue-400">Labs</span> Admin Console
             </h1>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Manage multi-tenant operations from one workspace: client retainers, GST invoicing, Oracle SSH nodes, Nginx SSL provisioning, and staff RBAC.
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Operate multi-tenant service delivery from one workspace: onboard clients, automate GST retainers, inspect SSH fleet hosts, and manage staff permissions.
             </p>
           </div>
 
-          <div className="border-t border-b border-zinc-800 divide-y divide-zinc-800">
+          <div className="space-y-3">
             {[
-              { title: "Role-Based Operator Isolation", detail: "Owner, SuperAdmin, Finance, Ops, and Support permissions" },
-              { title: "Direct Oracle Fleet Control", detail: "Live Web PTY terminal, PM2 restarts, Nginx & SSL management" },
-              { title: "Automated Billing & Access Gate", detail: "Contract tenures, GST vouchers, and immediate gate overrides" },
-            ].map((item) => (
-              <div key={item.title} className="py-3.5 flex items-baseline justify-between gap-4">
-                <span className="text-xs font-semibold text-zinc-100 shrink-0">{item.title}</span>
-                <span className="text-xs text-zinc-400 text-right">{item.detail}</span>
-              </div>
-            ))}
+              {
+                icon: Shield,
+                title: "Role-Based Operator Isolation",
+                detail: "Owner, SuperAdmin, Finance, Ops, and Support permissions",
+                iconCls: "bg-blue-500/15 border-blue-500/30 text-blue-400",
+              },
+              {
+                icon: Server,
+                title: "Direct Oracle Fleet Control",
+                detail: "Live Web PTY terminal, PM2 restarts, Nginx & SSL management",
+                iconCls: "bg-cyan-500/15 border-cyan-500/30 text-cyan-400",
+              },
+              {
+                icon: Receipt,
+                title: "Automated Billing & Access Gate",
+                detail: "Contract tenures, GST vouchers, and immediate gate overrides",
+                iconCls: "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-3.5 p-3.5 rounded-xl bg-[#0d1526]/90 border border-slate-800"
+                >
+                  <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${item.iconCls}`}>
+                    <Icon className="w-4 h-4 shrink-0" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white">{item.title}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">{item.detail}</div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-zinc-500">
+        <div className="relative flex items-center justify-between text-xs text-slate-400">
           <span>Session cookies scoped to /admin</span>
-          <Link href="/status/system" className="text-zinc-300 hover:text-white transition-colors">
+          <Link href="/status/system" className="text-sky-400 hover:text-sky-300 transition-colors">
             System Status
           </Link>
         </div>
@@ -104,7 +139,7 @@ export default function AdminLoginPage() {
             </p>
           </div>
 
-          <div className="rsl-surface-card p-6 sm:p-8 shadow-lg">
+          <div className="rsl-surface-card border-t-2 border-t-blue-500 p-6 sm:p-8 shadow-xl">
             <div className="mb-6">
               <h2 className="text-lg font-bold text-[var(--ink-primary)]">
                 Administrator Sign In
@@ -129,12 +164,12 @@ export default function AdminLoginPage() {
               <div>
                 <label
                   htmlFor="admin-email"
-                  className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                 >
                   Admin email
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--accent-signal)]">
                     <Mail className="w-4 h-4 shrink-0" />
                   </div>
                   <input
@@ -158,12 +193,12 @@ export default function AdminLoginPage() {
               <div>
                 <label
                   htmlFor="admin-password"
-                  className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5"
+                  className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5"
                 >
                   Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ink-muted)]">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--accent-signal)]">
                     <Lock className="w-4 h-4 shrink-0" />
                   </div>
                   <input
@@ -192,7 +227,7 @@ export default function AdminLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 min-h-11 py-2.5 text-sm font-semibold rounded-xl text-white bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] shadow-xs transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 min-h-11 py-2.5 text-sm font-semibold rounded-xl text-white bg-gradient-to-b from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 shadow-md shadow-blue-600/25 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {loading ? (
                   <>

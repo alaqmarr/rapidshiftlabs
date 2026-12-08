@@ -249,8 +249,11 @@ export default async function StatusPage({ params }: StatusPageProps) {
       description:
         "All monitored services and domain endpoints are operating normally with zero detected outages.",
       badge: "Operational",
-      bannerClass: "bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/35 dark:border-emerald-800/70 dark:text-emerald-100",
-      pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
+      bannerClass:
+        "bg-gradient-to-r from-emerald-600/15 via-emerald-500/5 to-transparent border-emerald-500/40 text-[var(--ink-primary)]",
+      iconBox: "bg-emerald-500 text-white",
+      pillClass:
+        "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35",
       dotClass: "bg-emerald-500",
       Icon: CheckCircle2,
     },
@@ -259,8 +262,10 @@ export default async function StatusPage({ params }: StatusPageProps) {
       description:
         "One or more monitored endpoints are experiencing degraded performance, SSL notices, or DNS drift.",
       badge: "Degraded",
-      bannerClass: "bg-amber-50 border-amber-200 text-amber-950 dark:bg-amber-950/35 dark:border-amber-800/70 dark:text-amber-100",
-      pillClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
+      bannerClass:
+        "bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border-amber-500/40 text-[var(--ink-primary)]",
+      iconBox: "bg-amber-500 text-white",
+      pillClass: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35",
       dotClass: "bg-amber-500",
       Icon: AlertTriangle,
     },
@@ -269,8 +274,10 @@ export default async function StatusPage({ params }: StatusPageProps) {
       description:
         "An outage is currently affecting one or more monitored endpoints. Engineers are actively investigating.",
       badge: "Outage",
-      bannerClass: "bg-rose-50 border-rose-200 text-rose-950 dark:bg-rose-950/35 dark:border-rose-800/70 dark:text-rose-100",
-      pillClass: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80",
+      bannerClass:
+        "bg-gradient-to-r from-rose-600/15 via-rose-500/5 to-transparent border-rose-500/40 text-[var(--ink-primary)]",
+      iconBox: "bg-rose-600 text-white",
+      pillClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35",
       dotClass: "bg-rose-500",
       Icon: AlertOctagon,
     },
@@ -289,7 +296,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                 <span className="font-bold text-base tracking-tight block leading-tight text-[var(--ink-primary)] truncate">
                   {client.name}
                 </span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)] font-semibold shrink-0">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-blue-500/15 text-[var(--accent-signal)] border border-blue-500/30 font-semibold shrink-0">
                   Status
                 </span>
               </div>
@@ -309,16 +316,16 @@ export default async function StatusPage({ params }: StatusPageProps) {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-        <section className={`p-6 sm:p-8 rounded-2xl border ${statusConfig.bannerClass}`}>
+        <section className={`rsl-surface-card p-6 sm:p-8 border ${statusConfig.bannerClass}`}>
           <div className="flex items-start gap-4">
-            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] shrink-0">
+            <div className={`p-3 rounded-xl shadow-sm shrink-0 ${statusConfig.iconBox}`}>
               <StatusIcon className="w-6 h-6" />
             </div>
             <div className="space-y-1">
               <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 {statusConfig.title}
               </h1>
-              <p className="text-sm opacity-90 leading-relaxed max-w-3xl">
+              <p className="text-sm text-[var(--ink-secondary)] leading-relaxed max-w-3xl">
                 {statusConfig.description}
               </p>
             </div>
@@ -338,7 +345,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
               {activeIncidents.map((incident) => (
                 <div
                   key={incident.id}
-                  className="p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/50 space-y-3"
+                  className="rsl-surface-card border-l-4 border-l-rose-500 p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -358,7 +365,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                     </div>
                   </div>
 
-                  <p className="text-xs bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-hairline)] font-mono text-[var(--ink-primary)]">
+                  <p className="text-xs bg-[var(--bg-subtle)] p-3 rounded-xl border border-[var(--border-hairline)] font-mono text-[var(--ink-primary)]">
                     {incident.reason}
                   </p>
                 </div>
@@ -385,46 +392,58 @@ export default async function StatusPage({ params }: StatusPageProps) {
               No monitored endpoints currently registered for this client.
             </div>
           ) : (
-            <div className="rsl-surface-card divide-y divide-[var(--border-hairline)] overflow-hidden">
+            <div className="space-y-4">
               {domains.map((domain) => {
                 const domainStatusBadge = {
                   up: {
                     label: "Operational",
-                    class: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
+                    class:
+                      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/70",
                     dot: "bg-emerald-500",
+                    top: "border-t-2 border-t-emerald-500",
                   },
                   degraded: {
                     label: "Degraded",
-                    class: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
+                    class:
+                      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700/70",
                     dot: "bg-amber-500",
+                    top: "border-t-2 border-t-amber-500",
                   },
                   down: {
                     label: "Outage",
-                    class: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80",
+                    class:
+                      "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/70",
                     dot: "bg-rose-500",
+                    top: "border-t-2 border-t-rose-500",
                   },
                   paused: {
                     label: "Paused",
-                    class: "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)]",
-                    dot: "bg-zinc-400",
+                    class:
+                      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+                    dot: "bg-slate-400",
+                    top: "border-t-2 border-t-slate-400",
                   },
                   pending: {
                     label: "Pending",
-                    class: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/80",
+                    class:
+                      "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700/70",
                     dot: "bg-blue-500",
+                    top: "border-t-2 border-t-blue-500",
                   },
                 }[domain.status] ?? {
                   label: domain.status,
-                  class: "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)]",
-                  dot: "bg-zinc-400",
+                  class:
+                    "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+                  dot: "bg-slate-400",
+                  top: "",
                 };
 
                 return (
-                  <div key={domain.id} className="p-5 sm:p-6 space-y-4">
+                  <div key={domain.id} className={`rsl-surface-card ${domainStatusBadge.top} p-5 sm:p-6 space-y-4`}>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <Globe className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                          <Globe className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
                           <h3 className="font-bold text-base text-[var(--ink-primary)] truncate">
                             {domain.name}
                           </h3>
@@ -457,7 +476,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 text-center overflow-hidden">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-center overflow-hidden">
                       {[
                         { label: "24 Hours", val: domain.uptime24h },
                         { label: "7 Days", val: domain.uptime7d },
@@ -466,7 +485,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
                       ].map((u) => (
                         <div key={u.label} className="p-2.5">
                           <div className="text-[11px] text-[var(--ink-muted)] font-medium">{u.label}</div>
-                          <div className="text-sm font-mono font-bold tabular-nums text-[var(--ink-primary)] mt-0.5">
+                          <div className="text-sm font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">
                             {u.val.toFixed(2)}%
                           </div>
                         </div>

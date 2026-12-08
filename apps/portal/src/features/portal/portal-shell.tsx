@@ -42,16 +42,19 @@ interface NavItem {
 
 interface NavGroup {
   category: string;
+  iconColor: string;
   items: NavItem[];
 }
 
 const SEGREGATED_CLIENT_NAV: NavGroup[] = [
   {
     category: "Workspace",
+    iconColor: "text-blue-400",
     items: [{ href: "/portal", label: "Overview", icon: LayoutDashboard }],
   },
   {
     category: "Commercial",
+    iconColor: "text-emerald-400",
     items: [
       { href: "/portal/billing", label: "Billing & Invoices", icon: Receipt },
       { href: "/portal/contracts", label: "Contracts & SLA", icon: FileText },
@@ -59,6 +62,7 @@ const SEGREGATED_CLIENT_NAV: NavGroup[] = [
   },
   {
     category: "Infrastructure",
+    iconColor: "text-cyan-400",
     items: [
       { href: "/portal/infrastructure", label: "Fleet & PM2", icon: Server },
       { href: "/portal/domains", label: "Domains & SSL", icon: Globe },
@@ -67,6 +71,7 @@ const SEGREGATED_CLIENT_NAV: NavGroup[] = [
   },
   {
     category: "Platform Services",
+    iconColor: "text-amber-400",
     items: [
       { href: "/portal/support", label: "Support Desk", icon: LifeBuoy },
       { href: "/portal/vault", label: "Vault Secrets", icon: Key },
@@ -125,7 +130,7 @@ export function PortalShell({
     <nav className="flex-1 overflow-y-auto scroll-contain px-3 py-4 space-y-5" aria-label="Client Portal Navigation">
       {SEGREGATED_CLIENT_NAV.map((group) => (
         <div key={group.category} className="space-y-1">
-          <div className="px-2.5 pb-1 text-[11px] font-semibold text-[var(--ink-muted)]">
+          <div className="px-2.5 pb-1 text-[11px] font-semibold text-slate-400">
             {group.category}
           </div>
           {group.items.map((item) => {
@@ -139,13 +144,13 @@ export function PortalShell({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={closeMobile ? () => setMobileMenuOpen(false) : undefined}
-                className={`flex items-center gap-2.5 px-2.5 min-h-9 rounded-xl text-[13px] font-medium transition-colors ${
+                className={`flex items-center gap-2.5 px-3 min-h-9 rounded-xl text-[13px] font-medium transition-colors ${
                   isActive
-                    ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] font-semibold border border-[var(--border-hairline)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] border border-transparent"
+                    ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold shadow-md shadow-blue-600/30"
+                    : "text-slate-300 hover:text-white hover:bg-slate-800/75"
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[var(--accent-signal)]" : "text-[var(--ink-muted)]"}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : group.iconColor}`} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -161,19 +166,19 @@ export function PortalShell({
         Skip to main content
       </a>
 
-      {/* Desktop Translucent Sticky Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-r border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 backdrop-blur-xl z-40">
-        <div className="h-16 px-4 border-b border-[var(--border-hairline)] flex items-center gap-2.5 shrink-0 min-w-0">
+      {/* Midnight Sapphire Client Sidebar (Desktop) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh bg-[#0b1120] text-slate-100 border-r border-slate-800/90 z-40">
+        <div className="h-16 px-4 border-b border-slate-800/90 flex items-center gap-2.5 shrink-0 min-w-0">
           <Link href="/portal" className="flex items-center gap-2.5 min-w-0">
             <RapidShiftLogo size={30} />
             <div className="min-w-0">
               <div
                 title={clientName || "Client Portal"}
-                className="font-bold text-sm tracking-tight text-[var(--ink-primary)] leading-tight truncate"
+                className="font-bold text-sm tracking-tight text-white leading-tight truncate"
               >
                 {clientName || "Client Portal"}
               </div>
-              <div className="text-[11px] font-medium text-[var(--ink-muted)] truncate">
+              <div className="text-[11px] font-medium text-sky-400 truncate">
                 Client Service Layer
               </div>
             </div>
@@ -182,28 +187,31 @@ export function PortalShell({
 
         {renderSidebarLinks(false)}
 
-        <div className="p-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/35 space-y-2.5 shrink-0 pb-safe">
+        <div className="p-3 border-t border-slate-800/90 bg-slate-950/50 space-y-2.5 shrink-0 pb-safe">
           <div className="flex items-center justify-between gap-2 px-1 min-w-0">
             <div className="min-w-0">
               <div
                 title={userEmail}
                 data-testid="client-email"
-                className="text-xs font-semibold text-[var(--ink-primary)] truncate"
+                className="text-xs font-semibold text-white truncate"
               >
                 {userEmail}
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-0.5">
-                <span data-testid="client-role">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
+                <span
+                  data-testid="client-role"
+                  className="px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-medium"
+                >
                   {userRole === "client_admin" ? "Org Admin" : "Member"}
                 </span>
-                <span className="font-mono text-[10px]">{clientId.slice(0, 10)}</span>
+                <span className="font-mono text-[10px] text-slate-500">{clientId.slice(0, 10)}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={handleSignOut}
               disabled={isSigningOut}
-              className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:text-rose-400 hover:border-rose-500/40 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               title="Sign out of Client Portal"
               data-testid="client-sign-out"
             >
@@ -237,13 +245,13 @@ export function PortalShell({
               </Link>
 
               <div className="hidden lg:flex items-center gap-2 text-xs min-w-0">
-                <span className="text-[var(--ink-muted)] font-medium truncate">
+                <span className="px-2 py-0.5 rounded-md bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] font-semibold truncate">
                   {clientName || "Portal"}
                 </span>
                 {currentItem && (
                   <>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
-                    <span className="font-semibold text-[var(--ink-primary)] truncate">
+                    <span className="font-bold text-[var(--ink-primary)] truncate">
                       {currentItem.label}
                     </span>
                   </>
@@ -254,7 +262,8 @@ export function PortalShell({
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <SmartCommandPalette realm="client" />
 
-              <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)]">
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/70">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 Access Gate: Active
               </span>
 
@@ -275,7 +284,7 @@ export function PortalShell({
               id="portal-mobile-drawer"
               role="navigation"
               aria-label="Mobile Client Portal Navigation"
-              className="lg:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] max-h-[calc(100dvh-4rem)] overflow-y-auto scroll-contain pb-safe"
+              className="lg:hidden border-t border-slate-800 bg-[#0b1120] text-slate-100 max-h-[calc(100dvh-4rem)] overflow-y-auto scroll-contain pb-safe"
             >
               {renderSidebarLinks(true)}
             </div>
@@ -289,17 +298,17 @@ export function PortalShell({
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3.5 pb-safe mt-auto">
           <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[var(--ink-secondary)]">RapidShift Client Service Layer</span>
+              <span className="font-semibold text-[var(--ink-primary)]">RapidShift Client Service Layer</span>
               <span>/ Dedicated Tenant Access</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/portal/support" className="hover:text-[var(--ink-primary)] transition-colors">
+              <Link href="/portal/support" className="hover:text-[var(--accent-signal)] transition-colors">
                 Open Ticket
               </Link>
-              <Link href="/portal/embeds" className="hover:text-[var(--ink-primary)] transition-colors">
+              <Link href="/portal/embeds" className="hover:text-[var(--accent-signal)] transition-colors">
                 Embed Studio
               </Link>
-              <Link href="/docs" className="hover:text-[var(--ink-primary)] transition-colors">
+              <Link href="/docs" className="hover:text-[var(--accent-signal)] transition-colors">
                 Docs
               </Link>
             </div>

@@ -28,6 +28,8 @@ const GUIDES = [
       "Use one permanent Universal API Key (rpk_live_...) across all 23 Web Components, Iframes, and in-place actions without minting short-lived tokens.",
     category: "Embeds & UI",
     icon: Code2,
+    iconCls: "bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800/70",
+    topCls: "border-t-2 border-t-sky-500",
     readingTime: "5 min read",
     badge: "Popular",
   },
@@ -38,6 +40,8 @@ const GUIDES = [
       "Drop-in < 2 KB script (t.js) capturing pageviews, session click-path journeys, repeat viewers, geo origins, and real Core Web Vitals.",
     category: "Analytics",
     icon: BarChart3,
+    iconCls: "bg-cyan-50 text-cyan-600 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-400 dark:border-cyan-800/70",
+    topCls: "border-t-2 border-t-cyan-500",
     readingTime: "4 min read",
   },
   {
@@ -47,6 +51,8 @@ const GUIDES = [
       "Protect Next.js proxy.ts, middleware.ts, or Express apps with sub-10ms entitlement passes and automatic fail-open resilience.",
     category: "Access Gate",
     icon: ShieldCheck,
+    iconCls: "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800/70",
+    topCls: "border-t-2 border-t-emerald-500",
     readingTime: "5 min read",
   },
   {
@@ -56,6 +62,8 @@ const GUIDES = [
       "Complete API reference for createGate, createExpressGate, RapidShiftClient, caching, and TypeScript types.",
     category: "SDK",
     icon: Terminal,
+    iconCls: "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950/60 dark:text-blue-400 dark:border-blue-800/70",
+    topCls: "border-t-2 border-t-blue-500",
     readingTime: "5 min read",
   },
   {
@@ -65,6 +73,8 @@ const GUIDES = [
       "Event catalog, HMAC-SHA256 signature verification, timestamp replay protection, and exponential backoff retries.",
     category: "Automation",
     icon: Webhook,
+    iconCls: "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-800/70",
+    topCls: "border-t-2 border-t-amber-500",
     readingTime: "4 min read",
   },
   {
@@ -74,6 +84,8 @@ const GUIDES = [
       "15 bounded contexts, clean architecture layering, transactional outbox pattern, and SQLite WAL concurrency.",
     category: "Architecture",
     icon: Layers,
+    iconCls: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700",
+    topCls: "border-t-2 border-t-slate-500",
     readingTime: "6 min read",
   },
 ];
@@ -84,9 +96,12 @@ export default function DocsIndexPage() {
       <DocsHeader />
 
       <main className="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Clean Editorial Header & 3-Step Strip */}
-        <section className="rsl-surface-card p-6 sm:p-10 space-y-6">
-          <div className="max-w-3xl space-y-3">
+        <section className="rsl-surface-card relative overflow-hidden border-t-2 border-t-blue-500 p-6 sm:p-10 space-y-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-20 w-80 h-80 rounded-full bg-blue-500/12 blur-3xl"
+          />
+          <div className="relative max-w-3xl space-y-3">
             <h1 className="text-fluid-hero font-extrabold text-[var(--ink-primary)]">
               Integrate RapidShift in minutes.
             </h1>
@@ -100,29 +115,35 @@ export default function DocsIndexPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] text-xs">
-            <div className="p-4 space-y-1">
-              <div className="font-bold text-[var(--ink-primary)]">1. One Universal Key</div>
-              <div className="text-[var(--ink-secondary)]">
-                Generate once in <code className="font-mono">/portal/api-keys</code> — no short token minting.
+          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            {[
+              {
+                title: "1. One Universal Key",
+                desc: "Generate once in /portal/api-keys — zero short token minting.",
+                border: "border-l-2 border-l-blue-500",
+              },
+              {
+                title: "2. Web Component or Iframe",
+                desc: "Works with <rsl-*> tags and /embed/* routes.",
+                border: "border-l-2 border-l-cyan-500",
+              },
+              {
+                title: "3. Domain Portable",
+                desc: "Auto-detects rsl.alaqmar.dev or your custom origin.",
+                border: "border-l-2 border-l-emerald-500",
+              },
+            ].map((step) => (
+              <div
+                key={step.title}
+                className={`p-4 rounded-xl bg-[var(--bg-subtle)]/65 border border-[var(--border-hairline)] ${step.border} space-y-1`}
+              >
+                <div className="font-bold text-[var(--ink-primary)]">{step.title}</div>
+                <div className="text-[var(--ink-secondary)]">{step.desc}</div>
               </div>
-            </div>
-            <div className="p-4 space-y-1">
-              <div className="font-bold text-[var(--ink-primary)]">2. Web Component or Iframe</div>
-              <div className="text-[var(--ink-secondary)]">
-                Works with <code className="font-mono">&lt;rsl-*&gt;</code> tags and <code className="font-mono">/embed/*</code> routes.
-              </div>
-            </div>
-            <div className="p-4 space-y-1">
-              <div className="font-bold text-[var(--ink-primary)]">3. Domain Portable</div>
-              <div className="text-[var(--ink-secondary)]">
-                Auto-detects <code className="font-mono">rsl.alaqmar.dev</code> or your custom origin.
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
-        {/* Copy-Paste Quickstart Cheat Sheet */}
         <section className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
@@ -145,7 +166,6 @@ export default function DocsIndexPage() {
           <DocsQuickstartTabs />
         </section>
 
-        {/* Developer Guides */}
         <section className="space-y-5">
           <div>
             <h2 className="text-fluid-h2 font-bold text-[var(--ink-primary)]">
@@ -163,18 +183,20 @@ export default function DocsIndexPage() {
                 <Link
                   key={guide.slug}
                   href={`/docs/${guide.slug}`}
-                  className="hover-lift group rsl-surface-card p-6 flex flex-col justify-between hover:border-[var(--accent-signal)] transition-colors"
+                  className={`hover-lift group rsl-surface-card ${guide.topCls} p-6 flex flex-col justify-between hover:border-blue-500/50 transition-colors`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <Icon className="w-5 h-5 text-[var(--accent-signal)] shrink-0" />
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${guide.iconCls}`}>
+                        <Icon className="w-5 h-5 shrink-0" />
+                      </div>
                       <div className="flex items-center gap-1.5">
                         {guide.badge && (
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)]">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700/70">
                             {guide.badge}
                           </span>
                         )}
-                        <span className="text-[11px] font-medium text-[var(--ink-secondary)] px-2 py-0.5 rounded-full bg-[var(--bg-subtle)]">
+                        <span className="text-[11px] font-semibold text-[var(--ink-secondary)] px-2 py-0.5 rounded-full bg-[var(--bg-subtle)]">
                           {guide.category}
                         </span>
                       </div>
@@ -202,24 +224,23 @@ export default function DocsIndexPage() {
           </div>
         </section>
 
-        {/* Bottom Reference Links */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rsl-surface-card p-6 sm:p-8 flex flex-col justify-between">
+          <div className="rsl-surface-card border-t-2 border-t-blue-500 p-6 sm:p-8 flex flex-col justify-between">
             <div className="space-y-2.5">
-              <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-semibold bg-[var(--accent-signal)] text-white rounded-md">
+              <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-semibold bg-blue-600 text-white rounded-md">
                 OpenAPI 3.1
               </span>
               <h2 className="text-xl font-bold text-[var(--ink-primary)]">
                 Interactive REST API Reference
               </h2>
               <p className="text-[var(--ink-secondary)] text-xs sm:text-sm leading-relaxed">
-                Browse every public, client, and admin endpoint with schemas, parameters, and copyable <code className="font-mono">curl</code> examples.
+                Browse every public, client, and admin endpoint with schemas, error envelopes, and copyable <code className="font-mono">curl</code> examples.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 pt-6">
               <Link
                 href="/docs/api"
-                className="inline-flex items-center gap-2 px-4 min-h-10 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[var(--accent-signal)] text-white hover:bg-[var(--accent-signal-hover)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 min-h-10 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-600/25 hover:from-blue-400 hover:to-blue-500 transition-colors"
               >
                 <span>Open API Reference</span>
                 <ArrowRight className="w-4 h-4" />
@@ -236,9 +257,9 @@ export default function DocsIndexPage() {
             </div>
           </div>
 
-          <div className="rsl-surface-card p-6 sm:p-8 flex flex-col justify-between">
+          <div className="rsl-surface-card border-t-2 border-t-emerald-500 p-6 sm:p-8 flex flex-col justify-between">
             <div className="space-y-2.5">
-              <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-semibold bg-[var(--ink-primary)] text-[var(--bg-canvas)] rounded-md">
+              <span className="inline-block px-2.5 py-0.5 text-xs font-mono font-semibold bg-emerald-600 text-white rounded-md">
                 16 Runbooks &amp; Sandbox
               </span>
               <h2 className="text-xl font-bold text-[var(--ink-primary)]">
@@ -251,7 +272,7 @@ export default function DocsIndexPage() {
             <div className="flex flex-wrap items-center gap-3 pt-6">
               <Link
                 href="/resources"
-                className="inline-flex items-center gap-2 px-4 min-h-10 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-[var(--accent-signal)] text-white hover:bg-[var(--accent-signal-hover)] transition-colors"
+                className="inline-flex items-center gap-2 px-4 min-h-10 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/25 hover:from-emerald-400 hover:to-emerald-500 transition-colors"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Open Runbooks &amp; Sandbox</span>

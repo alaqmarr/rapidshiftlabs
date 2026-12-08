@@ -1,25 +1,30 @@
-/* Hallmark v2.0.0 — Alabaster & Obsidian Precision | Author: RapidShift Labs UI System | Waivers: none */
+/* Hallmark v2.0.0 — Midnight Sapphire & Crisp Studio Slate | Author: RapidShift Labs UI System | Waivers: none */
 @import "tailwindcss";
 
 :root {
-  /* Core Alabaster Paper Surface Palette (Light Mode Default) */
-  --bg-canvas: #f6f6f3;
+  /* Crisp Studio Slate Surface Palette (Light Mode) */
+  --bg-canvas: #edf2f8;
   --bg-surface: #ffffff;
-  --bg-subtle: #efeee9;
-  --bg-glass: rgba(246, 246, 243, 0.84);
-  --border-hairline: #e4e2dc;
-  --border-strong: #d1cec5;
-  --ink-primary: #111113;
-  --ink-secondary: #52525b;
-  --ink-muted: #71717a;
+  --bg-subtle: #e4ebf5;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --border-hairline: #d4deec;
+  --border-strong: #b6c5dc;
+  --ink-primary: #0b1222;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
 
-  /* Single Electric Cobalt Accent */
-  --accent-signal: #1d4ed8;
-  --accent-signal-hover: #1e40af;
-  --accent-signal-soft: rgba(29, 78, 216, 0.08);
-  --accent-signal-ring: rgba(29, 78, 216, 0.25);
+  /* Luminous Cobalt Accent */
+  --accent-signal: #2563eb;
+  --accent-signal-hover: #1d4ed8;
+  --accent-signal-soft: rgba(37, 99, 235, 0.1);
+  --accent-signal-ring: rgba(37, 99, 235, 0.28);
 
-  /* Backward-compatible semantic aliases */
+  /* Surface Shadows & Lighting */
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+  --card-shadow-hover: 0 4px 12px rgba(37, 99, 235, 0.08), 0 14px 32px -14px rgba(15, 23, 42, 0.18);
+  --ambient-canvas-wash: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.09), transparent 70%);
+
+  /* Semantic Aliases */
   --background: var(--bg-canvas);
   --foreground: var(--ink-primary);
   --card: var(--bg-surface);
@@ -39,7 +44,7 @@
   --border: var(--border-hairline);
   --border-subtle: var(--border-hairline);
   --surface-elevated: var(--bg-subtle);
-  --grid-line: rgba(17, 17, 19, 0.045);
+  --grid-line: rgba(37, 99, 235, 0.055);
   --container-max: 1280px;
   --input: var(--border-strong);
   --ring: var(--accent-signal);
@@ -51,10 +56,10 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Optical Typography Scales */
-  --text-fluid-hero: clamp(2rem, 1.35rem + 2.4vw, 3.35rem);
+  --text-fluid-hero: clamp(2.1rem, 1.4rem + 2.4vw, 3.45rem);
   --text-fluid-title: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
   --text-fluid-h2: clamp(1.125rem, 0.98rem + 0.6vw, 1.45rem);
-  --text-fluid-kpi: clamp(1.4rem, 1.12rem + 1.1vw, 2.05rem);
+  --text-fluid-kpi: clamp(1.45rem, 1.15rem + 1.1vw, 2.1rem);
   --text-fluid-body: clamp(0.875rem, 0.84rem + 0.14vw, 0.975rem);
   --text-fluid-subtle: clamp(0.75rem, 0.72rem + 0.1vw, 0.825rem);
   --text-fluid-micro: clamp(0.6875rem, 0.65rem + 0.08vw, 0.75rem);
@@ -62,48 +67,55 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-canvas: #09090b;
-    --bg-surface: #111114;
-    --bg-subtle: #18181c;
-    --bg-glass: rgba(9, 9, 11, 0.84);
-    --border-hairline: #232329;
-    --border-strong: #32323b;
-    --ink-primary: #fafafa;
-    --ink-secondary: #a1a1aa;
-    --ink-muted: #71717a;
+    --bg-canvas: #060a14;
+    --bg-surface: #0e1526;
+    --bg-subtle: #152038;
+    --bg-glass: rgba(11, 17, 32, 0.86);
+    --border-hairline: #1e2d4a;
+    --border-strong: #2f456e;
+    --ink-primary: #f8fafc;
+    --ink-secondary: #94a3b8;
+    --ink-muted: #64748b;
 
     --accent-signal: #3b82f6;
     --accent-signal-hover: #60a5fa;
-    --accent-signal-soft: rgba(59, 130, 246, 0.14);
-    --accent-signal-ring: rgba(59, 130, 246, 0.35);
+    --accent-signal-soft: rgba(59, 130, 246, 0.16);
+    --accent-signal-ring: rgba(59, 130, 246, 0.36);
+
+    --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+    --card-shadow-hover: inset 0 1px 0 rgba(148, 163, 184, 0.14), 0 14px 36px -14px rgba(37, 99, 235, 0.22);
+    --ambient-canvas-wash: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.18), transparent 70%);
 
     --accent: #172554;
     --accent-foreground: #dbeafe;
     --destructive: #be123c;
     --destructive-foreground: #ffe4e6;
-    --grid-line: rgba(255, 255, 255, 0.04);
+    --grid-line: rgba(56, 189, 248, 0.05);
   }
 }
 
 .dark {
-  --bg-canvas: #09090b;
-  --bg-surface: #111114;
-  --bg-subtle: #18181c;
-  --bg-glass: rgba(9, 9, 11, 0.84);
-  --border-hairline: #232329;
-  --border-strong: #32323b;
-  --ink-primary: #fafafa;
-  --ink-secondary: #a1a1aa;
-  --ink-muted: #71717a;
+  --bg-canvas: #060a14;
+  --bg-surface: #0e1526;
+  --bg-subtle: #152038;
+  --bg-glass: rgba(11, 17, 32, 0.86);
+  --border-hairline: #1e2d4a;
+  --border-strong: #2f456e;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #94a3b8;
+  --ink-muted: #64748b;
   --accent-signal: #3b82f6;
   --accent-signal-hover: #60a5fa;
-  --accent-signal-soft: rgba(59, 130, 246, 0.14);
-  --accent-signal-ring: rgba(59, 130, 246, 0.35);
+  --accent-signal-soft: rgba(59, 130, 246, 0.16);
+  --accent-signal-ring: rgba(59, 130, 246, 0.36);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: inset 0 1px 0 rgba(148, 163, 184, 0.14), 0 14px 36px -14px rgba(37, 99, 235, 0.22);
+  --ambient-canvas-wash: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.18), transparent 70%);
   --accent: #172554;
   --accent-foreground: #dbeafe;
   --destructive: #be123c;
   --destructive-foreground: #ffe4e6;
-  --grid-line: rgba(255, 255, 255, 0.04);
+  --grid-line: rgba(56, 189, 248, 0.05);
 }
 
 @theme inline {
@@ -128,7 +140,9 @@ html {
 
 body {
   overflow-x: clip;
-  background: var(--bg-canvas);
+  background-color: var(--bg-canvas);
+  background-image: var(--ambient-canvas-wash);
+  background-repeat: no-repeat;
   color: var(--ink-primary);
   caret-color: var(--accent-signal);
   font-family: var(--font-sans);
@@ -157,7 +171,6 @@ kbd {
   font-family: var(--font-mono);
 }
 
-/* Touch & Tap Ergonomics (Apple instant press feedback) */
 button,
 a,
 [role="button"],
@@ -207,7 +220,6 @@ button:not(:disabled):active,
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Skip to content link */
 .skip-to-content {
   position: fixed;
   top: -100%;
@@ -219,7 +231,7 @@ button:not(:disabled):active,
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 700;
-  box-shadow: 0 12px 24px -6px rgba(29, 78, 216, 0.35);
+  box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.4);
   transition: top 140ms var(--ease-out);
 }
 
@@ -227,13 +239,13 @@ button:not(:disabled):active,
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
 
-/* Hover elevation gated behind pointer-fine hardware */
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
-    transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease;
+    transition: transform 170ms var(--ease-out), border-color 170ms ease, box-shadow 170ms ease;
   }
   .hover-lift:hover {
     transform: translateY(-2px);
+    box-shadow: var(--card-shadow-hover);
   }
 }
 
@@ -277,7 +289,6 @@ button:not(:disabled):active,
   }
 }
 
-/* One-shot choreographed hero entrance (Landing / Persuade surfaces only) */
 @keyframes rsl-hero-enter {
   from {
     opacity: 0;
@@ -312,6 +323,10 @@ button:not(:disabled):active,
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+.rsl-bento-glow {
+  background-image: radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.14), transparent 55%);
 }
 
 .rsl-hero-enter {
@@ -363,7 +378,7 @@ button:not(:disabled):active,
 }
 
 /* ========================================================================= */
-/* OPTICAL TYPOGRAPHY & SURFACE TOKENS                                       */
+/* OPTICAL TYPOGRAPHY & ELEVATED SURFACE CARDS                               */
 /* ========================================================================= */
 .font-steel {
   font-family: var(--font-sans);
@@ -437,7 +452,7 @@ button:not(:disabled):active,
   color: var(--ink-primary);
   border: 1px solid var(--border-hairline);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(17, 17, 19, 0.03);
+  box-shadow: var(--card-shadow);
 }
 
 .steel-data-row {
@@ -449,7 +464,7 @@ button:not(:disabled):active,
   color: var(--ink-primary);
 }
 
-/* Custom hairline scrollbars */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -460,12 +475,12 @@ button:not(:disabled):active,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.25);
+  background: rgba(100, 116, 139, 0.32);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.45);
+  background: rgba(100, 116, 139, 0.5);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -509,7 +524,6 @@ button:not(:disabled):active,
   }
 }
 
-/* Explicit z-index layer utilities */
 .z-60, .z-\[60\] { z-index: 60 !important; }
 .z-70, .z-\[70\] { z-index: 70 !important; }
 .z-80, .z-\[80\] { z-index: 80 !important; }
