@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  Shield,
   CheckCircle2,
   AlertTriangle,
   AlertOctagon,
@@ -47,7 +46,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
       (_, i) => ({
         date: new Date(now - (29 - i) * 86400000).toISOString().split("T")[0]!,
         status: "up" as const,
-      })
+      }),
     );
 
     const platformServices: PublicStatusPageDomain[] = [
@@ -127,7 +126,6 @@ export default async function StatusPage({ params }: StatusPageProps) {
   } else {
     data = await container.monitoring.getPublicStatusPage({ clientSlug });
 
-    // Resilient fallback if clientSlug is a client ID (e.g. cli_01M4KF1YVKPEAR7WN8NV4R1E67) or mixed-case slug
     if (!data) {
       const trimmed = clientSlug.trim();
       const lower = trimmed.toLowerCase();
@@ -153,7 +151,6 @@ export default async function StatusPage({ params }: StatusPageProps) {
           .catch(() => null);
 
         if (!data) {
-          // Direct assembly fallback when client exists
           const clientDomains = await container.monitoredDomainRepo
             .findByClientId(matchedClient.id)
             .catch(() => []);
@@ -244,8 +241,7 @@ export default async function StatusPage({ params }: StatusPageProps) {
     notFound();
   }
 
-  const { client, overallStatus, domains, activeIncidents, recentIncidents } =
-    data;
+  const { client, overallStatus, domains, activeIncidents, recentIncidents } = data;
 
   const statusConfig = {
     operational: {
@@ -253,29 +249,29 @@ export default async function StatusPage({ params }: StatusPageProps) {
       description:
         "All monitored services and domain endpoints are operating normally with zero detected outages.",
       badge: "Operational",
-      bannerClass: "bg-emerald-950/40 border-emerald-800/60 text-emerald-200",
-      pillClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-      dotClass: "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]",
+      bannerClass: "bg-emerald-50 border-emerald-200 text-emerald-950 dark:bg-emerald-950/35 dark:border-emerald-800/70 dark:text-emerald-100",
+      pillClass: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
+      dotClass: "bg-emerald-500",
       Icon: CheckCircle2,
     },
     degraded: {
       title: "Degraded Performance",
       description:
-        "One or more monitored endpoints are experiencing degraded performance, SSL expiration notices, or DNS drift.",
+        "One or more monitored endpoints are experiencing degraded performance, SSL notices, or DNS drift.",
       badge: "Degraded",
-      bannerClass: "bg-amber-950/40 border-amber-800/60 text-amber-200",
-      pillClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-      dotClass: "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]",
+      bannerClass: "bg-amber-50 border-amber-200 text-amber-950 dark:bg-amber-950/35 dark:border-amber-800/70 dark:text-amber-100",
+      pillClass: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
+      dotClass: "bg-amber-500",
       Icon: AlertTriangle,
     },
     outage: {
       title: "Major Service Outage",
       description:
-        "A critical outage is currently affecting one or more monitored endpoints. The incident team is actively investigating.",
+        "An outage is currently affecting one or more monitored endpoints. Engineers are actively investigating.",
       badge: "Outage",
-      bannerClass: "bg-rose-950/40 border-rose-800/60 text-rose-200",
-      pillClass: "bg-rose-500/10 text-rose-400 border-rose-500/30",
-      dotClass: "bg-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.8)]",
+      bannerClass: "bg-rose-50 border-rose-200 text-rose-950 dark:bg-rose-950/35 dark:border-rose-800/70 dark:text-rose-100",
+      pillClass: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80",
+      dotClass: "bg-rose-500",
       Icon: AlertOctagon,
     },
   }[overallStatus];
@@ -283,67 +279,57 @@ export default async function StatusPage({ params }: StatusPageProps) {
   const StatusIcon = statusConfig.Icon;
 
   return (
-    <div className="min-h-dvh bg-zinc-950 text-zinc-100 selection:bg-blue-600 selection:text-white pb-safe">
-      {/* Header */}
-      <header className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur sticky top-0 z-50 pt-safe">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-safe">
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-xl sticky top-0 z-50 pt-safe">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <RapidShiftLogo size={32} />
+            <RapidShiftLogo size={30} />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-bold text-base tracking-tight block leading-tight text-white truncate">
+                <span className="font-bold text-base tracking-tight block leading-tight text-[var(--ink-primary)] truncate">
                   {client.name}
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold shrink-0">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)] font-semibold shrink-0">
                   Status
                 </span>
               </div>
-              <span className="text-xs text-zinc-400 font-medium block truncate">
+              <span className="text-xs text-[var(--ink-muted)] font-medium block truncate">
                 Live Infrastructure Health
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div
-              className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-2 ${statusConfig.pillClass}`}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${statusConfig.dotClass}`}
-              />
+            <div className={`px-3 py-1 rounded-full text-xs font-semibold border flex items-center gap-2 ${statusConfig.pillClass}`}>
+              <span className={`w-2 h-2 rounded-full ${statusConfig.dotClass}`} />
               <span>{statusConfig.badge}</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10 space-y-8 sm:space-y-10">
-        {/* Global Status Banner */}
-        <section
-          className={`p-6 sm:p-8 rounded-2xl border transition-colors ${statusConfig.bannerClass}`}
-        >
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+        <section className={`p-6 sm:p-8 rounded-2xl border ${statusConfig.bannerClass}`}>
           <div className="flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/60 shrink-0">
-              <StatusIcon className="w-7 h-7" />
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-hairline)] shrink-0">
+              <StatusIcon className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 {statusConfig.title}
               </h1>
-              <p className="text-sm text-zinc-300 leading-relaxed max-w-3xl">
+              <p className="text-sm opacity-90 leading-relaxed max-w-3xl">
                 {statusConfig.description}
               </p>
             </div>
           </div>
         </section>
 
-        {/* Active Incidents (if any) */}
         {activeIncidents.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
-              <AlertOctagon className="w-5 h-5 text-rose-400" />
-              <h2 className="text-lg font-bold tracking-tight text-white">
+              <AlertOctagon className="w-5 h-5 text-rose-500" />
+              <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
                 Active Incidents ({activeIncidents.length})
               </h2>
             </div>
@@ -352,29 +338,27 @@ export default async function StatusPage({ params }: StatusPageProps) {
               {activeIncidents.map((incident) => (
                 <div
                   key={incident.id}
-                  className="p-5 rounded-xl bg-rose-950/20 border border-rose-800/50 space-y-3"
+                  className="p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/50 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-600 text-white">
                         {incident.severity}
                       </span>
-                      <span className="font-semibold text-white text-sm sm:text-base">
+                      <span className="font-semibold text-[var(--ink-primary)] text-sm sm:text-base">
                         {incident.domainName}
                       </span>
-                      <span className="text-xs text-zinc-400">
+                      <span className="text-xs text-[var(--ink-secondary)]">
                         ({incident.type})
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)] tabular-nums">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>
-                        Started {formatDateTime(incident.startedAt)}
-                      </span>
+                      <span>Started {formatDateTime(incident.startedAt)}</span>
                     </div>
                   </div>
 
-                  <p className="text-sm text-zinc-300 bg-zinc-950/60 p-3 rounded-lg border border-zinc-900 font-mono text-xs">
+                  <p className="text-xs bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-hairline)] font-mono text-[var(--ink-primary)]">
                     {incident.reason}
                   </p>
                 </div>
@@ -383,75 +367,65 @@ export default async function StatusPage({ params }: StatusPageProps) {
           </section>
         )}
 
-        {/* Monitored Domains / Services */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-blue-400" />
-              <h2 className="text-lg font-bold tracking-tight text-white">
-                Services & Endpoints
+              <Activity className="w-5 h-5 text-[var(--accent-signal)]" />
+              <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                Services &amp; Endpoints
               </h2>
             </div>
-            <span className="text-xs text-zinc-400">
-              {domains.length} endpoint{domains.length === 1 ? "" : "s"} tracked
+            <span className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+              {domains.length} endpoint{domains.length === 1 ? "" : "s"}
             </span>
           </div>
 
           {domains.length === 0 ? (
-            <div className="p-8 rounded-xl bg-zinc-900/40 border border-zinc-800 text-center text-zinc-400 text-sm">
+            <div className="rsl-surface-card p-8 text-center text-[var(--ink-secondary)] text-sm">
               No monitored endpoints currently registered for this client.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="rsl-surface-card divide-y divide-[var(--border-hairline)] overflow-hidden">
               {domains.map((domain) => {
                 const domainStatusBadge = {
                   up: {
                     label: "Operational",
-                    class:
-                      "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-                    dot: "bg-emerald-400",
+                    class: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
+                    dot: "bg-emerald-500",
                   },
                   degraded: {
                     label: "Degraded",
-                    class:
-                      "bg-amber-500/10 text-amber-400 border-amber-500/30",
-                    dot: "bg-amber-400",
+                    class: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
+                    dot: "bg-amber-500",
                   },
                   down: {
                     label: "Outage",
-                    class:
-                      "bg-rose-500/10 text-rose-400 border-rose-500/30",
-                    dot: "bg-rose-400",
+                    class: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80",
+                    dot: "bg-rose-500",
                   },
                   paused: {
                     label: "Paused",
-                    class:
-                      "bg-zinc-500/10 text-zinc-400 border-zinc-500/30",
+                    class: "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)]",
                     dot: "bg-zinc-400",
                   },
                   pending: {
                     label: "Pending",
-                    class:
-                      "bg-blue-500/10 text-blue-400 border-blue-500/30",
-                    dot: "bg-blue-400",
+                    class: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/80",
+                    dot: "bg-blue-500",
                   },
                 }[domain.status] ?? {
                   label: domain.status,
-                  class: "bg-zinc-800 text-zinc-300 border-zinc-700",
+                  class: "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)]",
                   dot: "bg-zinc-400",
                 };
 
                 return (
-                  <div
-                    key={domain.id}
-                    className="p-5 sm:p-6 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700/80 transition space-y-5"
-                  >
-                    {/* Domain Header Row */}
+                  <div key={domain.id} className="p-5 sm:p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <Globe className="w-4 h-4 text-zinc-400" />
-                          <h3 className="font-bold text-base text-white">
+                          <Globe className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                          <h3 className="font-bold text-base text-[var(--ink-primary)] truncate">
                             {domain.name}
                           </h3>
                         </div>
@@ -459,82 +433,54 @@ export default async function StatusPage({ params }: StatusPageProps) {
                           href={`https://${domain.hostname}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-blue-400 hover:text-blue-300 hover:underline inline-flex items-center gap-1 mt-0.5"
+                          className="text-xs font-mono text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 mt-0.5"
                         >
                           <span>{domain.hostname}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5 shrink-0">
                         {domain.sslDaysRemaining != null && (
-                          <div className="text-xs text-zinc-400 flex items-center gap-1 bg-zinc-950/60 px-2.5 py-1 rounded-lg border border-zinc-800">
-                            <Lock className="w-3 h-3 text-emerald-400" />
+                          <div className="text-xs font-mono tabular-nums text-[var(--ink-secondary)] flex items-center gap-1 bg-[var(--bg-subtle)] px-2.5 py-1 rounded-lg border border-[var(--border-hairline)]">
+                            <Lock className="w-3 h-3 text-emerald-500" />
                             <span>
-                              SSL:{" "}
-                              {domain.sslDaysRemaining > 0
-                                ? `${domain.sslDaysRemaining}d left`
-                                : "Expired"}
+                              SSL: {domain.sslDaysRemaining > 0 ? `${domain.sslDaysRemaining}d` : "Expired"}
                             </span>
                           </div>
                         )}
 
-                        <div
-                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 ${domainStatusBadge.class}`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${domainStatusBadge.dot}`}
-                          />
+                        <div className={`px-2.5 py-1 rounded-full text-xs font-semibold border flex items-center gap-1.5 ${domainStatusBadge.class}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${domainStatusBadge.dot}`} />
                           <span>{domainStatusBadge.label}</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Uptime Statistics Row */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-zinc-950/40 p-3 rounded-xl border border-zinc-900 text-center">
-                      <div>
-                        <div className="text-[11px] text-zinc-400 font-medium">
-                          24 Hours
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 text-center overflow-hidden">
+                      {[
+                        { label: "24 Hours", val: domain.uptime24h },
+                        { label: "7 Days", val: domain.uptime7d },
+                        { label: "30 Days", val: domain.uptime30d },
+                        { label: "90 Days", val: domain.uptime90d },
+                      ].map((u) => (
+                        <div key={u.label} className="p-2.5">
+                          <div className="text-[11px] text-[var(--ink-muted)] font-medium">{u.label}</div>
+                          <div className="text-sm font-mono font-bold tabular-nums text-[var(--ink-primary)] mt-0.5">
+                            {u.val.toFixed(2)}%
+                          </div>
                         </div>
-                        <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                          {domain.uptime24h.toFixed(2)}%
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-zinc-400 font-medium">
-                          7 Days
-                        </div>
-                        <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                          {domain.uptime7d.toFixed(2)}%
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-zinc-400 font-medium">
-                          30 Days
-                        </div>
-                        <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                          {domain.uptime30d.toFixed(2)}%
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[11px] text-zinc-400 font-medium">
-                          90 Days
-                        </div>
-                        <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                          {domain.uptime90d.toFixed(2)}%
-                        </div>
-                      </div>
+                      ))}
                     </div>
 
-                    {/* 90-Day Timeline Visual Bars */}
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-zinc-400 font-medium">
+                      <div className="flex items-center justify-between text-[11px] text-[var(--ink-muted)] font-medium">
                         <span>90 days ago</span>
-                        <span>Uptime History (Last 90 Days)</span>
+                        <span>Uptime history</span>
                         <span>Today</span>
                       </div>
 
-                      <div className="flex items-center gap-[2px] h-8 bg-zinc-950/60 p-1 rounded-lg border border-zinc-900 overflow-hidden">
+                      <div className="flex items-center gap-[2px] h-7 bg-[var(--bg-subtle)] p-1 rounded-lg border border-[var(--border-hairline)] overflow-hidden">
                         {domain.dailyHealthBars.map((bar, idx) => {
                           const barColor =
                             bar.status === "up"
@@ -560,63 +506,51 @@ export default async function StatusPage({ params }: StatusPageProps) {
           )}
         </section>
 
-        {/* Past Incidents */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-zinc-400" />
-            <h2 className="text-lg font-bold tracking-tight text-white">
+            <Clock className="w-5 h-5 text-[var(--ink-muted)]" />
+            <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
               Past Incidents
             </h2>
           </div>
 
           {recentIncidents.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-zinc-900/40 border border-zinc-800 text-center space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-              <p className="text-sm font-semibold text-white">
+            <div className="rsl-surface-card p-8 text-center space-y-2">
+              <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 No incidents reported in the past 90 days.
               </p>
-              <p className="text-xs text-zinc-400">
-                All services have run reliably without downtime.
+              <p className="text-xs text-[var(--ink-secondary)]">
+                All services have run cleanly without downtime.
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="rsl-surface-card divide-y divide-[var(--border-hairline)]">
               {recentIncidents.map((incident) => {
-                const durationMinutes = Math.floor(
-                  (incident.durationSeconds ?? 0) / 60,
-                );
+                const durationMinutes = Math.floor((incident.durationSeconds ?? 0) / 60);
                 const durationSeconds = (incident.durationSeconds ?? 0) % 60;
 
                 return (
-                  <div
-                    key={incident.id}
-                    className="p-5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 space-y-2"
-                  >
+                  <div key={incident.id} className="p-5 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-white text-sm">
+                        <span className="font-semibold text-[var(--ink-primary)] text-sm">
                           {incident.domainName}
                         </span>
-                        <span className="text-xs text-zinc-400 uppercase">
-                          ({incident.type})
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-300">
-                          RESOLVED
+                        <span className="text-xs text-[var(--ink-muted)]">({incident.type})</span>
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--bg-subtle)] text-[var(--ink-secondary)]">
+                          Resolved
                         </span>
                       </div>
-                      <div className="text-xs text-zinc-400">
-                        {incident.resolvedAt
-                          ? `Resolved ${formatDateTime(incident.resolvedAt)}`
-                          : "Resolved"}
+                      <div className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+                        {incident.resolvedAt ? `Resolved ${formatDateTime(incident.resolvedAt)}` : "Resolved"}
                       </div>
                     </div>
 
-                    <p className="text-sm text-zinc-300">{incident.reason}</p>
+                    <p className="text-sm text-[var(--ink-secondary)]">{incident.reason}</p>
 
-                    <div className="flex items-center gap-4 text-xs text-zinc-400 pt-1">
-                      <span>
-                        Downtime Duration: {durationMinutes}m {durationSeconds}s
-                      </span>
+                    <div className="text-xs font-mono tabular-nums text-[var(--ink-muted)]">
+                      Duration: {durationMinutes}m {durationSeconds}s
                     </div>
                   </div>
                 );
@@ -626,20 +560,15 @@ export default async function StatusPage({ params }: StatusPageProps) {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-800/80 bg-zinc-950 py-10 text-center text-xs text-zinc-400 space-y-3">
+      <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-8 text-center text-xs text-[var(--ink-secondary)] space-y-2">
         <div className="flex items-center justify-center gap-2">
-          <RapidShiftLogo size={20} />
-          <Link
-            href="/"
-            className="text-zinc-300 font-semibold hover:text-white transition"
-          >
+          <RapidShiftLogo size={18} />
+          <Link href="/" className="text-[var(--ink-primary)] font-semibold hover:text-[var(--accent-signal)] transition-colors">
             RapidShift Labs Control Panel
           </Link>
         </div>
-        <p className="text-zinc-500 max-w-md mx-auto">
-          Continuous domain uptime, TLS certificate validity, and automated DNS
-          drift monitoring telemetry.
+        <p className="text-[var(--ink-muted)] max-w-md mx-auto">
+          Domain uptime, TLS certificate validity, and DNS monitoring telemetry.
         </p>
       </footer>
     </div>

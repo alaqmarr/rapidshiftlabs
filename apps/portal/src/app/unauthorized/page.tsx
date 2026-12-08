@@ -4,7 +4,6 @@ import React, { Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   ShieldAlert,
-  Lock,
   Home,
   ArrowLeft,
   KeyRound,
@@ -29,7 +28,7 @@ function UnauthorizedContent() {
           ? "Realm Isolation Enforced"
           : "RBAC Role Segregation — Access Restricted"
       }
-      tone="purple"
+      tone="blue"
       title={
         isRealmMismatch
           ? "Cross-Realm Session Access Denied"
@@ -37,7 +36,7 @@ function UnauthorizedContent() {
       }
       subtitle={
         isRealmMismatch
-          ? "Admin Control Plane sessions and Client Service Layer sessions are cryptographically segregated. Please sign in with an account belonging to the target realm."
+          ? "Admin Control Plane sessions and Client Portal sessions are strictly separated. Sign in with an account for the target realm."
           : `Your current staff role (${role.toUpperCase()}) does not have permission to access ${
               targetPath || "this restricted administrative suite"
             }.`
@@ -70,23 +69,27 @@ function UnauthorizedContent() {
         },
       ]}
     >
-      <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5 text-xs">
-        <div className="font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5">
-          <Users className="w-3.5 h-3.5 text-blue-500" />
-          <span>RapidShift Role-Based Access Control (RBAC) Matrix</span>
+      <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden text-xs">
+        <div className="px-4 py-2.5 bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] font-mono text-[var(--ink-secondary)] flex items-center gap-1.5">
+          <Users className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+          <span>Role-Based Access Control (RBAC) Matrix</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
-          <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-            <strong className="text-zinc-900 dark:text-zinc-100">Owner / SuperAdmin:</strong> Full commercial, infrastructure, vault, team &amp; settings access.
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--border-hairline)] text-[11px] text-[var(--ink-secondary)]">
+          <div className="p-3 bg-[var(--bg-surface)]">
+            <strong className="text-[var(--ink-primary)]">Owner / SuperAdmin:</strong> Full commercial, infrastructure,
+            vault, team &amp; settings access.
           </div>
-          <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-            <strong className="text-zinc-900 dark:text-zinc-100">Finance:</strong> Clients, Contracts, GST Invoices, Payments &amp; Analytics.
+          <div className="p-3 bg-[var(--bg-surface)]">
+            <strong className="text-[var(--ink-primary)]">Finance:</strong> Clients, Contracts, GST Invoices, Payments
+            &amp; Analytics.
           </div>
-          <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-            <strong className="text-zinc-900 dark:text-zinc-100">Operations (Ops):</strong> Fleet &amp; PM2, Domains &amp; SSL, Vault, Releases &amp; Support.
+          <div className="p-3 bg-[var(--bg-surface)]">
+            <strong className="text-[var(--ink-primary)]">Operations (Ops):</strong> Fleet &amp; PM2, Domains &amp; SSL,
+            Vault, Releases &amp; Support.
           </div>
-          <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800">
-            <strong className="text-zinc-900 dark:text-zinc-100">Support:</strong> 24×7 SLA Support Desk, Clients (Read) &amp; Domain Status.
+          <div className="p-3 bg-[var(--bg-surface)]">
+            <strong className="text-[var(--ink-primary)]">Support:</strong> 24×7 SLA Support Desk, Clients (Read)
+            &amp; Domain Status.
           </div>
         </div>
       </div>
@@ -96,7 +99,7 @@ function UnauthorizedContent() {
 
 export default function UnauthorizedPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[var(--bg-canvas)]" />}>
       <UnauthorizedContent />
     </Suspense>
   );

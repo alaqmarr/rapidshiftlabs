@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, RefreshCw, Home, Activity, ShieldAlert } from "lucide-react";
+import { Clock, RefreshCw, Home, Activity } from "lucide-react";
 import { SystemStateShell } from "@/components/system/system-state-shell";
 
 export default function RateLimitedPage() {
@@ -23,7 +23,7 @@ export default function RateLimitedPage() {
       badgeLabel="Rate Limit Protection Triggered"
       tone="amber"
       title="Too Many Requests — Cooldown Active"
-      subtitle="Our edge rate-limiter temporarily throttled requests from your client session to protect SQLite WAL concurrency and SSH PM2 command queues."
+      subtitle="Requests from your session were temporarily throttled to protect SQLite WAL concurrency and SSH PM2 command queues."
       icon={Clock}
       metrics={[
         {

@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   LifeBuoy,
   CheckCircle2,
-  XCircle,
   Home,
 } from "lucide-react";
 import { SystemStateShell } from "@/components/system/system-state-shell";
@@ -74,7 +73,7 @@ export default function DowntimePage() {
           ? "Control Plane Connectivity Restored"
           : "Temporary Control Plane Service Interruption"
       }
-      subtitle="Our autonomous PM2 self-healing daemon and SRE team are actively resolving a service interruption. All client applications integrated with @rapidshift/sdk automatically fail-open and remain 100% accessible to end-users."
+      subtitle="Our PM2 self-healing daemon and SRE team are resolving a service interruption. Client applications using @rapidshift/sdk fail open automatically and remain accessible."
       icon={healthState.reachable ? CheckCircle2 : AlertOctagon}
       metrics={[
         {
@@ -126,14 +125,16 @@ export default function DowntimePage() {
       ]}
     >
       {/* Fail-Open Architectural Guarantee Banner */}
-      <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-3.5 text-xs">
-        <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="font-bold text-zinc-900 dark:text-zinc-100">
+      <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 flex items-start gap-3.5 text-xs">
+        <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+        <div className="space-y-1 min-w-0">
+          <div className="font-semibold text-[var(--ink-primary)]">
             Zero-Downtime Client SDK Fail-Open Architecture
           </div>
-          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            By design, the RapidShift Access Gate SDK (<code className="font-mono">@rapidshift/sdk</code>) caches Ed25519 access passes locally and fails open (`allowed: true, rapidshiftStatus: &quot;offline&quot;`) whenever the Control Plane is unreachable—ensuring client production traffic is never blocked by control plane maintenance or network partitions.
+          <p className="text-[var(--ink-secondary)] leading-relaxed">
+            The RapidShift Access Gate SDK (<code className="font-mono">@rapidshift/sdk</code>) caches Ed25519 access
+            passes locally and fails open (<code className="font-mono">allowed: true</code>) whenever the Control
+            Plane is unreachable, keeping client production traffic online.
           </p>
         </div>
       </div>

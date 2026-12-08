@@ -3,7 +3,7 @@ import path from "node:path";
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, ArrowLeft, ArrowRight, Key, Code2 } from "lucide-react";
+import { BookOpen, ArrowLeft, ArrowRight, Key } from "lucide-react";
 import { DocsHeader } from "../docs-header";
 import { DocsMarkdownViewer } from "../docs-markdown-viewer";
 
@@ -40,7 +40,7 @@ const AVAILABLE_SLUGS: Record<
     title: "Client Access Gate Integration",
     category: "Access Gate",
     summary:
-      "Protect Next.js proxy.ts, middleware.ts, or Express applications with sub-10ms Ed25519 passes and 100% fail-open resilience.",
+      "Protect Next.js proxy.ts, middleware.ts, or Express applications with sub-10ms Ed25519 passes and fail-open resilience.",
   },
   "sdk-reference": {
     title: "TypeScript SDK Reference (@rapidshift/sdk)",
@@ -58,7 +58,7 @@ const AVAILABLE_SLUGS: Record<
     title: "Architecture & Domain-Driven Design",
     category: "Architecture",
     summary:
-      "15 bounded contexts, strict clean layering rules, transactional outbox pattern, and SQLite WAL concurrency.",
+      "15 bounded contexts, clean layering rules, transactional outbox pattern, and SQLite WAL concurrency.",
   },
 };
 
@@ -95,7 +95,7 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
 
   const rawMarkdown = await fs.promises.readFile(filePath, "utf-8");
 
-  const currentIdx = GUIDE_ORDER.indexOf(slug as any);
+  const currentIdx = GUIDE_ORDER.indexOf(slug as (typeof GUIDE_ORDER)[number]);
   const prevSlug = currentIdx > 0 ? GUIDE_ORDER[currentIdx - 1] : null;
   const nextSlug =
     currentIdx >= 0 && currentIdx < GUIDE_ORDER.length - 1
@@ -103,23 +103,22 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
       : null;
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 pb-safe">
+    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--ink-primary)] pb-safe">
       <DocsHeader />
 
       <div className="max-w-7xl mx-auto py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Sticky Sidebar Navigation (3 cols) */}
           <aside className="lg:col-span-3 lg:sticky lg:top-32 space-y-5">
             <Link
               href="/docs"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-signal)] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Developer Docs</span>
             </Link>
 
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 space-y-3 shadow-xs">
-              <div className="text-[11px] font-extrabold text-zinc-400 dark:text-zinc-500 px-2">
+            <div className="rsl-surface-card p-4 space-y-3">
+              <div className="text-xs font-semibold text-[var(--ink-secondary)] px-2">
                 Developer Guides
               </div>
               <nav className="space-y-1">
@@ -133,18 +132,12 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
                       aria-current={isActive ? "page" : undefined}
                       className={`block px-3 py-2 text-xs rounded-xl transition-colors ${
                         isActive
-                          ? "bg-blue-600 text-white font-bold shadow-xs"
-                          : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium"
+                          ? "bg-[var(--accent-signal)] text-white font-semibold"
+                          : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] font-medium"
                       }`}
                     >
                       <div className="truncate">{meta.title}</div>
-                      <div
-                        className={`text-[10px] mt-0.5 ${
-                          isActive
-                            ? "text-blue-100"
-                            : "text-zinc-400 dark:text-zinc-500"
-                        }`}
-                      >
+                      <div className={`text-[11px] mt-0.5 ${isActive ? "text-blue-100" : "text-[var(--ink-muted)]"}`}>
                         {meta.category}
                       </div>
                     </Link>
@@ -153,69 +146,64 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
               </nav>
             </div>
 
-            {/* Quick Universal Key & API Box */}
-            <div className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/60 dark:bg-blue-950/30 p-4 space-y-3 text-xs">
-              <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold">
-                <Key className="w-4 h-4" />
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--accent-signal-soft)] p-4 space-y-3 text-xs">
+              <div className="flex items-center gap-2 text-[var(--accent-signal)] font-bold">
+                <Key className="w-4 h-4 shrink-0" />
                 <span>Need an API Key?</span>
               </div>
-              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Generate one permanent Universal API Key (<code className="font-mono">rpk_live_...</code>) for all 23 embeds and REST APIs.
+              <p className="text-[var(--ink-secondary)] leading-relaxed">
+                Generate one permanent key (<code className="font-mono">rpk_live_...</code>) for all 23 embeds and REST APIs.
               </p>
               <div className="flex flex-col gap-1.5 pt-1">
                 <Link
                   href="/portal/api-keys"
-                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors"
+                  className="inline-flex items-center justify-between px-3 min-h-9 rounded-xl bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-semibold transition-colors"
                 >
                   <span>Generate Universal Key</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   href="/docs/api"
-                  className="inline-flex items-center justify-between px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-zinc-900 text-blue-700 dark:text-blue-300 font-semibold hover:bg-blue-50 dark:hover:bg-zinc-800 transition-colors"
+                  className="inline-flex items-center justify-between px-3 min-h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-semibold hover:bg-[var(--bg-subtle)] transition-colors"
                 >
-                  <span>Open REST API Explorer</span>
+                  <span>REST API Explorer</span>
                   <BookOpen className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
           </aside>
 
-          {/* Main Document Content + Right TOC (9 cols) */}
           <main className="lg:col-span-9 min-w-0 space-y-6">
-            {/* Guide Banner Header */}
-            <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 shadow-xs space-y-3">
+            <div className="rsl-surface-card p-6 sm:p-8 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)]">
                   {guide.category}
                 </span>
-                <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs font-mono text-[var(--ink-muted)]">
                   docs/guides/{slug}.md
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-zinc-900 dark:text-white">
+              <h1 className="text-fluid-title font-extrabold text-[var(--ink-primary)]">
                 {guide.title}
               </h1>
-              <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl">
+              <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-3xl">
                 {guide.summary}
               </p>
             </div>
 
-            {/* Markdown Content + Sticky Right TOC */}
             <DocsMarkdownViewer markdown={rawMarkdown} />
 
-            {/* Previous / Next Guide Pagination */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
               {prevSlug ? (
                 <Link
                   href={`/docs/${prevSlug}`}
-                  className="group p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 transition flex flex-col justify-between"
+                  className="group rsl-surface-card p-5 hover:border-[var(--accent-signal)] transition-colors flex flex-col justify-between"
                 >
-                  <span className="text-xs font-semibold text-zinc-400 flex items-center gap-1">
-                    <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                  <span className="text-xs font-medium text-[var(--ink-muted)] flex items-center gap-1">
+                    <ArrowLeft className="w-3.5 h-3.5" />
                     Previous Guide
                   </span>
-                  <span className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 mt-1">
+                  <span className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] mt-1 transition-colors">
                     {AVAILABLE_SLUGS[prevSlug]?.title}
                   </span>
                 </Link>
@@ -226,13 +214,13 @@ export default async function GuideDetailPage({ params }: DocsPageProps) {
               {nextSlug ? (
                 <Link
                   href={`/docs/${nextSlug}`}
-                  className="group p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-blue-500/60 transition flex flex-col justify-between text-right"
+                  className="group rsl-surface-card p-5 hover:border-[var(--accent-signal)] transition-colors flex flex-col justify-between text-right"
                 >
-                  <span className="text-xs font-semibold text-zinc-400 flex items-center justify-end gap-1">
+                  <span className="text-xs font-medium text-[var(--ink-muted)] flex items-center justify-end gap-1">
                     Next Guide
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </span>
-                  <span className="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 mt-1">
+                  <span className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-signal)] mt-1 transition-colors">
                     {AVAILABLE_SLUGS[nextSlug]?.title}
                   </span>
                 </Link>

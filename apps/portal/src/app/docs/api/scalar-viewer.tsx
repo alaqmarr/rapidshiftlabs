@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import type { OpenApiSpec } from "@rsl/core/openapi";
-import { Search, Copy, Check, ExternalLink, Terminal, Layers } from "lucide-react";
+import { Search, Copy, Check, ExternalLink } from "lucide-react";
 import { IosSpinner } from "@/components/ui/ios-spinner";
 import { getSiteOrigin } from "@/lib/site-url";
+import { SegmentedTabs, StatusPill, SurfacePanel, type StatusTone } from "@/components/ui/rsl-kit";
 
 interface ScalarViewerProps {
   spec: OpenApiSpec;
@@ -56,14 +57,13 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
       responses: Record<string, any>;
     }> = [];
 
-    // Put our Universal Client Data & Analytics Suite endpoints right at the top if not already in spec
     const customFeatured: typeof list = [
       {
         path: "/api/v1/client/data",
         method: "get",
         summary: "Get Unified Client & Embed Data (All-in-One Endpoint)",
         description:
-          "Returns the full client profile, real-time access gate status, billing summary, invoices, payments, contracts, mapped PM2 processes, monitored domains, support tickets, releases, and visitor analytics using a single Universal API Key.",
+          "Returns the full client profile, access gate status, billing summary, invoices, payments, contracts, mapped PM2 processes, monitored domains, support tickets, releases, and visitor analytics using a Universal API Key.",
         operationId: "getUnifiedClientData",
         tags: ["Universal Client Data"],
         parameters: [
@@ -198,19 +198,19 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
     });
   }, [flattenedOperations, searchQuery, selectedTag]);
 
-  const methodBadgeClass = (method: string) => {
+  const methodTone = (method: string): StatusTone => {
     switch (method.toUpperCase()) {
       case "GET":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800";
+        return "info";
       case "POST":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
+        return "success";
       case "PUT":
       case "PATCH":
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800";
+        return "warning";
       case "DELETE":
-        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
+        return "danger";
       default:
-        return "bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700";
+        return "neutral";
     }
   };
 
@@ -225,60 +225,46 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
   return (
     <div className="space-y-6">
       {/* View Switcher & Action Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab("explorer")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
-              activeTab === "explorer"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Clean Endpoint Explorer ({flattenedOperations.length})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab("scalar")}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl transition cursor-pointer ${
-              activeTab === "scalar"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-            }`}
-          >
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Scalar Fullscreen Sandbox</span>
-          </button>
-        </div>
+      <SurfacePanel>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <SegmentedTabs
+            value={activeTab}
+            onChange={(val) => setActiveTab(val)}
+            items={[
+              { id: "explorer", label: "Endpoint Explorer", count: flattenedOperations.length },
+              { id: "scalar", label: "Scalar Sandbox" },
+            ]}
+          />
 
-        <div className="flex items-center gap-3 text-xs">
           <a
             href={specUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 transition border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5 font-semibold"
+            className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors shrink-0"
           >
             <span>Raw OpenAPI 3.1 JSON</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Built-in Clean Endpoint Explorer */}
       {activeTab === "explorer" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Tag Filter Sidebar (3 cols) */}
-          <aside className="lg:col-span-3 lg:sticky lg:top-32 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-2 shadow-xs">
-            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 px-2 pb-1">
-              API Categories ({allTags.length})
+          {/* Left Tag Filter Sidebar */}
+          <aside className="lg:col-span-3 lg:sticky lg:top-28 rsl-surface-card p-4 space-y-2">
+            <div className="text-xs font-semibold text-[var(--ink-secondary)] px-2 pb-1 flex items-center justify-between">
+              <span>API Categories</span>
+              <span className="font-mono tabular-nums text-[var(--ink-muted)]">{allTags.length}</span>
             </div>
-            <div className="space-y-1 max-h-[65vh] overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-[65dvh] overflow-y-auto scroll-contain pr-1">
               <button
+                type="button"
                 onClick={() => setSelectedTag("all")}
-                className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   selectedTag === "all"
-                    ? "bg-blue-600 text-white"
-                    : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    ? "bg-[var(--accent-signal)] text-white"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
                 All Endpoints ({flattenedOperations.length})
@@ -286,11 +272,13 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
               {allTags.map((tag) => (
                 <button
                   key={tag}
+                  type="button"
                   onClick={() => setSelectedTag(tag)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer truncate ${
+                  title={tag}
+                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer truncate ${
                     selectedTag === tag
-                      ? "bg-blue-600 text-white font-bold"
-                      : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      ? "bg-[var(--accent-signal)] text-white font-semibold"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
                   {tag}
@@ -299,72 +287,65 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
             </div>
           </aside>
 
-          {/* Right Endpoints List (9 cols) */}
-          <div className="lg:col-span-9 space-y-4">
-            {/* Search Bar */}
+          {/* Right Endpoints List */}
+          <div className="lg:col-span-9 min-w-0 space-y-4">
             <div className="relative">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search endpoints by path (e.g. /api/v1/client/data), summary, or keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl pl-10 pr-4 py-3 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
               />
             </div>
 
-            {/* Operations Accordion List */}
             <div className="space-y-3">
               {filteredOperations.map((op, idx) => {
                 const opKey = `${op.method}-${op.path}-${idx}`;
                 const curlSnippet = `curl -X ${op.method.toUpperCase()} "${siteOrigin}${op.path}" \\\n  -H "x-api-key: rpk_live_YOUR_UNIVERSAL_API_KEY"`;
                 return (
-                  <details
-                    key={opKey}
-                    open={idx < 2}
-                    className="group border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 overflow-hidden shadow-xs"
-                  >
-                    <summary className="cursor-pointer p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition">
+                  <details key={opKey} open={idx < 2} className="group rsl-surface-card overflow-hidden">
+                    <summary className="cursor-pointer p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 select-none hover:bg-[var(--bg-subtle)]/50 transition-colors">
                       <div className="flex items-center gap-3 min-w-0">
+                        <StatusPill tone={methodTone(op.method)} className="font-mono font-bold shrink-0">
+                          {op.method.toUpperCase()}
+                        </StatusPill>
                         <span
-                          className={`font-mono text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg border shrink-0 ${methodBadgeClass(
-                            op.method
-                          )}`}
+                          title={op.path}
+                          className="font-mono text-xs sm:text-sm font-semibold text-[var(--ink-primary)] truncate"
                         >
-                          {op.method}
-                        </span>
-                        <span className="font-mono text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">
                           {op.path}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 shrink-0">
-                        <span className="font-medium">{op.summary}</span>
-                        <span className="rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-2 py-0.5 text-[11px] font-semibold">
+                      <div className="flex items-center gap-2.5 text-xs text-[var(--ink-secondary)] min-w-0 shrink-0">
+                        <span className="font-medium truncate max-w-[260px]" title={op.summary}>
+                          {op.summary}
+                        </span>
+                        <span className="rounded-md bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-hairline)] px-2 py-0.5 text-[11px] font-medium shrink-0">
                           {op.tags[0]}
                         </span>
                       </div>
                     </summary>
 
-                    <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/50 space-y-5 text-xs">
-                      <p className="text-zinc-700 dark:text-zinc-300 text-xs sm:text-sm leading-relaxed">
+                    <div className="p-5 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 space-y-5 text-xs">
+                      <p className="text-[var(--ink-secondary)] text-xs sm:text-sm leading-relaxed max-w-[68ch] [overflow-wrap:anywhere]">
                         {op.description}
                       </p>
 
                       {/* Copyable cURL Example */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                            Example Request (cURL)
-                          </span>
+                          <span className="font-semibold text-[var(--ink-primary)]">Example Request (cURL)</span>
                           <button
                             type="button"
                             onClick={() => copyText(curlSnippet, `curl-${opKey}`)}
-                            className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[var(--accent-signal)] font-semibold hover:underline cursor-pointer"
                           >
                             {copiedId === `curl-${opKey}` ? (
                               <>
                                 <Check className="w-3.5 h-3.5 text-emerald-500" />
-                                <span className="text-emerald-500">Copied!</span>
+                                <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
                               </>
                             ) : (
                               <>
@@ -374,19 +355,17 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
                             )}
                           </button>
                         </div>
-                        <pre className="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 font-mono text-xs overflow-x-auto border border-zinc-800">
+                        <pre className="p-3.5 rounded-xl bg-[#0d0e12] text-zinc-100 font-mono text-xs overflow-x-auto scroll-contain border border-[var(--border-hairline)]">
                           <code>{curlSnippet}</code>
                         </pre>
                       </div>
 
                       {op.parameters && op.parameters.length > 0 && (
                         <div>
-                          <h4 className="font-bold text-zinc-900 dark:text-zinc-100 mb-2">
-                            Parameters
-                          </h4>
-                          <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-900">
-                            <table className="w-full text-left">
-                              <thead className="bg-zinc-50 dark:bg-zinc-800/80 font-mono text-[11px] text-zinc-600 dark:text-zinc-300 border-b border-zinc-200 dark:border-zinc-800">
+                          <h4 className="font-semibold text-[var(--ink-primary)] mb-2">Parameters</h4>
+                          <div className="border border-[var(--border-hairline)] rounded-xl overflow-x-auto scroll-contain bg-[var(--bg-surface)]">
+                            <table className="w-full text-left border-collapse">
+                              <thead className="bg-[var(--bg-subtle)]/60 font-mono text-[11px] text-[var(--ink-secondary)] border-b border-[var(--border-hairline)]">
                                 <tr>
                                   <th className="p-2.5">Name</th>
                                   <th className="p-2.5">In</th>
@@ -394,23 +373,19 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
                                   <th className="p-2.5">Description</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                              <tbody className="divide-y divide-[var(--border-hairline)]">
                                 {op.parameters.map((p) => (
                                   <tr key={p.name} className="font-mono">
-                                    <td className="p-2.5 text-zinc-900 dark:text-white font-bold">
-                                      {p.name}
-                                    </td>
-                                    <td className="p-2.5 text-zinc-500">{p.in}</td>
+                                    <td className="p-2.5 text-[var(--ink-primary)] font-semibold">{p.name}</td>
+                                    <td className="p-2.5 text-[var(--ink-muted)]">{p.in}</td>
                                     <td className="p-2.5">
                                       {p.required ? (
-                                        <span className="text-rose-600 dark:text-rose-400 font-bold">
-                                          Yes
-                                        </span>
+                                        <span className="text-rose-600 dark:text-rose-400 font-semibold">Yes</span>
                                       ) : (
-                                        <span className="text-zinc-400">Optional</span>
+                                        <span className="text-[var(--ink-muted)]">Optional</span>
                                       )}
                                     </td>
-                                    <td className="p-2.5 text-zinc-700 dark:text-zinc-300 font-sans">
+                                    <td className="p-2.5 text-[var(--ink-secondary)] font-sans">
                                       {p.description || "—"}
                                     </td>
                                   </tr>
@@ -423,51 +398,34 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
 
                       {op.requestBody && (
                         <div>
-                          <h4 className="font-bold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                          <h4 className="font-semibold text-[var(--ink-primary)] mb-1.5">
                             Request Body Schema / Example
                           </h4>
-                          <pre className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl border border-zinc-800 font-mono overflow-x-auto text-[11px]">
+                          <pre className="p-3.5 bg-[#0d0e12] text-zinc-100 rounded-xl border border-[var(--border-hairline)] font-mono overflow-x-auto scroll-contain text-[11px]">
                             {JSON.stringify(
                               op.requestBody.content?.["application/json"]?.example ||
                                 op.requestBody.content?.["application/json"]?.schema,
                               null,
-                              2
+                              2,
                             )}
                           </pre>
                         </div>
                       )}
 
                       <div>
-                        <h4 className="font-bold text-zinc-900 dark:text-zinc-100 mb-2">
-                          Responses
-                        </h4>
-                        <div className="space-y-2">
+                        <h4 className="font-semibold text-[var(--ink-primary)] mb-2">Responses</h4>
+                        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] divide-y divide-[var(--border-hairline)] overflow-hidden">
                           {Object.entries(op.responses).map(([statusCode, resp]: [string, any]) => (
-                            <div
-                              key={statusCode}
-                              className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-2"
-                            >
+                            <div key={statusCode} className="p-3.5 space-y-2">
                               <div className="flex items-center gap-2">
-                                <span
-                                  className={`font-mono font-bold px-2 py-0.5 rounded text-xs ${
-                                    statusCode.startsWith("2")
-                                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                                  }`}
-                                >
-                                  HTTP {statusCode}
-                                </span>
-                                <span className="text-zinc-700 dark:text-zinc-300 font-medium">
-                                  {resp.description}
-                                </span>
+                                <StatusPill tone={statusCode.startsWith("2") ? "success" : "warning"}>
+                                  <span className="font-mono tabular-nums">HTTP {statusCode}</span>
+                                </StatusPill>
+                                <span className="text-[var(--ink-secondary)] font-medium">{resp.description}</span>
                               </div>
                               {resp.content?.["application/json"]?.example && (
-                                <pre className="p-3 bg-zinc-950 text-zinc-100 rounded-lg font-mono overflow-x-auto text-[11px] border border-zinc-800">
-                                  {JSON.stringify(
-                                    resp.content["application/json"].example,
-                                    null,
-                                    2
-                                  )}
+                                <pre className="p-3 bg-[#0d0e12] text-zinc-100 rounded-lg font-mono overflow-x-auto scroll-contain text-[11px] border border-[var(--border-hairline)]">
+                                  {JSON.stringify(resp.content["application/json"].example, null, 2)}
                                 </pre>
                               )}
                             </div>
@@ -485,7 +443,7 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
 
       {/* Scalar Container */}
       {activeTab === "scalar" && (
-        <div className="relative min-h-[700px] rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900">
+        <SurfacePanel padded={false} className="relative min-h-[700px]">
           <div
             id="api-reference"
             data-url={specUrl}
@@ -498,12 +456,12 @@ export function ScalarViewer({ spec, specUrl = "/openapi.json" }: ScalarViewerPr
             })}
           />
           {!scalarLoaded && (
-            <div className="p-12 flex flex-col items-center justify-center gap-3 text-center text-sm text-zinc-500">
-              <IosSpinner size="lg" className="text-zinc-600 dark:text-zinc-300" />
-              <span>Loading Scalar Interactive API Reference runtime...</span>
+            <div className="p-12 flex flex-col items-center justify-center gap-3 text-center text-sm text-[var(--ink-muted)]">
+              <IosSpinner size="lg" className="text-[var(--ink-secondary)]" />
+              <span>Loading Scalar Interactive API Reference...</span>
             </div>
           )}
-        </div>
+        </SurfacePanel>
       )}
     </div>
   );

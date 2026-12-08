@@ -52,7 +52,7 @@ export default async function EmbedWidgetPage({ params, searchParams }: EmbedPag
   ).trim();
   const requestedClientId = (query.clientId || query.client || "").trim();
   const isDark = query.theme !== "light";
-  const accent = query.accent || "#2563eb";
+  const accent = query.accent || (isDark ? "#3b82f6" : "#1d4ed8");
 
   const container = getContainer();
   let resolvedClientId = requestedClientId;
@@ -137,22 +137,22 @@ export default async function EmbedWidgetPage({ params, searchParams }: EmbedPag
   if (authError && !resolvedClientId) {
     return (
       <>
-        <style>{`html, body { background: transparent !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }`}</style>
+        <style>{`html, body { background: transparent !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; overflow-x: hidden; }`}</style>
         <div
           className={`w-full p-6 rounded-2xl border font-sans ${
             isDark
-              ? "bg-zinc-900 border-zinc-800 text-zinc-100"
-              : "bg-white border-zinc-200 text-zinc-900"
-          } shadow-lg text-center space-y-3`}
+              ? "bg-[#111114] border-[#232329] text-[#fafafa]"
+              : "bg-white border-[#e4e2dc] text-[#111113]"
+          } shadow-sm text-center space-y-3`}
         >
           <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-sm font-bold">Embed Authentication Failed</h2>
-            <p className="text-xs text-zinc-400 mt-1">{authError}</p>
+            <p className={`text-xs mt-1 ${isDark ? "text-[#a1a1aa]" : "text-[#52525b]"}`}>{authError}</p>
           </div>
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-[11px] text-[#71717a]">
             Generate a permanent Universal API Key (<code className="font-mono">rpk_live_...</code>) in the Client Portal or Embed Studio to authorize all embeds without token expiry.
           </p>
         </div>

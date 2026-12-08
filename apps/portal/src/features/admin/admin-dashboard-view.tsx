@@ -8,25 +8,17 @@ import {
   Receipt,
   Server,
   Globe,
-  LifeBuoy,
   ArrowRight,
   CheckCircle2,
-  AlertTriangle,
   AlertCircle,
-  Clock,
-  Activity,
   RefreshCw,
   ExternalLink,
-  ShieldAlert,
-  ShieldCheck,
   Stethoscope,
-  Terminal,
   CreditCard,
   History,
   TrendingUp,
   Zap,
   ArrowUpRight,
-  Eye,
   Calendar,
   FileText,
   Sparkles,
@@ -35,6 +27,16 @@ import {
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
+import {
+  ActionButton,
+  MetricItem,
+  MetricStrip,
+  PageHeader,
+  SegmentedTabs,
+  StatusPill,
+  SurfacePanel,
+  type StatusTone,
+} from "@/components/ui/rsl-kit";
 import type {
   SmartActionItem,
   CashflowForecastMetrics,
@@ -250,7 +252,7 @@ export function AdminDashboardView({
 
       if (data.healResult?.actionTaken === "RESTARTED_PROCESS") {
         setProcesses((prev) =>
-          prev.map((p) => (p.id === process.id ? { ...p, status: "online", restarts: p.restarts + 1 } : p))
+          prev.map((p) => (p.id === process.id ? { ...p, status: "online", restarts: p.restarts + 1 } : p)),
         );
       }
     } catch (err: any) {
@@ -261,488 +263,399 @@ export function AdminDashboardView({
   };
 
   const getHealthBadge = (category: string, score: number) => {
-    switch (category) {
-      case "EXCELLENT":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {score}/100 Excellent
-          </span>
-        );
-      case "GOOD":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-            <CheckCircle2 className="w-3.5 h-3.5" /> {score}/100 Good
-          </span>
-        );
-      case "AT_RISK":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <AlertTriangle className="w-3.5 h-3.5" /> {score}/100 At Risk
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-            <AlertCircle className="w-3.5 h-3.5" /> {score}/100 Critical
-          </span>
-        );
-    }
+    const tone: StatusTone =
+      category === "EXCELLENT"
+        ? "success"
+        : category === "GOOD"
+          ? "info"
+          : category === "AT_RISK"
+            ? "warning"
+            : "danger";
+    const label =
+      category === "EXCELLENT"
+        ? "Excellent"
+        : category === "GOOD"
+          ? "Good"
+          : category === "AT_RISK"
+            ? "At Risk"
+            : "Critical";
+    return (
+      <StatusPill tone={tone}>
+        <span className="font-mono tabular-nums">{score}/100</span> {label}
+      </StatusPill>
+    );
   };
 
+  const overdueCount = recentInvoices.filter((i) => i.status === "overdue").length;
+  const sslExpiringCount = monitoredDomains.filter((d) => (d.sslExpiryDays ?? 99) < 30).length;
+
   return (
-    <div className="flex-1 bg-slate-50/50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-8">
-        
-        {/* Executive Hero Command Center */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-slate-900 to-blue-950 text-white p-6 sm:p-9 shadow-lg border border-zinc-800/80">
-          <div className="absolute -right-20 -top-20 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute right-1/3 -bottom-20 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 backdrop-blur-md">
-                <Activity className="w-3.5 h-3.5 text-blue-400" />
-                <span className="font-tech text-[11px] tracking-wide">
-                  Autonomous Fleet Control — Live Telemetry WAL
-                </span>
-              </div>
-              <h1 className="text-fluid-title steel-heading text-white">
-                Admin Mission Control
-              </h1>
-              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed font-sans">
-                Operating as <span className="font-tech font-semibold text-white">{user.email}</span> (role:{" "}
-                <span className="capitalize font-tech font-bold text-blue-300">{user.role}</span>).
-                Real-time operational command across client health, revenue collection, runtime healing, and domain security.
-              </p>
-            </div>
-
-            {/* Quick Action Dock */}
-            <div className="flex flex-wrap sm:flex-nowrap gap-2.5 items-center">
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
+        <PageHeader
+          title="Admin Mission Control"
+          meta={<StatusPill tone="info">Live Telemetry</StatusPill>}
+          subtitle={
+            <span>
+              Signed in as{" "}
+              <span className="font-mono text-[var(--ink-primary)] font-medium">{user.email}</span> (
+              <span className="capitalize">{user.role}</span>). Monitor client health, billing, fleet runtime, and
+              endpoints.
+            </span>
+          }
+          actions={
+            <>
               <Link
                 href="/admin/clients"
-                className="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-tech text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 py-2 rounded-xl bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors whitespace-nowrap"
               >
-                <Users className="w-3.5 h-3.5" />
-                <span>+ Create Client</span>
+                <Users className="w-4 h-4 shrink-0" />
+                <span>New Client</span>
               </Link>
               <Link
                 href="/admin/invoices"
-                className="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-tech text-xs font-semibold border border-zinc-700/80 transition flex items-center gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-hairline)] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
               >
-                <Receipt className="w-3.5 h-3.5" />
-                <span>Issue Tax Invoice</span>
+                <Receipt className="w-4 h-4 shrink-0" />
+                <span>Issue Invoice</span>
               </Link>
               <Link
                 href="/admin/domains"
-                className="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white font-tech text-xs font-semibold border border-zinc-700/80 transition flex items-center gap-1.5"
+                className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-hairline)] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
               >
-                <Globe className="w-3.5 h-3.5 text-blue-400" />
+                <Globe className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
                 <span>Probes</span>
               </Link>
-            </div>
-          </div>
-        </section>
+            </>
+          }
+        />
 
-        {/* Real-Time Operational Pulse Ribbon */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Revenue Velocity */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs relative overflow-hidden group hover:border-blue-500/40 transition">
-            <div className="flex items-center justify-between">
-              <span className="steel-metric-label text-zinc-500 dark:text-zinc-400">Ledger Outstanding</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center">
-                <Receipt className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-white">
-                {formatCurrency(kpis.outstandingPaise, "INR")}
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-sans">
-                {recentInvoices.filter((i) => i.status === "overdue").length} overdue invoices
-              </span>
-              <Link href="/admin/invoices" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+        {/* Unified KPI Band */}
+        <MetricStrip columns={4}>
+          <MetricItem
+            label="Ledger Outstanding"
+            value={formatCurrency(kpis.outstandingPaise, "INR")}
+            tone={overdueCount > 0 ? "danger" : "neutral"}
+            hint={`${overdueCount} overdue invoice${overdueCount === 1 ? "" : "s"}`}
+            action={
+              <Link
+                href="/admin/invoices"
+                className="text-xs font-medium text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 shrink-0"
+              >
                 <span>Collect</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
-            </div>
-          </div>
-
-          {/* Client 360 Health */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs relative overflow-hidden group hover:border-blue-500/40 transition">
-            <div className="flex items-center justify-between">
-              <span className="steel-metric-label text-zinc-500 dark:text-zinc-400">Client Health Radar</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center">
-                <Users className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-white">
-                {kpis.clientCount}
-              </span>
-              <span className={`steel-pill ${kpis.atRiskClientsCount > 0 ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20" : "text-emerald-600 dark:text-emerald-400"}`}>
-                {kpis.atRiskClientsCount > 0 ? `${kpis.atRiskClientsCount} At Risk` : "All Healthy"}
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-sans">Weighted 360 score</span>
-              <Link href="/admin/clients" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+            }
+          />
+          <MetricItem
+            label="Client Health Radar"
+            value={kpis.clientCount}
+            tone={kpis.atRiskClientsCount > 0 ? "warning" : "success"}
+            hint={kpis.atRiskClientsCount > 0 ? `${kpis.atRiskClientsCount} at risk` : "All healthy"}
+            action={
+              <Link
+                href="/admin/clients"
+                className="text-xs font-medium text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 shrink-0"
+              >
                 <span>Inspect</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
-            </div>
-          </div>
-
-          {/* Fleet Runtime Status */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs relative overflow-hidden group hover:border-blue-500/40 transition">
-            <div className="flex items-center justify-between">
-              <span className="steel-metric-label text-zinc-500 dark:text-zinc-400">Fleet Integrity</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center">
-                <Server className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-white">
-                {kpis.onlineProcesses} / {kpis.totalProcesses}
-              </span>
-              <span className={`steel-pill ${kpis.erroredProcesses > 0 ? "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20" : "text-emerald-600 dark:text-emerald-400"}`}>
-                {kpis.erroredProcesses > 0 ? `${kpis.erroredProcesses} Errored` : "100% Online"}
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-sans">{kpis.serverCount} Hosts Monitored</span>
-              <Link href="/admin/servers" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
-                <span>View Fleet</span>
+            }
+          />
+          <MetricItem
+            label="Fleet Integrity"
+            value={`${kpis.onlineProcesses} / ${kpis.totalProcesses}`}
+            tone={kpis.erroredProcesses > 0 ? "danger" : "success"}
+            hint={
+              kpis.erroredProcesses > 0
+                ? `${kpis.erroredProcesses} errored across ${kpis.serverCount} hosts`
+                : `${kpis.serverCount} hosts monitored`
+            }
+            action={
+              <Link
+                href="/admin/servers"
+                className="text-xs font-medium text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 shrink-0"
+              >
+                <span>Fleet</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
-            </div>
-          </div>
-
-          {/* Domain Probes & Watchdog */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-5 shadow-xs relative overflow-hidden group hover:border-blue-500/40 transition">
-            <div className="flex items-center justify-between">
-              <span className="steel-metric-label text-zinc-500 dark:text-zinc-400">Endpoints &amp; SSL</span>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 flex items-center justify-center">
-                <Globe className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-white">
-                {kpis.domainCount}
-              </span>
-              <span className="steel-pill text-blue-600 dark:text-blue-400">
-                {monitoredDomains.filter((d) => (d.sslExpiryDays ?? 99) < 30).length > 0
-                  ? `${monitoredDomains.filter((d) => (d.sslExpiryDays ?? 99) < 30).length} SSL Expirations`
-                  : "SSL Valid"}
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-sans">HTTP / SSL / DNS</span>
-              <Link href="/admin/domains" className="font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+            }
+          />
+          <MetricItem
+            label="Endpoints & SSL"
+            value={kpis.domainCount}
+            tone={sslExpiringCount > 0 ? "warning" : "neutral"}
+            hint={sslExpiringCount > 0 ? `${sslExpiringCount} SSL expiring soon` : "All certificates valid"}
+            action={
+              <Link
+                href="/admin/domains"
+                className="text-xs font-medium text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 shrink-0"
+              >
                 <span>Probes</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
-            </div>
-          </div>
-        </section>
+            }
+          />
+        </MetricStrip>
 
-        {/* Correlated Root-Cause Incident Intelligence Banner */}
+        {/* Correlated Root-Cause Incidents */}
         {correlatedIncidents.length > 0 && (
-          <section className="rounded-2xl border border-rose-500/30 bg-gradient-to-r from-rose-950/90 via-zinc-900 to-slate-900 text-white p-6 shadow-md space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400">
-                  <Layers className="w-4 h-4 animate-pulse" />
-                </div>
-                <div>
-                  <h2 className="steel-heading text-base text-white flex items-center gap-2">
-                    <span>Correlated Root-Cause Incident Intelligence</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-tech font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                      {correlatedIncidents.length} Multi-Signal Correlation(s)
-                    </span>
-                  </h2>
-                  <p className="text-xs text-zinc-300">
-                    Unified cross-module causal correlation across PM2 Fleet, Domain Watchdog, Releases, and Support SLAs.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <SurfacePanel
+            padded={false}
+            title={
+              <span className="inline-flex items-center gap-2">
+                <Layers className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>Correlated Root-Cause Incidents</span>
+              </span>
+            }
+            subtitle="Causal signals linked across PM2 fleet, domain probes, releases, and SLA tickets."
+            headerActions={
+              <StatusPill tone="danger">
+                <span className="font-mono tabular-nums">{correlatedIncidents.length}</span> active
+              </StatusPill>
+            }
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-hairline)]">
               {correlatedIncidents.map((inc) => (
-                <div
-                  key={inc.id}
-                  className="rounded-xl bg-zinc-900/90 border border-zinc-800 p-4 flex flex-col justify-between space-y-3"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-tech font-bold text-sm text-white flex items-center gap-2">
-                        <span
-                          className={`w-2 h-2 rounded-full ${
-                            inc.severity === "critical" ? "bg-rose-500" : "bg-amber-400"
-                          }`}
-                        />
-                        {inc.title}
-                      </span>
+                <div key={inc.id} className="p-4 sm:p-5 flex flex-col justify-between gap-3 min-w-0">
+                  <div className="space-y-2.5 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <StatusPill tone={inc.severity === "critical" ? "danger" : "warning"}>
+                          {inc.severity}
+                        </StatusPill>
+                        <span className="text-sm font-semibold text-[var(--ink-primary)] truncate" title={inc.title}>
+                          {inc.title}
+                        </span>
+                      </div>
                       <Link
                         href={inc.actionHref}
-                        className="text-xs font-tech font-semibold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 shrink-0"
                       >
-                        <span>Inspect Client 360</span>
+                        <span>Client 360</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
-                    <p className="text-xs text-zinc-200 leading-relaxed font-medium">
+                    <p className="text-xs text-[var(--ink-secondary)] leading-relaxed [overflow-wrap:anywhere]">
                       {inc.rootCauseSummary}
                     </p>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {inc.signals.map((sig, idx) => (
                         <span
                           key={`${inc.id}_sig_${idx}`}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-tech border ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono border ${
                             sig.source === "fleet"
-                              ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                              ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800/80"
                               : sig.source === "domain"
-                              ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                              : sig.source === "release"
-                              ? "bg-sky-500/15 text-sky-300 border-sky-500/30"
-                              : "bg-blue-500/15 text-blue-300 border-blue-500/30"
+                                ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/80"
+                                : "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border-[var(--accent-signal)]/25"
                           }`}
                         >
-                          <strong className="uppercase">{sig.source}:</strong> {sig.label} ({sig.detail})
+                          <strong className="font-semibold">{sig.source}:</strong> {sig.label} ({sig.detail})
                         </span>
                       ))}
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
-                    <span>
-                      <strong className="text-zinc-200">Recommended Action:</strong> {inc.recommendation}
-                    </span>
+                  <div className="pt-2.5 border-t border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)]">
+                    <span className="font-semibold text-[var(--ink-primary)]">Next step:</span> {inc.recommendation}
                   </div>
                 </div>
               ))}
             </div>
-          </section>
+          </SurfacePanel>
         )}
 
-        {/* Operational Filter Tabs */}
-        <div className="flex items-center gap-2 border-b border-zinc-200/80 dark:border-zinc-800 pb-3 overflow-x-auto">
-          {[
-            { id: "radar", label: "Client Health Radar", count: atRiskClients.length, icon: Users },
-            { id: "fleet", label: "Fleet Runtime & Healing", count: fleetProcesses.length, icon: Server },
-            { id: "billing", label: "Overdue Dues & Invoices", count: recentInvoices.length, icon: Receipt },
-            { id: "domains", label: "Endpoint Security & SSL", count: monitoredDomains.length, icon: Globe },
-            { id: "support", label: "Urgent SLA Support", count: urgentTickets.length, icon: LifeBuoy },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold font-tech flex items-center gap-2 transition whitespace-nowrap ${
-                  active
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white border border-zinc-200/60 dark:border-zinc-800"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${active ? "bg-blue-700 text-white" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500"}`}>
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+        {/* Operational Filter Switcher */}
+        <div className="overflow-x-auto no-scrollbar pb-1">
+          <SegmentedTabs
+            value={activeTab}
+            onChange={(val) => setActiveTab(val)}
+            items={[
+              { id: "radar", label: "Client Health Radar", count: atRiskClients.length },
+              { id: "fleet", label: "Fleet Runtime", count: fleetProcesses.length },
+              { id: "billing", label: "Overdue & Invoices", count: recentInvoices.length },
+              { id: "domains", label: "Domains & SSL", count: monitoredDomains.length },
+              { id: "support", label: "Urgent Support", count: urgentTickets.length },
+            ]}
+          />
         </div>
 
-        {/* Dynamic Operational Panel View */}
+        {/* Tab Views */}
         <section className="space-y-6">
-          {/* TAB 1: Client Health Radar (Overview) */}
+          {/* TAB 1: Client Health Radar */}
           {activeTab === "radar" && (
             <>
-              {/* Smart Autopilot & Next Best Action Queue */}
-              <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                      <Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                      Smart Autopilot &amp; Next Best Action Queue
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Prioritized autonomous actions across Fleet crash loops, Domain SSL/HTTP probes, Contract tenure renewals, Overdue Billing, and P1 Support.
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full text-xs font-tech font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 w-fit">
-                    {smartActions.length} Prioritized Action(s)
+              <SurfacePanel
+                padded={false}
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Smart Autopilot Queue</span>
                   </span>
-                </div>
-
+                }
+                subtitle="Prioritized actions across fleet crashes, SSL renewals, contracts, billing, and P1 support."
+                headerActions={
+                  <StatusPill tone={smartActions.length > 0 ? "info" : "success"}>
+                    <span className="font-mono tabular-nums">{smartActions.length}</span> queued
+                  </StatusPill>
+                }
+              >
                 {smartActions.length === 0 ? (
-                  <div className="text-center py-8 text-zinc-500 dark:text-zinc-400 text-xs">
-                    <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-2 opacity-80" />
-                    Zero pending autopilot actions. Fleet, domains, contracts, and billing are all operating nominally.
+                  <div className="text-center py-10 px-4 text-xs text-[var(--ink-muted)]">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-2" />
+                    No pending autopilot actions. Fleet, domains, contracts, and billing are nominal.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  <div className="divide-y divide-[var(--border-hairline)]">
                     {smartActions.map((act) => {
                       const isDone = Boolean(completedActionIds[act.id]);
                       const isRunning = executingActionId === act.id;
-                      const priorityBadgeClass =
-                        act.priority === "critical"
-                          ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25"
-                          : act.priority === "high"
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25"
-                          : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25";
+                      const priorityTone: StatusTone =
+                        act.priority === "critical" ? "danger" : act.priority === "high" ? "warning" : "info";
 
                       return (
                         <div
                           key={act.id}
-                          className="p-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3 hover:border-blue-500/40 transition"
+                          className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[var(--bg-subtle)]/40 transition-colors"
                         >
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5">
-                                <span
-                                  className={`px-2 py-0.5 rounded-full text-[10px] font-tech font-bold uppercase border ${priorityBadgeClass}`}
-                                >
-                                  {act.priority}
-                                </span>
-                                <span className="px-2 py-0.5 rounded text-[10px] font-tech bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
-                                  {act.category}
-                                </span>
-                              </div>
-                              <span className="text-[11px] font-tech font-bold text-zinc-700 dark:text-zinc-300">
+                          <div className="space-y-1.5 min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <StatusPill tone={priorityTone}>{act.priority}</StatusPill>
+                              <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]">
+                                {act.category}
+                              </span>
+                              <span className="text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)]">
                                 {act.metricBadge}
                               </span>
+                              <span className="text-xs font-mono text-[var(--ink-muted)] truncate">
+                                {act.clientName ? act.clientName : "Platform"}
+                              </span>
                             </div>
-                            <h3 className="text-xs font-bold text-zinc-900 dark:text-white leading-snug">
+                            <h3 className="text-sm font-semibold text-[var(--ink-primary)] [overflow-wrap:break-word]">
                               {act.title}
                             </h3>
-                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                            <p className="text-xs text-[var(--ink-secondary)] leading-relaxed [overflow-wrap:anywhere]">
                               {act.description}
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
-                            <span className="text-[10px] font-tech text-zinc-400 truncate">
-                              {act.clientName ? `Tenant: ${act.clientName}` : "Platform Scope"}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              {act.apiAction && (
-                                <button
-                                  type="button"
-                                  disabled={isRunning || isDone}
-                                  onClick={() => handleExecuteSmartAction(act)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-tech font-semibold transition inline-flex items-center gap-1.5 cursor-pointer ${
-                                    isDone
-                                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                                      : "bg-blue-600 hover:bg-blue-500 text-white shadow-xs"
-                                  }`}
-                                >
-                                  {isRunning ? (
-                                    <IosSpinner size={12} />
-                                  ) : isDone ? (
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            {act.apiAction && (
+                              <ActionButton
+                                size="sm"
+                                variant={isDone ? "secondary" : "primary"}
+                                disabled={isRunning || isDone}
+                                loading={isRunning}
+                                onClick={() => handleExecuteSmartAction(act)}
+                              >
+                                {!isRunning &&
+                                  (isDone ? (
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                                   ) : (
                                     <Sparkles className="w-3.5 h-3.5" />
-                                  )}
-                                  <span>{isDone ? "Executed" : act.actionLabel}</span>
-                                </button>
-                              )}
-                              <Link
-                                href={act.actionHref}
-                                className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition inline-flex items-center gap-1"
-                              >
-                                <span>{act.apiAction ? "Inspect" : act.actionLabel}</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </Link>
-                            </div>
+                                  ))}
+                                <span>{isDone ? "Executed" : act.actionLabel}</span>
+                              </ActionButton>
+                            )}
+                            <Link
+                              href={act.actionHref}
+                              className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
+                            >
+                              <span>{act.apiAction ? "Inspect" : act.actionLabel}</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
                           </div>
                         </div>
                       );
                     })}
                   </div>
                 )}
-              </div>
+              </SurfacePanel>
 
-              <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                      <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                      Customer 360 &amp; Health Radar
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                      Multi-factor algorithmic health tracking across Billing (35%), Fleet (25%), Domains (20%), and Support SLA (20%).
-                    </p>
-                  </div>
+              <SurfacePanel
+                padded={false}
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Customer 360 &amp; Health Radar</span>
+                  </span>
+                }
+                subtitle="Weighted health scoring across Billing (35%), Fleet (25%), Domains (20%), and Support SLA (20%)."
+                headerActions={
                   <Link
                     href="/admin/clients"
-                    className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                    className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                   >
-                    <span>Open Client Directory</span>
+                    <span>Client Directory</span>
                     <ExternalLink className="w-3 h-3" />
                   </Link>
-                </div>
-
+                }
+              >
                 {atRiskClients.length === 0 ? (
-                  <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 text-xs">
-                    <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-80" />
-                    No clients currently at risk. All organizations are operating in excellent standing.
+                  <div className="text-center py-12 px-4 text-xs text-[var(--ink-muted)]">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-2" />
+                    No clients at risk. All organizations are in good standing.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                  <div className="overflow-x-auto scroll-contain">
+                    <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                          <th className="pb-3 font-semibold">Client Organization</th>
-                          <th className="pb-3 font-semibold">Health Score</th>
-                          <th className="pb-3 font-semibold">Factor Breakdown</th>
-                          <th className="pb-3 font-semibold">Primary Risk / Attention</th>
-                          <th className="pb-3 font-semibold text-right">Action</th>
+                        <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                          <th className="py-3 px-4 sm:px-5">Client Organization</th>
+                          <th className="py-3 px-4">Health Score</th>
+                          <th className="py-3 px-4">Factor Breakdown</th>
+                          <th className="py-3 px-4">Primary Risk</th>
+                          <th className="py-3 px-4 sm:px-5 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                      <tbody className="divide-y divide-[var(--border-hairline)]">
                         {atRiskClients.map((client) => (
-                          <tr key={client.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                            <td className="py-3.5 font-medium text-zinc-900 dark:text-white">
-                              <Link href={`/admin/clients/${client.id}`} className="hover:text-blue-600 hover:underline flex items-center gap-1.5">
-                                {client.name}
-                                <ArrowUpRight className="w-3 h-3 text-zinc-400" />
+                          <tr key={client.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                            <td className="py-3.5 px-4 sm:px-5 min-w-0">
+                              <Link
+                                href={`/admin/clients/${client.id}`}
+                                title={client.name}
+                                className="font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1.5 max-w-[220px] truncate"
+                              >
+                                <span className="truncate">{client.name}</span>
+                                <ArrowUpRight className="w-3 h-3 text-[var(--ink-muted)] shrink-0" />
                               </Link>
-                              <span className="text-[10px] text-zinc-400 font-tech">{client.id}</span>
+                              <div className="text-[11px] text-[var(--ink-muted)] font-mono truncate" title={client.id}>
+                                {client.id}
+                              </div>
                             </td>
-                            <td className="py-3.5">
+                            <td className="py-3.5 px-4 whitespace-nowrap">
                               {getHealthBadge(client.healthCategory, client.healthScore)}
                             </td>
-                            <td className="py-3.5">
-                              <div className="flex items-center gap-3 text-[10px] font-tech text-zinc-400 min-w-[220px]">
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center gap-3 text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] whitespace-nowrap">
                                 <span title={`Billing: ${client.factors.billing}/100`}>
-                                  Bill: <strong className="text-zinc-700 dark:text-zinc-200">{client.factors.billing}%</strong>
+                                  Bill <strong className="text-[var(--ink-primary)]">{client.factors.billing}%</strong>
                                 </span>
                                 <span title={`Fleet: ${client.factors.fleet}/100`}>
-                                  Fleet: <strong className="text-zinc-700 dark:text-zinc-200">{client.factors.fleet}%</strong>
+                                  Fleet <strong className="text-[var(--ink-primary)]">{client.factors.fleet}%</strong>
                                 </span>
                                 <span title={`Domains: ${client.factors.domains}/100`}>
-                                  Dom: <strong className="text-zinc-700 dark:text-zinc-200">{client.factors.domains}%</strong>
+                                  Dom <strong className="text-[var(--ink-primary)]">{client.factors.domains}%</strong>
                                 </span>
                                 <span title={`Support: ${client.factors.support}/100`}>
-                                  SLA: <strong className="text-zinc-700 dark:text-zinc-200">{client.factors.support}%</strong>
+                                  SLA <strong className="text-[var(--ink-primary)]">{client.factors.support}%</strong>
                                 </span>
                               </div>
                             </td>
-                            <td className="py-3.5">
-                              <span className="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400 font-medium">
+                            <td className="py-3.5 px-4 max-w-[240px]">
+                              <span
+                                title={client.primaryRisk}
+                                className="inline-flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium truncate max-w-full"
+                              >
                                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                                {client.primaryRisk}
+                                <span className="truncate">{client.primaryRisk}</span>
                               </span>
                             </td>
-                            <td className="py-3.5 text-right">
+                            <td className="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
                               <Link
                                 href={`/admin/clients/${client.id}`}
-                                className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 font-tech font-semibold hover:bg-blue-600 hover:text-white transition inline-flex items-center gap-1"
+                                className="inline-flex items-center gap-1 min-h-8 px-3 py-1 rounded-lg bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] hover:bg-[var(--accent-signal)] hover:text-white font-semibold transition-colors"
                               >
                                 <span>360° Profile</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -754,124 +667,114 @@ export function AdminDashboardView({
                     </table>
                   </div>
                 )}
-              </div>
+              </SurfacePanel>
             </>
           )}
 
           {/* TAB 2: Fleet Runtime & Healing */}
           {activeTab === "fleet" && (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                    <Server className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    PM2 Fleet &amp; Smart Diagnostics
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Live process telemetry, CPU/Memory resource metrics, crash loops, and autonomous diagnostic healing.
-                  </p>
-                </div>
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Server className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                  <span>PM2 Fleet &amp; Diagnostics</span>
+                </span>
+              }
+              subtitle="Live process telemetry, CPU/memory load, restarts, and diagnostic auto-healing."
+              headerActions={
                 <Link
                   href="/admin/servers"
-                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                 >
-                  <span>Open Fleet Manager</span>
+                  <span>Fleet Manager</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-              </div>
-
+              }
+            >
               {processes.length === 0 ? (
-                <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 text-xs">
-                  <Server className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                  No PM2 processes discovered yet. Discover processes via Fleet Servers.
+                <div className="text-center py-12 px-4 text-xs text-[var(--ink-muted)]">
+                  <Server className="w-7 h-7 mx-auto mb-2 opacity-50" />
+                  No PM2 processes discovered yet. Run discovery in Fleet Manager.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto scroll-contain">
+                  <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                        <th className="pb-3 font-semibold">Process / Host</th>
-                        <th className="pb-3 font-semibold">Client Tenant</th>
-                        <th className="pb-3 font-semibold">Status</th>
-                        <th className="pb-3 font-semibold">CPU / Memory</th>
-                        <th className="pb-3 font-semibold">Restarts</th>
-                        <th className="pb-3 font-semibold text-right">Autonomous Action</th>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                        <th className="py-3 px-4 sm:px-5">Process / Host</th>
+                        <th className="py-3 px-4">Client Tenant</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">CPU / Memory</th>
+                        <th className="py-3 px-4">Restarts</th>
+                        <th className="py-3 px-4 sm:px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {processes.map((proc) => {
                         const isErrored = proc.status === "errored" || proc.status === "stopped";
                         const isDiagnosing = diagnosingProcessId === proc.id;
                         return (
-                          <tr key={proc.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                            <td className="py-3.5 font-medium text-zinc-900 dark:text-white">
+                          <tr key={proc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                            <td className="py-3.5 px-4 sm:px-5 min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="font-tech font-bold">{proc.name}</span>
-                                <span className="text-[10px] text-zinc-400 font-tech">#{proc.pm2Id}</span>
+                                <span className="font-mono font-semibold text-[var(--ink-primary)]" title={proc.name}>
+                                  {proc.name}
+                                </span>
+                                <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
+                                  #{proc.pm2Id}
+                                </span>
                               </div>
-                              <div className="text-[11px] text-zinc-400 font-sans">{proc.serverName}</div>
+                              <div className="text-[11px] text-[var(--ink-muted)] truncate" title={proc.serverName}>
+                                {proc.serverName}
+                              </div>
                             </td>
-                            <td className="py-3.5">
+                            <td className="py-3.5 px-4">
                               {proc.clientName ? (
-                                <span className="font-medium text-zinc-700 dark:text-zinc-300">{proc.clientName}</span>
+                                <span className="font-medium text-[var(--ink-primary)]">{proc.clientName}</span>
                               ) : (
-                                <span className="text-zinc-400 italic">Unmapped</span>
+                                <span className="text-[var(--ink-muted)]">Unmapped</span>
                               )}
                             </td>
-                            <td className="py-3.5">
-                              <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                  proc.status === "online"
-                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                }`}
-                              >
-                                <span className={`w-1.5 h-1.5 rounded-full ${proc.status === "online" ? "bg-emerald-500" : "bg-rose-500"}`} />
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <StatusPill tone={proc.status === "online" ? "success" : "danger"}>
                                 {proc.status}
-                              </span>
+                              </StatusPill>
                             </td>
-                            <td className="py-3.5 font-tech text-zinc-600 dark:text-zinc-300">
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-primary)] whitespace-nowrap">
                               <div>{proc.cpu}% CPU</div>
-                              <div className="text-[10px] text-zinc-400 font-sans">
-                                {(proc.memory / 1024 / 1024).toFixed(1)} MB RAM
+                              <div className="text-[11px] text-[var(--ink-muted)]">
+                                {(proc.memory / 1024 / 1024).toFixed(1)} MB
                               </div>
                             </td>
-                            <td className="py-3.5 font-tech">
+                            <td className="py-3.5 px-4 font-mono tabular-nums whitespace-nowrap">
                               <span
                                 className={
                                   isErrored && proc.restarts >= 3
-                                    ? "text-rose-500 font-bold"
-                                    : "text-zinc-500"
+                                    ? "text-rose-600 dark:text-rose-400 font-bold"
+                                    : "text-[var(--ink-secondary)]"
                                 }
                                 title={
                                   isErrored
                                     ? `${proc.restarts} restarts before process halted`
-                                    : `${proc.restarts} cumulative deployments / restarts (process is online)`
+                                    : `${proc.restarts} cumulative deployments / restarts`
                                 }
                               >
                                 {proc.restarts}
                               </span>
                             </td>
-                            <td className="py-3.5 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  onClick={() => handleDiagnose(proc, true)}
-                                  disabled={isDiagnosing}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-tech font-semibold transition inline-flex items-center gap-1.5 ${
-                                    isErrored
-                                      ? "bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
-                                      : "bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
-                                  }`}
-                                  title="Run AI crash triage and auto-heal restart"
-                                >
-                                  {isDiagnosing ? (
-                                    <IosSpinner size={12} />
-                                  ) : (
-                                    <Stethoscope className="w-3.5 h-3.5" />
-                                  )}
-                                  <span>{isErrored ? "Auto-Heal" : "Diagnose"}</span>
-                                </button>
-                              </div>
+                            <td className="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                              <ActionButton
+                                size="sm"
+                                variant={isErrored ? "danger" : "secondary"}
+                                disabled={isDiagnosing}
+                                loading={isDiagnosing}
+                                onClick={() => handleDiagnose(proc, true)}
+                                title="Run AI crash triage and auto-heal restart"
+                              >
+                                {!isDiagnosing && <Stethoscope className="w-3.5 h-3.5" />}
+                                <span>{isErrored ? "Auto-Heal" : "Diagnose"}</span>
+                              </ActionButton>
                             </td>
                           </tr>
                         );
@@ -880,215 +783,217 @@ export function AdminDashboardView({
                   </table>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           )}
 
           {/* TAB 3: Overdue Dues & Invoices */}
           {activeTab === "billing" && (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                    <Receipt className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    Overdue Invoices &amp; Revenue Collections
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Tax invoices requiring payment reconciliation, dunning reminders, or manual settlement.
-                  </p>
-                </div>
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                  <span>Overdue Invoices &amp; Collections</span>
+                </span>
+              }
+              subtitle="Invoices pending payment reconciliation, dunning, or manual settlement."
+              headerActions={
                 <Link
                   href="/admin/invoices"
-                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                 >
-                  <span>Open Billing Ledger</span>
+                  <span>Billing Ledger</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-              </div>
-
+              }
+            >
               {recentInvoices.length === 0 ? (
-                <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 text-xs">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-80" />
-                  All accounts are settled. No outstanding invoices pending.
+                <div className="text-center py-12 px-4 text-xs text-[var(--ink-muted)]">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-2" />
+                  All accounts are settled. No pending invoices.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto scroll-contain">
+                  <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                        <th className="pb-3 font-semibold">Invoice Number</th>
-                        <th className="pb-3 font-semibold">Client Name</th>
-                        <th className="pb-3 font-semibold">Due Date</th>
-                        <th className="pb-3 font-semibold">Total Amount</th>
-                        <th className="pb-3 font-semibold">Balance Due</th>
-                        <th className="pb-3 font-semibold">Status</th>
-                        <th className="pb-3 font-semibold text-right">Action</th>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                        <th className="py-3 px-4 sm:px-5">Invoice</th>
+                        <th className="py-3 px-4">Client</th>
+                        <th className="py-3 px-4">Due Date</th>
+                        <th className="py-3 px-4">Total</th>
+                        <th className="py-3 px-4">Balance Due</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 sm:px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-                      {recentInvoices.map((inv) => (
-                        <tr key={inv.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                          <td className="py-3.5 font-medium font-tech text-zinc-900 dark:text-white">
-                            {inv.invoiceNumber}
-                          </td>
-                          <td className="py-3.5 text-zinc-700 dark:text-zinc-300 font-medium">
-                            {inv.clientName}
-                          </td>
-                          <td className="py-3.5 text-zinc-500 font-tech">
-                            {formatDate(inv.dueDate)}
-                          </td>
-                          <td className="py-3.5 font-tech text-zinc-900 dark:text-white">
-                            {formatCurrency(inv.totalMinor, inv.currency)}
-                          </td>
-                          <td className="py-3.5 font-tech font-bold text-rose-600 dark:text-rose-400">
-                            {formatCurrency(inv.balanceMinor, inv.currency)}
-                          </td>
-                          <td className="py-3.5">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                inv.status === "paid"
-                                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                  : inv.status === "overdue"
-                                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                  : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                              }`}
-                            >
-                              {inv.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 text-right">
-                            <Link
-                              href={`/admin/payments?invoiceId=${inv.id}`}
-                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-tech font-semibold transition inline-flex items-center gap-1"
-                            >
-                              <CreditCard className="w-3 h-3" />
-                              <span>Record Payment</span>
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
+                      {recentInvoices.map((inv) => {
+                        const statusTone: StatusTone =
+                          inv.status === "paid" ? "success" : inv.status === "overdue" ? "danger" : "info";
+                        return (
+                          <tr key={inv.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                            <td className="py-3.5 px-4 sm:px-5 font-mono font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                              {inv.invoiceNumber}
+                            </td>
+                            <td className="py-3.5 px-4 text-[var(--ink-primary)] font-medium truncate max-w-[200px]" title={inv.clientName}>
+                              {inv.clientName}
+                            </td>
+                            <td className="py-3.5 px-4 text-[var(--ink-secondary)] font-mono tabular-nums whitespace-nowrap">
+                              {formatDate(inv.dueDate)}
+                            </td>
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-primary)] whitespace-nowrap">
+                              {formatCurrency(inv.totalMinor, inv.currency)}
+                            </td>
+                            <td className="py-3.5 px-4 font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                              {formatCurrency(inv.balanceMinor, inv.currency)}
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <StatusPill tone={statusTone}>{inv.status}</StatusPill>
+                            </td>
+                            <td className="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                              <Link
+                                href={`/admin/payments?invoiceId=${inv.id}`}
+                                className="inline-flex items-center gap-1.5 min-h-8 px-3 py-1 rounded-lg bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white font-semibold transition-colors"
+                              >
+                                <CreditCard className="w-3 h-3" />
+                                <span>Record Payment</span>
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           )}
 
-          {/* 30 / 60 / 90-Day Revenue & Contract Renewal Forecast (shown in Overview/Radar and Commercial/Billing tabs) */}
+          {/* 30 / 60 / 90-Day Revenue & Contract Renewal Forecast */}
           {(activeTab === "radar" || activeTab === "billing") && cashflowForecast && (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    30 / 60 / 90-Day Revenue &amp; Contract Renewal Forecast
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Projected cashflow velocity combining open receivables, recurring retainer cycles, and upcoming tenure renewal boundaries.
-                  </p>
-                </div>
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                  <span>30 / 60 / 90-Day Revenue &amp; Renewal Forecast</span>
+                </span>
+              }
+              subtitle="Projected collections from open receivables, recurring retainers, and upcoming contract renewals."
+              headerActions={
                 <Link
                   href="/admin/contracts"
-                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                 >
-                  <FileText className="w-3.5 h-3.5 text-blue-500" />
-                  <span>Manage Contracts &amp; Tenures</span>
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+                  <span>Contracts &amp; Tenures</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 30-Day Collections</span>
-                  <span className="text-lg font-bold font-tech text-zinc-900 dark:text-white mt-1 block">
+              }
+            >
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
+                <div className="p-4 sm:p-5 min-w-0">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)] block truncate">
+                    30-Day Collections
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--ink-primary)] mt-1 block truncate">
                     {formatCurrency(cashflowForecast.expectedNext30DaysMinor, "INR")}
                   </span>
-                  <span className="text-[11px] text-zinc-500">
-                    Includes {formatCurrency(cashflowForecast.overdueCollectibleMinor, "INR")} overdue collectible
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block truncate">
+                    Includes {formatCurrency(cashflowForecast.overdueCollectibleMinor, "INR")} overdue
                   </span>
                 </div>
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 60-Day Collections</span>
-                  <span className="text-lg font-bold font-tech text-blue-600 dark:text-blue-400 mt-1 block">
+                <div className="p-4 sm:p-5 min-w-0">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)] block truncate">
+                    60-Day Collections
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--accent-signal)] mt-1 block truncate">
                     {formatCurrency(cashflowForecast.expectedNext60DaysMinor, "INR")}
                   </span>
-                  <span className="text-[11px] text-zinc-500">Cumulative 60d retainer velocity</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block truncate">
+                    Cumulative 60d retainer velocity
+                  </span>
                 </div>
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech text-zinc-400 block">Expected 90-Day Collections</span>
-                  <span className="text-lg font-bold font-tech text-emerald-600 dark:text-emerald-400 mt-1 block">
+                <div className="p-4 sm:p-5 min-w-0">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)] block truncate">
+                    90-Day Collections
+                  </span>
+                  <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1 block truncate">
                     {formatCurrency(cashflowForecast.expectedNext90DaysMinor, "INR")}
                   </span>
-                  <span className="text-[11px] text-zinc-500">Quarterly projected pipeline</span>
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block truncate">
+                    Quarterly projected pipeline
+                  </span>
                 </div>
-                <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800">
-                  <span className="text-[11px] font-tech text-zinc-400 block">Scheduled Renewals (30d)</span>
+                <div className="p-4 sm:p-5 min-w-0">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)] block truncate">
+                    Scheduled Renewals (30d)
+                  </span>
                   <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-lg font-bold font-tech text-zinc-900 dark:text-white">
+                    <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--ink-primary)]">
                       {cashflowForecast.scheduledRenewals30DaysCount}
                     </span>
-                    <span className="text-xs font-tech text-amber-600 dark:text-amber-400 font-semibold">
-                      ({cashflowForecast.manualRenewalAtRiskCount} Manual Risk)
+                    <span className="text-xs font-mono text-amber-600 dark:text-amber-400 font-semibold">
+                      ({cashflowForecast.manualRenewalAtRiskCount} manual)
                     </span>
                   </div>
-                  <span className="text-[11px] text-zinc-500">
-                    Renewal Value: {formatCurrency(cashflowForecast.scheduledRenewals30DaysMinor, "INR")}
+                  <span className="text-xs text-[var(--ink-muted)] mt-1 block truncate font-mono tabular-nums">
+                    Value: {formatCurrency(cashflowForecast.scheduledRenewals30DaysMinor, "INR")}
                   </span>
                 </div>
               </div>
 
               {cashflowForecast.upcomingBillingEvents.length > 0 && (
-                <div className="overflow-x-auto pt-2">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto scroll-contain border-t border-[var(--border-hairline)]">
+                  <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                        <th className="pb-2.5 font-semibold">Contract</th>
-                        <th className="pb-2.5 font-semibold">Client Tenant</th>
-                        <th className="pb-2.5 font-semibold">Cycle</th>
-                        <th className="pb-2.5 font-semibold">Next Billing Date</th>
-                        <th className="pb-2.5 font-semibold">Cycle Amount</th>
-                        <th className="pb-2.5 font-semibold text-right">Renewal Autopilot</th>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                        <th className="py-3 px-4 sm:px-5">Contract</th>
+                        <th className="py-3 px-4">Client Tenant</th>
+                        <th className="py-3 px-4">Cycle</th>
+                        <th className="py-3 px-4">Next Billing Date</th>
+                        <th className="py-3 px-4">Cycle Amount</th>
+                        <th className="py-3 px-4 sm:px-5 text-right">Renewal Autopilot</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {cashflowForecast.upcomingBillingEvents.map((ev) => (
-                        <tr key={`${ev.contractId}_${ev.billingDateMs}`} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                          <td className="py-3 font-tech font-bold text-blue-600 dark:text-blue-400">
+                        <tr
+                          key={`${ev.contractId}_${ev.billingDateMs}`}
+                          className="hover:bg-[var(--bg-subtle)]/40 transition-colors"
+                        >
+                          <td className="py-3 px-4 sm:px-5 font-mono font-semibold text-[var(--accent-signal)] whitespace-nowrap">
                             {ev.contractCode}
                           </td>
-                          <td className="py-3 font-medium text-zinc-900 dark:text-white">
+                          <td className="py-3 px-4 font-medium text-[var(--ink-primary)] truncate max-w-[200px]" title={ev.clientName}>
                             {ev.clientName}
                           </td>
-                          <td className="py-3 text-zinc-500 font-tech">
+                          <td className="py-3 px-4 text-[var(--ink-secondary)] font-mono whitespace-nowrap">
                             {ev.cycleLabel}
                           </td>
-                          <td className="py-3 font-tech text-zinc-700 dark:text-zinc-300">
+                          <td className="py-3 px-4 font-mono tabular-nums text-[var(--ink-primary)] whitespace-nowrap">
                             <span className="inline-flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                              <Calendar className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                               {ev.billingDateLabel}
                             </span>
                           </td>
-                          <td className="py-3 font-tech font-bold text-zinc-900 dark:text-white">
+                          <td className="py-3 px-4 font-mono tabular-nums font-semibold text-[var(--ink-primary)] whitespace-nowrap">
                             {formatCurrency(ev.amountMinor, ev.currency)}
                           </td>
-                          <td className="py-3 text-right">
+                          <td className="py-3 px-4 sm:px-5 text-right whitespace-nowrap">
                             {ev.isRenewalBoundary ? (
-                              <button
-                                type="button"
+                              <ActionButton
+                                size="sm"
+                                variant="secondary"
                                 disabled={rollingContractId === ev.contractId}
+                                loading={rollingContractId === ev.contractId}
                                 onClick={() => handleRollForwardContract(ev.contractId, ev.contractCode)}
-                                className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-tech font-semibold text-xs transition inline-flex items-center gap-1.5 cursor-pointer"
                               >
-                                {rollingContractId === ev.contractId ? (
-                                  <IosSpinner size={12} />
-                                ) : (
-                                  <RefreshCw className="w-3 h-3" />
-                                )}
+                                {rollingContractId !== ev.contractId && <RefreshCw className="w-3 h-3" />}
                                 <span>Roll-Forward Renewal</span>
-                              </button>
+                              </ActionButton>
                             ) : (
-                              <span className="text-[11px] font-tech text-emerald-600 dark:text-emerald-400">
-                                Active Tenure
-                              </span>
+                              <StatusPill tone="success">Active Tenure</StatusPill>
                             )}
                           </td>
                         </tr>
@@ -1097,85 +1002,82 @@ export function AdminDashboardView({
                   </table>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           )}
 
           {/* TAB 4: Endpoint Security & SSL */}
           {activeTab === "domains" && (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                    <Globe className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    Domain Probes &amp; SSL Watchdog
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Continuous HTTP uptime monitoring, SSL certificate expiry countdowns, and DNS resolution validation.
-                  </p>
-                </div>
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                  <span>Domain Probes &amp; SSL Watchdog</span>
+                </span>
+              }
+              subtitle="HTTP uptime checks, TLS certificate expiry countdowns, and DNS verification."
+              headerActions={
                 <Link
                   href="/admin/domains"
-                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                 >
-                  <span>Open Domain Watchdog</span>
+                  <span>Domain Watchdog</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-              </div>
-
+              }
+            >
               {monitoredDomains.length === 0 ? (
-                <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 text-xs">
-                  <Globe className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                <div className="text-center py-12 px-4 text-xs text-[var(--ink-muted)]">
+                  <Globe className="w-7 h-7 mx-auto mb-2 opacity-50" />
                   No domains registered for monitoring yet.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto scroll-contain">
+                  <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                        <th className="pb-3 font-semibold">Hostname</th>
-                        <th className="pb-3 font-semibold">Client Tenant</th>
-                        <th className="pb-3 font-semibold">HTTP Status</th>
-                        <th className="pb-3 font-semibold">SSL Expiry</th>
-                        <th className="pb-3 font-semibold">Uptime</th>
-                        <th className="pb-3 font-semibold text-right">Action</th>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                        <th className="py-3 px-4 sm:px-5">Hostname</th>
+                        <th className="py-3 px-4">Client Tenant</th>
+                        <th className="py-3 px-4">HTTP Status</th>
+                        <th className="py-3 px-4">SSL Expiry</th>
+                        <th className="py-3 px-4">Uptime</th>
+                        <th className="py-3 px-4 sm:px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {monitoredDomains.map((domain) => {
                         const sslDays = domain.sslExpiryDays ?? 999;
                         const isSslExpiring = sslDays < 30;
+                        const isUp = domain.status === "up" || domain.status === "healthy";
                         return (
-                          <tr key={domain.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                            <td className="py-3.5 font-medium font-tech text-zinc-900 dark:text-white">
+                          <tr key={domain.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                            <td className="py-3.5 px-4 sm:px-5 font-mono font-semibold text-[var(--ink-primary)]">
                               {domain.hostname}
                             </td>
-                            <td className="py-3.5 text-zinc-600 dark:text-zinc-300">
+                            <td className="py-3.5 px-4 text-[var(--ink-secondary)]">
                               {domain.clientName || "Platform"}
                             </td>
-                            <td className="py-3.5">
-                              <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                                  domain.status === "up" || domain.status === "healthy"
-                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                }`}
-                              >
-                                <span className={`w-1.5 h-1.5 rounded-full ${domain.status === "up" || domain.status === "healthy" ? "bg-emerald-500" : "bg-rose-500"}`} />
-                                {domain.status}
-                              </span>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <StatusPill tone={isUp ? "success" : "danger"}>{domain.status}</StatusPill>
                             </td>
-                            <td className="py-3.5">
-                              <span className={`font-tech text-xs ${isSslExpiring ? "text-amber-600 dark:text-amber-400 font-bold" : "text-zinc-600 dark:text-zinc-300"}`}>
+                            <td className="py-3.5 px-4 font-mono tabular-nums whitespace-nowrap">
+                              <span
+                                className={
+                                  isSslExpiring
+                                    ? "text-amber-600 dark:text-amber-400 font-semibold"
+                                    : "text-[var(--ink-secondary)]"
+                                }
+                              >
                                 {sslDays < 999 ? `${sslDays} days left` : "Valid"}
                               </span>
                             </td>
-                            <td className="py-3.5 font-tech text-zinc-700 dark:text-zinc-300">
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-primary)] whitespace-nowrap">
                               {domain.uptimePercent ? `${domain.uptimePercent.toFixed(2)}%` : "99.9%"}
                             </td>
-                            <td className="py-3.5 text-right">
+                            <td className="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
                               <Link
                                 href="/admin/domains"
-                                className="px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-tech font-semibold text-xs transition inline-flex items-center gap-1"
+                                className="inline-flex items-center gap-1 min-h-8 px-3 py-1 rounded-lg bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--ink-primary)] font-semibold transition-colors"
                               >
                                 <RefreshCw className="w-3 h-3" />
                                 <span>Probe</span>
@@ -1188,130 +1090,127 @@ export function AdminDashboardView({
                   </table>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           )}
 
           {/* TAB 5: Urgent SLA Support */}
           {activeTab === "support" && (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h2 className="steel-heading text-lg text-zinc-900 dark:text-white flex items-center gap-2">
-                    <LifeBuoy className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    Urgent SLA Support Queue
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                    Tickets with active 24×7 SLA timers, high priority tiers, or pending client responses.
-                  </p>
-                </div>
+            <SurfacePanel
+              padded={false}
+              title="Urgent SLA Support Queue"
+              subtitle="Tickets with active 24×7 SLA timers, high priority, or pending replies."
+              headerActions={
                 <Link
                   href="/admin/support"
-                  className="px-3.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition flex items-center gap-1.5 w-fit"
+                  className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
                 >
-                  <span>Open Support Desk</span>
+                  <span>Support Desk</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-              </div>
-
+              }
+            >
               {urgentTickets.length === 0 ? (
-                <div className="text-center py-12 text-zinc-500 dark:text-zinc-400 text-xs">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-80" />
-                  Support inbox zero! No active or escalated tickets pending response.
+                <div className="text-center py-12 px-4 text-xs text-[var(--ink-muted)]">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto mb-2" />
+                  Support inbox clear. No urgent or escalated tickets pending.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto scroll-contain">
+                  <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-tech">
-                        <th className="pb-3 font-semibold">Ticket Subject</th>
-                        <th className="pb-3 font-semibold">Client</th>
-                        <th className="pb-3 font-semibold">Priority</th>
-                        <th className="pb-3 font-semibold">Status</th>
-                        <th className="pb-3 font-semibold">Created</th>
-                        <th className="pb-3 font-semibold text-right">Action</th>
+                      <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-secondary)] font-semibold">
+                        <th className="py-3 px-4 sm:px-5">Ticket Subject</th>
+                        <th className="py-3 px-4">Client</th>
+                        <th className="py-3 px-4">Priority</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Created</th>
+                        <th className="py-3 px-4 sm:px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-                      {urgentTickets.map((t) => (
-                        <tr key={t.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition">
-                          <td className="py-3.5 font-medium text-zinc-900 dark:text-white">
-                            <Link href={`/admin/support?ticketId=${t.id}`} className="hover:text-blue-600 hover:underline">
-                              {t.subject}
-                            </Link>
-                          </td>
-                          <td className="py-3.5 text-zinc-600 dark:text-zinc-300 font-medium">
-                            {t.clientName || t.clientId}
-                          </td>
-                          <td className="py-3.5">
-                            <span
-                              className={`px-2 py-0.5 rounded-md text-[11px] font-tech font-semibold ${
-                                t.priority === "urgent" || t.priority === "high" || t.priority === "p1"
-                                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                                  : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
-                              }`}
-                            >
-                              {t.priority}
-                            </span>
-                          </td>
-                          <td className="py-3.5">
-                            <span className="font-tech text-zinc-500">{t.status}</span>
-                          </td>
-                          <td className="py-3.5 font-tech text-zinc-400">
-                            {formatDateTime(t.createdAt)}
-                          </td>
-                          <td className="py-3.5 text-right">
-                            <Link
-                              href="/admin/support"
-                              className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/60 font-tech font-semibold hover:bg-blue-600 hover:text-white transition inline-flex items-center gap-1"
-                            >
-                              <span>Reply</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
+                      {urgentTickets.map((t) => {
+                        const isHigh = t.priority === "urgent" || t.priority === "high" || t.priority === "p1";
+                        return (
+                          <tr key={t.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                            <td className="py-3.5 px-4 sm:px-5 font-medium text-[var(--ink-primary)] max-w-[280px]">
+                              <Link
+                                href={`/admin/support?ticketId=${t.id}`}
+                                title={t.subject}
+                                className="hover:text-[var(--accent-signal)] hover:underline block truncate"
+                              >
+                                {t.subject}
+                              </Link>
+                            </td>
+                            <td className="py-3.5 px-4 text-[var(--ink-secondary)] font-medium">
+                              {t.clientName || t.clientId}
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <StatusPill tone={isHigh ? "danger" : "info"}>{t.priority}</StatusPill>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-[var(--ink-secondary)] whitespace-nowrap">
+                              {t.status}
+                            </td>
+                            <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-muted)] whitespace-nowrap">
+                              {formatDateTime(t.createdAt)}
+                            </td>
+                            <td className="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                              <Link
+                                href="/admin/support"
+                                className="inline-flex items-center gap-1 min-h-8 px-3 py-1 rounded-lg bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] hover:bg-[var(--accent-signal)] hover:text-white font-semibold transition-colors"
+                              >
+                                <span>Reply</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           )}
         </section>
 
         {/* Live System Audit Stream */}
-        <section className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <History className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <h2 className="steel-heading text-base text-zinc-900 dark:text-white">
-                Platform Audit &amp; Event Stream
-              </h2>
-            </div>
-            <span className="font-tech text-xs text-zinc-400">Zero-Tamper Append Log</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <SurfacePanel
+          padded={false}
+          title={
+            <span className="inline-flex items-center gap-2">
+              <History className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+              <span>Platform Audit Stream</span>
+            </span>
+          }
+          subtitle="Append-only record of administrative and automated system actions."
+          headerActions={
+            <span className="font-mono text-xs text-[var(--ink-muted)]">Append Log</span>
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
             {recentAuditLogs.map((log) => (
-              <div
-                key={log.id}
-                className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800 flex flex-col justify-between space-y-2"
-              >
-                <div className="flex items-center justify-between text-[11px] font-tech text-zinc-400">
-                  <span className="font-bold text-zinc-700 dark:text-zinc-300 truncate max-w-[140px]">
+              <div key={log.id} className="p-4 flex flex-col justify-between gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                  <span className="font-semibold text-[var(--ink-primary)] truncate" title={log.action}>
                     {log.action}
                   </span>
-                  <span>{formatDate(log.timestamp)}</span>
+                  <span className="text-[11px] tabular-nums text-[var(--ink-muted)] shrink-0">
+                    {formatDate(log.timestamp)}
+                  </span>
                 </div>
-                <div className="text-xs text-zinc-600 dark:text-zinc-400 font-sans truncate">
-                  Actor: <span className="font-tech font-semibold text-zinc-900 dark:text-zinc-200">{log.actorEmail || log.actorType}</span>
+                <div className="text-xs text-[var(--ink-secondary)] truncate" title={log.actorEmail || log.actorType}>
+                  Actor:{" "}
+                  <span className="font-mono font-medium text-[var(--ink-primary)]">
+                    {log.actorEmail || log.actorType}
+                  </span>
                 </div>
-                <div className="text-[10px] text-zinc-400 font-tech">
-                  Target: {log.entityType} ({log.entityId.slice(0, 10)}...)
+                <div className="text-[11px] text-[var(--ink-muted)] font-mono truncate" title={`${log.entityType}:${log.entityId}`}>
+                  {log.entityType} ({log.entityId.slice(0, 10)}...)
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        </SurfacePanel>
       </main>
     </div>
   );

@@ -7,14 +7,20 @@ import {
   ExternalLink,
   Trash2,
   Search,
-  Filter,
-  CheckCircle2,
-  Clock,
-  Layers,
   Sparkles,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { formatDate } from "@/lib/format";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  SurfacePanel,
+  DataTableShell,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+} from "@/components/ui/rsl-kit";
 
 export interface SerializedRelease {
   id: string;
@@ -142,328 +148,328 @@ export function ReleasesManager({ initialReleases, clients }: ReleasesManagerPro
     });
   };
 
-  const getEnvBadge = (env: string) => {
+  const getEnvTone = (env: string): "success" | "info" | "warning" => {
     switch (env) {
       case "prod":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800";
+        return "success";
       case "staging":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800";
-      case "beta":
+        return "info";
       default:
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800";
+        return "warning";
+    }
+  };
+
+  const getEnvLabel = (env: string) => {
+    switch (env) {
+      case "prod":
+        return "Production";
+      case "staging":
+        return "Staging";
+      default:
+        return "Beta";
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
-              <Rocket className="w-3.5 h-3.5" />
-              <span>Deployment Hub</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
-              Releases &amp; Environments
-            </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
-              Publish and manage production, staging, and beta preview links for client accounts.
-            </p>
-          </div>
-
-          <button
+      <PageHeader
+        title="Releases & Environments"
+        subtitle="Publish and manage production, staging, and beta preview links for client accounts."
+        actions={
+          <ActionButton
+            variant="primary"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm shadow-blue-600/20 transition cursor-pointer self-start sm:self-center"
           >
             <Plus className="w-4 h-4" />
             <span>Publish Release</span>
-          </button>
-        </div>
-      </section>
+          </ActionButton>
+        }
+      />
 
-      {/* Stats Cards */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-zinc-500">Total Releases</div>
-          <div className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{totalCount}</div>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-emerald-600">Production</div>
-          <div className="text-2xl font-bold text-emerald-600 mt-1">{prodCount}</div>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-blue-600">Staging</div>
-          <div className="text-2xl font-bold text-blue-600 mt-1">{stagingCount}</div>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-          <div className="text-xs font-semibold text-amber-600">Beta Previews</div>
-          <div className="text-2xl font-bold text-amber-600 mt-1">{betaCount}</div>
-        </div>
-      </section>
+      <MetricStrip columns={4}>
+        <MetricItem
+          label="Total Releases"
+          value={totalCount}
+          hint="All published distributions"
+        />
+        <MetricItem
+          label="Production"
+          value={prodCount}
+          tone="success"
+          hint="Live client builds"
+        />
+        <MetricItem
+          label="Staging"
+          value={stagingCount}
+          tone="accent"
+          hint="QA verification links"
+        />
+        <MetricItem
+          label="Beta Previews"
+          value={betaCount}
+          tone="warning"
+          hint="Early access channels"
+        />
+      </MetricStrip>
 
-      {/* Filter and Search Bar */}
-      <section className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search releases by title, version, client..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <select
-            value={envFilter}
-            onChange={(e) => setEnvFilter(e.target.value)}
-            className="px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-          >
-            <option value="all">All Environments</option>
-            <option value="prod">Production</option>
-            <option value="staging">Staging</option>
-            <option value="beta">Beta</option>
-          </select>
-
-          <select
-            value={clientFilter}
-            onChange={(e) => setClientFilter(e.target.value)}
-            className="px-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-          >
-            <option value="all">All Clients</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
-
-      {/* Releases Table */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
-        {filteredReleases.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
-              <Rocket className="w-6 h-6" />
+      <DataTableShell
+        toolbar={
+          <div className="w-full flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search releases by title, version, client..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              />
             </div>
-            <h3 className="font-bold text-sm text-zinc-900 dark:text-white">No Releases Found</h3>
-            <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+
+            <div className="flex flex-wrap gap-2">
+              <select
+                value={envFilter}
+                onChange={(e) => setEnvFilter(e.target.value)}
+                aria-label="Filter by environment"
+                className="px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              >
+                <option value="all">All Environments</option>
+                <option value="prod">Production</option>
+                <option value="staging">Staging</option>
+                <option value="beta">Beta</option>
+              </select>
+
+              <select
+                value={clientFilter}
+                onChange={(e) => setClientFilter(e.target.value)}
+                aria-label="Filter by client"
+                className="px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              >
+                <option value="all">All Clients</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        }
+        isEmpty={filteredReleases.length === 0}
+        emptyState={
+          <div className="py-10 text-center space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] text-[var(--ink-muted)] mx-auto flex items-center justify-center border border-[var(--border-hairline)]">
+              <Rocket className="w-5 h-5" />
+            </div>
+            <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+              No releases found
+            </h3>
+            <p className="text-xs text-[var(--ink-secondary)] max-w-sm mx-auto">
               Publish your first beta, staging, or production release link to make it visible to clients.
             </p>
-            <button
+            <ActionButton
+              size="sm"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3.5 py-2 rounded-lg text-xs font-semibold hover:bg-blue-700 transition"
             >
               <Plus className="w-3.5 h-3.5" />
-              Publish Release
-            </button>
+              <span>Publish Release</span>
+            </ActionButton>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                <tr>
-                  <th className="py-3 px-4">Release Title</th>
-                  <th className="py-3 px-4">Version</th>
-                  <th className="py-3 px-4">Environment</th>
-                  <th className="py-3 px-4">Client</th>
-                  <th className="py-3 px-4">Target URL</th>
-                  <th className="py-3 px-4">Published</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                {filteredReleases.map((rel) => (
-                  <tr key={rel.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
-                    <td className="py-3.5 px-4 font-semibold text-zinc-900 dark:text-white">
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-blue-500" />
-                        <span>{rel.title}</span>
-                      </div>
-                      {rel.notes && (
-                        <div className="text-[11px] font-normal text-zinc-500 truncate max-w-xs mt-0.5">
-                          {rel.notes}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-zinc-700 dark:text-zinc-300">
-                      {rel.version}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getEnvBadge(
-                          rel.environment
-                        )}`}
-                      >
-                        {rel.environment}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">
-                      {rel.clientName || rel.clientId}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] max-w-xs truncate text-blue-600 dark:text-blue-400">
-                      <a
-                        href={rel.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 hover:underline"
-                      >
-                        <span className="truncate">{rel.url}</span>
-                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
-                      </a>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-500 font-mono text-[11px]">
-                      {formatDate(rel.createdAt)}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={() => handleDelete(rel)}
-                        className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition"
-                        title="Delete Release"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* Publish Release Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <div>
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Publish Release</h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Publish a new deployment link for client testing or production launch.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="text-zinc-400 hover:text-zinc-600 text-lg leading-none"
+        }
+      >
+        <table className="w-full text-left text-xs">
+          <thead className="bg-[var(--bg-subtle)]/70 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)] font-semibold">
+            <tr>
+              <th className="py-3 px-4">Release Title</th>
+              <th className="py-3 px-4">Version</th>
+              <th className="py-3 px-4">Environment</th>
+              <th className="py-3 px-4">Client</th>
+              <th className="py-3 px-4">Target URL</th>
+              <th className="py-3 px-4">Published</th>
+              <th className="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border-hairline)]">
+            {filteredReleases.map((rel) => (
+              <tr
+                key={rel.id}
+                className="hover:bg-[var(--bg-subtle)]/45 transition-colors"
               >
-                &times;
-              </button>
+                <td className="py-3.5 px-4 font-semibold text-[var(--ink-primary)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+                    <span className="truncate" title={rel.title}>
+                      {rel.title}
+                    </span>
+                  </div>
+                  {rel.notes && (
+                    <div
+                      className="text-[11px] font-normal text-[var(--ink-muted)] truncate max-w-xs mt-0.5"
+                      title={rel.notes}
+                    >
+                      {rel.notes}
+                    </div>
+                  )}
+                </td>
+                <td className="py-3.5 px-4 font-mono tabular-nums font-semibold text-[var(--ink-primary)]">
+                  {rel.version}
+                </td>
+                <td className="py-3.5 px-4">
+                  <StatusPill tone={getEnvTone(rel.environment)}>
+                    {getEnvLabel(rel.environment)}
+                  </StatusPill>
+                </td>
+                <td className="py-3.5 px-4 text-[var(--ink-secondary)]">
+                  {rel.clientName || rel.clientId}
+                </td>
+                <td className="py-3.5 px-4 font-mono text-[11px] max-w-xs truncate text-[var(--accent-signal)]">
+                  <a
+                    href={rel.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={rel.url}
+                    className="inline-flex items-center gap-1 hover:underline"
+                  >
+                    <span className="truncate">{rel.url}</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                </td>
+                <td className="py-3.5 px-4 text-[var(--ink-muted)] font-mono tabular-nums text-[11px]">
+                  {formatDate(rel.createdAt)}
+                </td>
+                <td className="py-3.5 px-4 text-right">
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(rel)}
+                    className="p-2 min-w-8 min-h-8 inline-flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                    title="Delete Release"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </DataTableShell>
+
+      <FluidModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Publish Release"
+        subtitle="Publish a new deployment link for client testing or production launch."
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowCreateModal(false)}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              form="publish-release-simple-form"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+            >
+              {submitting ? "Publishing..." : "Publish Release"}
+            </ActionButton>
+          </>
+        }
+      >
+        <form id="publish-release-simple-form" onSubmit={handleCreate} className="space-y-3.5">
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+              Client Account *
+            </label>
+            <select
+              value={form.clientId}
+              onChange={(e) => setForm({ ...form, clientId: e.target.value })}
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            >
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.id})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+              Release Title *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Production Web Dashboard"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+                Version Tag *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. v2.1.0"
+                value={form.version}
+                onChange={(e) => setForm({ ...form, version: e.target.value })}
+                className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              />
             </div>
 
-            <form onSubmit={handleCreate} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Client Account *
-                </label>
-                <select
-                  value={form.clientId}
-                  onChange={(e) => setForm({ ...form, clientId: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                >
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.id})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Release Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Production Web Dashboard"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Version Tag *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. v2.1.0"
-                    value={form.version}
-                    onChange={(e) => setForm({ ...form, version: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Environment *
-                  </label>
-                  <select
-                    value={form.environment}
-                    onChange={(e) => setForm({ ...form, environment: e.target.value as any })}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="beta">Beta Preview</option>
-                    <option value="staging">Staging Environment</option>
-                    <option value="prod">Production</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Target URL *
-                </label>
-                <input
-                  type="url"
-                  required
-                  placeholder="https://beta.clientapp.com"
-                  value={form.url}
-                  onChange={(e) => setForm({ ...form, url: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Changelog / Release Notes
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Key features, bug fixes, or deployment instructions..."
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-50"
-                >
-                  {submitting ? "Publishing..." : "Publish Release"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+                Environment *
+              </label>
+              <select
+                value={form.environment}
+                onChange={(e) => setForm({ ...form, environment: e.target.value as any })}
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              >
+                <option value="beta">Beta Preview</option>
+                <option value="staging">Staging Environment</option>
+                <option value="prod">Production</option>
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+              Target URL *
+            </label>
+            <input
+              type="url"
+              required
+              placeholder="https://beta.clientapp.com"
+              value={form.url}
+              onChange={(e) => setForm({ ...form, url: e.target.value })}
+              className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1">
+              Changelog / Release Notes
+            </label>
+            <textarea
+              rows={3}
+              placeholder="Key features, bug fixes, or deployment instructions..."
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
+          </div>
+        </form>
+      </FluidModal>
     </div>
   );
 }

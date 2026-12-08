@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { sileo } from "sileo";
 import { Copy, Check, Code2, Globe, Database, BarChart3, ShieldCheck } from "lucide-react";
 import { getSiteOrigin } from "@/lib/site-url";
+import { ActionButton, SurfacePanel } from "@/components/ui/rsl-kit";
 
 export function DocsQuickstartTabs() {
   const [activeTab, setActiveTab] = useState<
@@ -21,8 +22,8 @@ export function DocsQuickstartTabs() {
 
   const snippets = {
     webcomponent: {
-      title: "1. Universal Web Components (All 23 Widgets — No Token Minting)",
-      desc: "Include embed.js once with your permanent Universal API Key (rpk_live_...) and drop any of the 23 <rsl-*> widgets onto your page.",
+      title: "1. Universal Web Components (All 23 Widgets)",
+      desc: "Include embed.js once with your Universal API Key (rpk_live_...) and drop any <rsl-*> widget on your page.",
       lang: "html",
       code: `<!-- 1. Include RapidShift Embed Runtime once in <head> or <body> -->
 <script
@@ -38,7 +39,7 @@ export function DocsQuickstartTabs() {
     },
     iframe: {
       title: "2. Zero-JS Responsive Iframe Embed",
-      desc: "Embed any of the 23 widgets in an isolated <iframe> using ?apiKey=rpk_live_... — clientId is resolved automatically.",
+      desc: "Embed any of the 23 widgets in an isolated <iframe> using ?apiKey=rpk_live_... — clientId resolves automatically.",
       lang: "html",
       code: `<iframe
   src="${origin}/embed/client-dashboard?apiKey=rpk_live_YOUR_UNIVERSAL_API_KEY&theme=dark"
@@ -52,7 +53,7 @@ export function DocsQuickstartTabs() {
     },
     "data-api": {
       title: "3. Unified Client Data REST API (GET /api/v1/client/data)",
-      desc: "Fetch all your client data (billing, invoices, payments, contracts, PM2 fleet, domains, support tickets, releases, and visitor analytics) using the same API key.",
+      desc: "Fetch billing, invoices, payments, contracts, PM2 fleet, domains, tickets, releases, and analytics with one API key.",
       lang: "typescript",
       code: `const response = await fetch(
   "${origin}/api/v1/client/data?include=client,gate,billing,invoices,fleet,domains,tickets,releases,analytics&days=30",
@@ -69,8 +70,8 @@ console.log("Fleet & Domains:", data.fleetProcesses, data.monitoredDomains);
 console.log("Analytics & Repeat Viewers:", data.analytics);`,
     },
     tracker: {
-      title: "4. Cookieless Analytics & Visitor Intelligence Tracker (t.js)",
-      desc: "Captures pageviews, session click-path journeys, repeat viewer loyalty, countries, referrers, and real Core Web Vitals (< 2 KB).",
+      title: "4. Cookieless Analytics Tracker (t.js)",
+      desc: "Captures pageviews, session journeys, repeat visitors, countries, referrers, and Core Web Vitals (< 2 KB).",
       lang: "html",
       code: `<!-- Place in your root <head> or Next.js app/layout.tsx -->
 <script
@@ -86,7 +87,7 @@ console.log("Analytics & Repeat Viewers:", data.analytics);`,
     },
     gate: {
       title: "5. Fail-Open Access Gate Middleware (@rapidshift/sdk)",
-      desc: "Protect your Next.js proxy.ts / middleware.ts with sub-millisecond cached passes and 100% fail-open uptime.",
+      desc: "Protect your Next.js proxy.ts or middleware.ts with cached checks that fail open if the control plane is unreachable.",
       lang: "typescript",
       code: `// src/proxy.ts (or middleware.ts)
 import { NextResponse, type NextRequest } from "next/server";
@@ -121,10 +122,10 @@ export default async function proxy(req: NextRequest) {
   };
 
   return (
-    <div className="min-w-0 max-w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+    <SurfacePanel padded={false} className="min-w-0 max-w-full">
       {/* Top Tab Bar */}
-      <div className="px-4 sm:px-6 pt-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-3 sm:pb-0 no-scrollbar">
+      <div className="px-4 sm:px-5 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div role="tablist" className="flex items-center gap-1 overflow-x-auto no-scrollbar">
           {[
             { id: "webcomponent", label: "Web Component Embed", icon: Code2 },
             { id: "iframe", label: "Iframe Embed", icon: Globe },
@@ -138,46 +139,42 @@ export default async function proxy(req: NextRequest) {
               <button
                 key={t.id}
                 type="button"
+                role="tab"
+                aria-selected={isSelected}
                 onClick={() => setActiveTab(t.id as any)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold border-b-2 transition whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 min-h-9 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   isSelected
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400 bg-white dark:bg-zinc-900 rounded-t-lg"
-                    : "border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] shadow-2xs"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{t.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="pb-3 sm:pb-2 text-[11px] font-mono text-zinc-500">
-          Host: <span className="text-zinc-800 dark:text-zinc-200 font-semibold">{origin}</span>
+        <div className="text-xs font-mono text-[var(--ink-muted)] shrink-0 truncate" title={origin}>
+          Host: <span className="text-[var(--ink-primary)] font-semibold">{origin}</span>
         </div>
       </div>
 
       {/* Body */}
       <div className="p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[var(--ink-primary)] [overflow-wrap:break-word]">
               {active.title}
             </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-              {active.desc}
-            </p>
+            <p className="text-xs text-[var(--ink-secondary)] mt-0.5 [overflow-wrap:anywhere]">{active.desc}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs transition shrink-0 self-start sm:self-auto cursor-pointer"
-          >
+          <ActionButton type="button" size="sm" onClick={handleCopy}>
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                <span>Copied Snippet!</span>
+                <span>Copied</span>
               </>
             ) : (
               <>
@@ -185,13 +182,13 @@ export default async function proxy(req: NextRequest) {
                 <span>Copy Snippet</span>
               </>
             )}
-          </button>
+          </ActionButton>
         </div>
 
-        <pre className="p-4 rounded-xl bg-zinc-950 text-zinc-100 font-mono text-xs sm:text-[13px] overflow-x-auto leading-relaxed border border-zinc-800">
+        <pre className="p-4 rounded-xl bg-[#0d0e12] text-zinc-100 font-mono text-xs sm:text-[13px] overflow-x-auto scroll-contain leading-relaxed border border-[var(--border-hairline)]">
           <code>{active.code}</code>
         </pre>
       </div>
-    </div>
+    </SurfacePanel>
   );
 }

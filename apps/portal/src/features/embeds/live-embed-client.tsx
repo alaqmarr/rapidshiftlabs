@@ -671,24 +671,24 @@ export function LiveEmbedClient({
     }
   };
 
-  // Unified Typography & Theme Classes - High-Contrast & Beautiful in Both Modes
+  // Unified Alabaster & Obsidian Theme Classes — Crisp Hairline Borders
   const cardBgClass = isDark
-    ? "bg-zinc-900 border-zinc-800 text-zinc-100 shadow-lg"
-    : "bg-white border-zinc-200 text-zinc-900 shadow-md";
-  const headerBorderClass = isDark ? "border-zinc-800/80" : "border-zinc-200";
+    ? "bg-[#111114] border-[#232329] text-[#fafafa] shadow-sm"
+    : "bg-white border-[#e4e2dc] text-[#111113] shadow-sm";
+  const headerBorderClass = isDark ? "border-[#232329]" : "border-[#e4e2dc]";
   const itemBgClass = isDark
-    ? "bg-zinc-800/40 border-zinc-700/50 hover:border-zinc-600/70 text-zinc-200"
-    : "bg-zinc-50 border-zinc-200/80 hover:border-zinc-300 text-zinc-800";
-  const subtleTextClass = isDark ? "text-zinc-400 font-sans" : "text-zinc-500 font-sans";
-  const headingTextClass = isDark ? "text-zinc-100 font-steel tracking-tight" : "text-zinc-900 font-steel tracking-tight";
-  const secondaryTextClass = isDark ? "text-zinc-300 font-sans" : "text-zinc-700 font-sans";
+    ? "bg-[#18181c] border-[#232329] hover:border-[#32323b] text-[#fafafa]"
+    : "bg-[#efeee9]/60 border-[#e4e2dc] hover:border-[#d1cec5] text-[#111113]";
+  const subtleTextClass = isDark ? "text-[#a1a1aa] font-sans" : "text-[#52525b] font-sans";
+  const headingTextClass = isDark ? "text-[#fafafa] font-sans tracking-tight" : "text-[#111113] font-sans tracking-tight";
+  const secondaryTextClass = isDark ? "text-[#a1a1aa] font-sans" : "text-[#52525b] font-sans";
   const inputBgClass = isDark
-    ? "bg-zinc-800/80 border-zinc-700 text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-    : "bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500";
+    ? "bg-[#18181c] border-[#32323b] text-[#fafafa] placeholder:text-[#71717a] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6]"
+    : "bg-white border-[#d1cec5] text-[#111113] placeholder:text-[#71717a] focus:border-[#1d4ed8] focus:ring-1 focus:ring-[#1d4ed8]";
   const buttonSecondaryClass = isDark
-    ? "border-zinc-700/70 hover:bg-zinc-800 text-zinc-300 hover:text-white"
-    : "border-zinc-200 hover:bg-zinc-100 text-zinc-700 hover:text-zinc-900";
-  const modalBackdropClass = "fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 scroll-contain";
+    ? "border-[#232329] hover:bg-[#18181c] text-[#a1a1aa] hover:text-[#fafafa]"
+    : "border-[#e4e2dc] hover:bg-[#efeee9] text-[#52525b] hover:text-[#111113]";
+  const modalBackdropClass = "fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 scroll-contain";
 
   // Widget Category Type Flags
   const isInvoiceWidget =
@@ -1016,23 +1016,23 @@ export function LiveEmbedClient({
                       )}
 
                       <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-zinc-900/60 border-zinc-800" : "bg-white border-zinc-200"}`}>
-                          <div className={`text-[10px] uppercase font-bold ${subtleTextClass}`}>
-                            {tenure.isOneTime ? "One-Time Fee" : "Cycle Retainer"}
+                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-[#111114] border-[#232329]" : "bg-white border-[#e4e2dc]"}`}>
+                          <div className={`text-[11px] font-medium ${subtleTextClass}`}>
+                            {tenure.isOneTime ? "One-time fee" : "Cycle retainer"}
                           </div>
-                          <div className={`font-mono font-bold text-xs mt-0.5 ${headingTextClass}`}>
+                          <div className={`font-mono tabular-nums font-bold text-xs mt-0.5 ${headingTextClass}`}>
                             ₹{formatMinorToINR(activeContract.amountMinor)}
                           </div>
                         </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-zinc-900/60 border-zinc-800" : "bg-white border-zinc-200"}`}>
-                          <div className={`text-[10px] uppercase font-bold ${subtleTextClass}`}>Total Value (TCV)</div>
-                          <div className="font-mono font-bold text-xs mt-0.5 text-emerald-500">
+                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-[#111114] border-[#232329]" : "bg-white border-[#e4e2dc]"}`}>
+                          <div className={`text-[11px] font-medium ${subtleTextClass}`}>Total value (TCV)</div>
+                          <div className="font-mono tabular-nums font-bold text-xs mt-0.5 text-emerald-500">
                             ₹{formatMinorToINR(tenure.totalContractValueMinor)}
                           </div>
                         </div>
-                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-zinc-900/60 border-zinc-800" : "bg-white border-zinc-200"}`}>
-                          <div className={`text-[10px] uppercase font-bold ${subtleTextClass}`}>Engagement</div>
-                          <div className={`font-mono font-bold text-xs uppercase mt-0.5 ${headingTextClass}`}>
+                        <div className={`p-2.5 rounded-lg border ${isDark ? "bg-[#111114] border-[#232329]" : "bg-white border-[#e4e2dc]"}`}>
+                          <div className={`text-[11px] font-medium ${subtleTextClass}`}>Engagement</div>
+                          <div className={`font-mono font-bold text-xs mt-0.5 capitalize ${headingTextClass}`}>
                             {tenure.isOneTime
                               ? "One-Time"
                               : `${getBillingCycleLabel(activeContract.billingCycle, activeContract.intervalCount)}`}
@@ -2214,12 +2214,12 @@ export function LiveEmbedClient({
                             HTTP Probe
                           </p>
                           <p
-                            className={`font-tech font-extrabold text-sm mt-0.5 tracking-tight tabular-nums ${
+                            className={`font-mono font-extrabold text-sm mt-0.5 tracking-tight tabular-nums ${
                               isUp ? "text-emerald-500" : isDown ? "text-rose-500" : headingTextClass
                             }`}
                           >
                             {httpStatus !== null
-                              ? `${httpStatus}${latencyMs !== null ? ` · ${latencyMs}ms` : ""}`
+                              ? `${httpStatus}${latencyMs !== null ? ` / ${latencyMs}ms` : ""}`
                               : isUp
                               ? "Up"
                               : status.toUpperCase()}
@@ -2341,7 +2341,7 @@ export function LiveEmbedClient({
             {/* Existing Tickets List */}
             {tickets.length > 0 ? (
               <div className="space-y-2 pt-1">
-                <span className={`text-[11px] font-bold uppercase ${subtleTextClass}`}>
+                <span className={`text-[11px] font-semibold ${subtleTextClass}`}>
                   Support Threads ({tickets.length})
                 </span>
                 {tickets.slice(0, widget === "ticket-list" ? 8 : 4).map((t) => (
@@ -2865,7 +2865,7 @@ export function LiveEmbedClient({
                               <span className={`font-mono ${headingTextClass}`}>{s.entryPage}</span>
                             </div>
                             <div className={`font-mono text-[10px] ${subtleTextClass}`}>
-                              {s.country} · {s.referrer} · {s.browser}
+                              {s.country} / {s.referrer} / {s.browser}
                             </div>
                           </div>
                         ))}
@@ -2883,8 +2883,16 @@ export function LiveEmbedClient({
 
         {/* MODAL 1: In-Place Payment Processing */}
         {activeModal === "pay" && selectedInvoice && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-md p-6 rounded-2xl border ${cardBgClass} space-y-5 relative shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setActiveModal(null);
+                setPaymentReceipt(null);
+              }
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-md p-6 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-5 relative shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div className="flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-blue-500" />
@@ -2923,7 +2931,7 @@ export function LiveEmbedClient({
                     </div>
                     <div className="flex justify-between">
                       <span className={subtleTextClass}>Payment Mode</span>
-                      <span className={`uppercase font-mono ${headingTextClass}`}>
+                      <span className={`font-mono font-semibold ${headingTextClass}`}>
                         {paymentReceipt.payment?.method || paymentMethod}
                       </span>
                     </div>
@@ -2959,12 +2967,12 @@ export function LiveEmbedClient({
                           key={method}
                           type="button"
                           onClick={() => setPaymentMethod(method)}
-                          className={`py-2 rounded-xl border text-center font-bold uppercase text-[10px] transition cursor-pointer ${
+                          className={`py-2 rounded-xl border text-center font-semibold capitalize text-xs transition-colors cursor-pointer ${
                             paymentMethod === method
                               ? "bg-blue-600 text-white border-blue-500 shadow-xs"
                               : isDark
-                              ? "border-zinc-700/60 text-zinc-400 hover:text-white"
-                              : "border-zinc-200 text-zinc-600 hover:text-zinc-900 bg-zinc-50"
+                              ? "border-[#232329] text-[#a1a1aa] hover:text-[#fafafa]"
+                              : "border-[#e4e2dc] text-[#52525b] hover:text-[#111113] bg-[#efeee9]/60"
                           }`}
                         >
                           {method.replace("_", " ")}
@@ -2989,8 +2997,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 2: In-Place Terminal Log Streamer */}
         {activeModal === "logs" && selectedProcess && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-xl p-5 rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-xl p-5 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div className="flex items-center gap-2">
                   <Terminal className="w-4 h-4 text-emerald-500" />
@@ -3029,8 +3042,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 3: In-Place New Ticket Creator */}
         {activeModal === "new-ticket" && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-md p-6 rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-md p-6 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div className="flex items-center gap-2">
                   <LifeBuoy className="w-4 h-4 text-blue-500" />
@@ -3112,8 +3130,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 4: In-Place Ticket Thread & Reply */}
         {activeModal === "ticket-thread" && selectedTicket && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-lg p-5 rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-lg p-5 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div>
                   <h3 className={`text-sm font-bold ${headingTextClass}`}>{selectedTicket.subject}</h3>
@@ -3178,8 +3201,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 5: Invoice Breakdown Details (Itemized Lines & Taxes) */}
         {activeModal === "invoice-details" && selectedInvoice && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-lg p-6 rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-lg p-6 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               {/* Modal Header */}
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div className="flex items-center gap-2">
@@ -3222,7 +3250,7 @@ export function LiveEmbedClient({
                 </div>
                 <div className={`p-2.5 rounded-xl border ${itemBgClass}`}>
                   <span className={`text-[10px]  font-bold  ${subtleTextClass}`}>Tax Mode</span>
-                  <p className={`font-semibold mt-0.5 uppercase ${headingTextClass}`}>
+                  <p className={`font-semibold mt-0.5 ${headingTextClass}`}>
                     {selectedInvoice.billingMode?.replace("_", " ") || "Non GST"}
                   </p>
                 </div>
@@ -3375,8 +3403,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 6: In-Place Invoices Ledger Modal */}
         {activeModal === "invoices-modal" && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-lg p-5 rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-lg p-5 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <h3 className={`text-sm font-bold ${headingTextClass}`}>Invoices Ledger</h3>
                 <button
@@ -3444,8 +3477,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 7: In-Place Payments History Modal */}
         {activeModal === "payments-modal" && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-lg p-5 rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-lg p-5 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <h3 className={`text-sm font-bold ${headingTextClass}`}>Payment History</h3>
                 <button
@@ -3485,8 +3523,13 @@ export function LiveEmbedClient({
 
         {/* MODAL 8: Payment Receipt Details Modal */}
         {activeModal === "payment-receipt" && selectedPayment && (
-          <div className={modalBackdropClass}>
-            <div className={`w-full max-w-md p-6 rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl`}>
+          <div
+            className={modalBackdropClass}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setActiveModal(null);
+            }}
+          >
+            <div className={`rsl-dialog-panel w-full max-w-md p-6 rounded-t-2xl sm:rounded-2xl border ${cardBgClass} space-y-4 relative text-xs shadow-2xl max-h-[90dvh] overflow-y-auto scroll-contain pb-safe`}>
               <div className={`flex items-center justify-between border-b pb-3.5 ${headerBorderClass}`}>
                 <div className="flex items-center gap-2">
                   <Receipt className="w-4 h-4 text-emerald-500" />
@@ -3518,7 +3561,7 @@ export function LiveEmbedClient({
               <div className={`p-3.5 rounded-xl border ${itemBgClass} space-y-2`}>
                 <div className="flex justify-between">
                   <span className={subtleTextClass}>Payment Mode</span>
-                  <span className={`font-mono uppercase font-semibold ${headingTextClass}`}>
+                  <span className={`font-mono font-semibold ${headingTextClass}`}>
                     {selectedPayment.method}
                   </span>
                 </div>
@@ -3592,13 +3635,13 @@ function NotConfiguredCard({
   accent?: string;
 }) {
   const cardBgClass = isDark
-    ? "bg-zinc-900/60 border-zinc-800/80 text-zinc-200"
-    : "bg-white border-zinc-200/90 text-zinc-800";
+    ? "bg-[#111114] border-[#232329] text-[#fafafa]"
+    : "bg-white border-[#e4e2dc] text-[#111113]";
   const itemBgClass = isDark
-    ? "bg-zinc-950/60 border-zinc-800/80 text-zinc-300"
-    : "bg-zinc-50/90 border-zinc-200/80 text-zinc-700";
-  const headingTextClass = isDark ? "text-zinc-100" : "text-zinc-900";
-  const subtleTextClass = isDark ? "text-zinc-400" : "text-zinc-500";
+    ? "bg-[#18181c] border-[#232329] text-[#fafafa]"
+    : "bg-[#efeee9]/60 border-[#e4e2dc] text-[#111113]";
+  const headingTextClass = isDark ? "text-[#fafafa]" : "text-[#111113]";
+  const subtleTextClass = isDark ? "text-[#a1a1aa]" : "text-[#52525b]";
 
   return (
     <div className={`p-4 sm:p-5 rounded-2xl border ${cardBgClass} space-y-4`}>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  Shield,
   LayoutDashboard,
   Users,
   FileText,
@@ -24,7 +23,6 @@ import {
   Menu,
   X,
   ExternalLink,
-  Sparkles,
   BookOpen,
 } from "lucide-react";
 import { RapidShiftLogo } from "@/components/brand/rapidshift-logo";
@@ -48,11 +46,26 @@ interface NavGroup {
 }
 
 const ROLE_BADGES: Record<string, { label: string; className: string }> = {
-  owner: { label: "Owner", className: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-800 dark:border-zinc-200" },
-  superadmin: { label: "SuperAdmin", className: "bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border-blue-200 dark:border-blue-800" },
-  finance: { label: "Finance", className: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" },
-  ops: { label: "Operations", className: "bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800" },
-  support: { label: "Support", className: "bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800" },
+  owner: {
+    label: "Owner",
+    className: "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-zinc-800 dark:border-zinc-200",
+  },
+  superadmin: {
+    label: "SuperAdmin",
+    className: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800",
+  },
+  finance: {
+    label: "Finance",
+    className: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+  },
+  ops: {
+    label: "Operations",
+    className: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+  },
+  support: {
+    label: "Support",
+    className: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border-sky-200 dark:border-sky-800",
+  },
 };
 
 function getFilteredNav(role: string): NavGroup[] {
@@ -63,10 +76,8 @@ function getFilteredNav(role: string): NavGroup[] {
 
   return [
     {
-      category: "Main",
-      items: [
-        { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-      ],
+      category: "Overview",
+      items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
     },
     {
       category: "Commercial",
@@ -95,9 +106,7 @@ function getFilteredNav(role: string): NavGroup[] {
       : [
           {
             category: "Infrastructure",
-            items: [
-              { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-            ],
+            items: [{ href: "/admin/analytics", label: "Analytics", icon: BarChart3 }],
           },
         ]),
     {
@@ -152,227 +161,197 @@ export function AdminShell({ userEmail, userRole, children }: AdminShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
-  // Compute active item for breadcrumb
   const currentItem = allNavItems.find((item) =>
-    item.href === "/admin"
-      ? pathname === "/admin"
-      : pathname?.startsWith(item.href)
+    item.href === "/admin" ? pathname === "/admin" : pathname?.startsWith(item.href),
+  );
+
+  const renderSidebarLinks = (closeMobile?: boolean) => (
+    <nav className="flex-1 overflow-y-auto scroll-contain px-3 py-4 space-y-5" aria-label="Admin Navigation">
+      {segregatedNav.map((group) => (
+        <div key={group.category} className="space-y-1">
+          <div className="px-2.5 pb-1 text-[11px] font-semibold text-[var(--ink-muted)]">
+            {group.category}
+          </div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.href === "/admin" ? pathname === "/admin" : pathname?.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={closeMobile ? () => setMobileMenuOpen(false) : undefined}
+                className={`flex items-center gap-2.5 px-2.5 min-h-9 rounded-xl text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] font-semibold border border-[var(--border-hairline)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] border border-transparent"
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[var(--accent-signal)]" : "text-[var(--ink-muted)]"}`} />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
   );
 
   return (
-    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased">
+    <div className="min-h-dvh flex bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased">
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
 
-      {/* Top Application Shell Header */}
-      <header className="sticky top-0 z-50 pt-safe border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl shadow-xs transition-colors">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-          <div className="h-16 flex items-center justify-between gap-3 sm:gap-4">
-            {/* Left: Brand + Breadcrumb */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              {/* Mobile menu trigger */}
+      {/* Desktop Translucent Sticky Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-r border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 backdrop-blur-xl z-40">
+        <div className="h-16 px-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2 shrink-0">
+          <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+            <RapidShiftLogo size={30} showWordmark={true} />
+          </Link>
+        </div>
+
+        {renderSidebarLinks(false)}
+
+        <div className="p-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/35 space-y-2.5 shrink-0 pb-safe">
+          <div className="flex items-center justify-between gap-2 px-1 min-w-0">
+            <div className="min-w-0">
+              <div
+                title={userEmail}
+                data-testid="admin-email"
+                className="text-xs font-semibold text-[var(--ink-primary)] truncate"
+              >
+                {userEmail}
+              </div>
+              <div className="mt-1">
+                <span
+                  className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ${
+                    ROLE_BADGES[userRole]?.className || "bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
+                  }`}
+                >
+                  {ROLE_BADGES[userRole]?.label || userRole}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              title="Sign out of Admin Console"
+              data-testid="admin-sign-out"
+            >
+              <LogOut className={`w-4 h-4 ${isSigningOut ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Sticky Top Utility Bar */}
+        <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-xl">
+          <div className="h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="admin-mobile-drawer"
-                className="lg:hidden min-w-11 min-h-11 flex items-center justify-center rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="lg:hidden min-w-10 min-h-10 flex items-center justify-center rounded-xl text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
 
-              <Link
-                href="/admin"
-                className="flex items-center gap-2.5 group transition-transform active:scale-98 min-w-0"
-              >
-                <RapidShiftLogo size={34} />
-                <div className="flex flex-col min-w-0">
-                  <span className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none truncate">
-                    RapidShift<span className="text-blue-600 dark:text-blue-400">Labs</span>
-                  </span>
-                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                    Control Panel
-                  </span>
-                </div>
+              <Link href="/admin" className="lg:hidden flex items-center gap-2 min-w-0">
+                <RapidShiftLogo size={26} />
+                <span className="font-bold text-sm tracking-tight text-[var(--ink-primary)] truncate">
+                  RapidShift
+                </span>
               </Link>
 
-              {/* Breadcrumb separator on desktop */}
-              {currentItem && currentItem.href !== "/admin" && (
-                <div className="hidden sm:flex items-center gap-2 text-zinc-400 dark:text-zinc-600 ml-2 shrink-0">
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-                    {currentItem.label}
-                  </span>
-                </div>
-              )}
+              <div className="hidden lg:flex items-center gap-2 text-xs min-w-0">
+                <span className="text-[var(--ink-muted)] font-medium">Admin</span>
+                {currentItem && (
+                  <>
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+                    <span className="font-semibold text-[var(--ink-primary)] truncate">
+                      {currentItem.label}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Center-Right: System Health & User Session Profile */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <SmartCommandPalette realm="admin" />
 
-              {/* Engine status badge */}
-              <div className="hidden md:flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
-                <span className="font-mono tracking-tight">WAL Ready</span>
-              </div>
+              <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-[var(--bg-surface)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]">
+                WAL Ready
+              </span>
 
-              {/* Resources Runbooks Link */}
-              <Link
-                href="/resources"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors shrink-0"
-                title="Operational Runbooks & Live Embeds"
-              >
-                <BookOpen className="w-3.5 h-3.5 opacity-70 shrink-0" />
-                <span>Resources</span>
-              </Link>
-
-              {/* Client Portal Link */}
               <Link
                 href="/portal"
                 target="_blank"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-medium text-[var(--ink-primary)] transition-colors shrink-0"
                 title="Preview Client Portal"
               >
                 <span>Client Portal</span>
-                <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
+                <ExternalLink className="w-3 h-3 text-[var(--ink-muted)] shrink-0" />
               </Link>
 
-              {/* User Account Chip */}
-              <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-zinc-200 dark:border-zinc-800 min-w-0">
-                <div className="hidden sm:flex flex-col text-right min-w-0 max-w-[200px]">
-                  <span
-                    title={userEmail}
-                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight truncate"
-                    data-testid="admin-email"
-                  >
-                    {userEmail}
-                  </span>
-                  <div className="flex items-center justify-end gap-1 mt-0.5">
-                    <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold border ${ROLE_BADGES[userRole]?.className || "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"}`}>
-                      {ROLE_BADGES[userRole]?.label || userRole}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleSignOut}
-                  disabled={isSigningOut}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-9 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-                  title="Sign out of Admin Console"
-                  data-testid="admin-sign-out"
-                >
-                  <LogOut className={`w-3.5 h-3.5 shrink-0 ${isSigningOut ? "animate-spin" : ""}`} />
-                  <span className="hidden sm:inline">{isSigningOut ? "Signing out..." : "Sign Out"}</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 min-h-9 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface)] hover:text-rose-600 rounded-xl border border-[var(--border-hairline)] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                title="Sign out"
+              >
+                <LogOut className={`w-3.5 h-3.5 shrink-0 ${isSigningOut ? "animate-spin" : ""}`} />
+              </button>
             </div>
           </div>
+
+          {/* Mobile Drawer Menu */}
+          {mobileMenuOpen && (
+            <div
+              id="admin-mobile-drawer"
+              role="navigation"
+              aria-label="Mobile Admin Navigation"
+              className="lg:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] max-h-[calc(100dvh-4rem)] overflow-y-auto scroll-contain pb-safe"
+            >
+              {renderSidebarLinks(true)}
+            </div>
+          )}
+        </header>
+
+        <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full focus:outline-none">
+          {children}
         </div>
 
-        {/* Desktop Segregated Horizontal Navigation Bar */}
-        <div className="hidden lg:block border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
-          <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-            <nav className="flex items-center gap-2 overflow-x-auto py-1.5 no-scrollbar text-xs" aria-label="Admin Navigation">
-              {segregatedNav.map((group, groupIdx) => (
-                <div key={group.category} className="flex items-center gap-1 shrink-0">
-                  {groupIdx > 0 && (
-                    <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800 mx-1.5 shrink-0" />
-                  )}
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive =
-                      item.href === "/admin"
-                        ? pathname === "/admin"
-                        : pathname?.startsWith(item.href);
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
-                          isActive
-                            ? "bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shadow-xs ring-1 ring-blue-500/20 font-semibold"
-                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
-                        }`}
-                      >
-                        <Icon className={`w-3.5 h-3.5 ${isActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </nav>
+        <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3.5 pb-safe mt-auto">
+          <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[var(--ink-secondary)]">RapidShift Labs Control Panel</span>
+              <span>/ Self-Hosted Node</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/resources" className="hover:text-[var(--ink-primary)] transition-colors">
+                Resources
+              </Link>
+              <Link href="/status/system" className="hover:text-[var(--ink-primary)] transition-colors">
+                System Status
+              </Link>
+              <Link href="/embed/billing-summary" target="_blank" className="hover:text-[var(--ink-primary)] transition-colors">
+                Embed Preview
+              </Link>
+            </div>
           </div>
-        </div>
-
-        {/* Mobile Navigation Drawer with Segregated Categories */}
-        {mobileMenuOpen && (
-          <div
-            id="admin-mobile-drawer"
-            role="navigation"
-            aria-label="Mobile Admin Navigation"
-            className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-4 space-y-4 max-h-[calc(100dvh-4.5rem)] overflow-y-auto scroll-contain pb-safe"
-          >
-            {segregatedNav.map((group) => (
-              <div key={group.category} className="space-y-2">
-                <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 px-2">
-                  {group.category}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive =
-                      item.href === "/admin"
-                        ? pathname === "/admin"
-                        : pathname?.startsWith(item.href);
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={isActive ? "page" : undefined}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 min-h-11 rounded-xl text-xs font-medium transition-colors ${
-                          isActive
-                            ? "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200 dark:border-blue-800"
-                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 text-blue-500 shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </header>
-
-      {/* Main Content Viewport */}
-      <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full focus:outline-none">
-        {children}
+        </footer>
       </div>
-
-      {/* Modern Compact Footer */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 py-4 pb-safe mt-auto">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-zinc-700 dark:text-zinc-300">RapidShift Labs Control Panel</span>
-            <span className="text-zinc-400">Self-Hosted Production Node</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-[11px]">
-            <span>SQLite libSQL WAL</span>
-            <Link href="/status/system" className="hover:underline">System Status</Link>
-            <Link href="/embed/billing-summary" target="_blank" className="hover:underline">Embed Preview</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

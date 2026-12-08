@@ -27,10 +27,16 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
-import { IosSpinner } from "@/components/ui/ios-spinner";
 import { getSiteOrigin } from "@/lib/site-url";
 import { ALL_UNIVERSAL_SCOPES } from "@/features/portal/portal-api-keys-view";
 import type { WidgetCatalogItem } from "./embed-studio";
+import {
+  PageHeader,
+  SurfacePanel,
+  SegmentedTabs,
+  StatusPill,
+  ActionButton,
+} from "@/components/ui/rsl-kit";
 
 interface PortalEmbedsViewProps {
   clientId: string;
@@ -179,15 +185,16 @@ export function PortalEmbedsView({
       }
       showSuccess(
         "Universal API Key Generated",
-        "Your permanent API key is now active across all 23 embeds (Web Components & Iframes) and the Client Data API. No more 15-minute token minting needed!",
+        "Your permanent API key is now active across all 23 embeds (Web Components & Iframes) and the Client Data API.",
         [
           { label: "Universal API Key", value: data.rawKey, copyable: true, isMonospace: true },
-          { label: "Client Account", value: clientId },
+          { label: "Client Account", value: clientId, isMonospace: true },
         ],
         data.rawKey
       );
-    } catch (err: any) {
-      showError("API Key Error", err.message || "Failed to generate API key");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to generate API key";
+      showError("API Key Error", msg);
     } finally {
       setGeneratingKey(false);
     }
@@ -273,6 +280,7 @@ export function PortalEmbedsView({
     }, 0);
     return () => clearTimeout(id);
   }, []);
+
   const displayApiKey = universalApiKey || "rpk_live_YOUR_UNIVERSAL_API_KEY";
 
   const webComponentSnippet =
@@ -366,8 +374,8 @@ console.log("Client Data:", data);`;
       margin: 0;
       padding: 32px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: ${theme === "dark" ? "#09090b" : "#f8fafc"};
-      color: ${theme === "dark" ? "#f4f4f5" : "#0f172a"};
+      background: ${theme === "dark" ? "#09090b" : "#f6f6f3"};
+      color: ${theme === "dark" ? "#fafafa" : "#111113"};
     }
     .container { max-width: 960px; margin: 0 auto; }
   </style>
@@ -396,161 +404,154 @@ console.log("Client Data:", data);`;
 
   return (
     <div className="space-y-5">
-      {/* Header Banner */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
-              <Code2 className="w-3.5 h-3.5" />
-              <span>23 Card-Only Embeddable Widgets / Universal API Key Ready</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">
-              Embed Studio / {clientName}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl">
-              Generate one permanent Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) and use it across all {widgets.length} Web Components, Iframes, and the Client Data API without outer wrapper divs.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
+      <PageHeader
+        title="Embed Studio"
+        meta={<StatusPill tone="info">{widgets.length} card-only widgets</StatusPill>}
+        subtitle={
+          <span>
+            Generate one Universal API Key (<code className="font-mono text-[var(--accent-signal)]">rpk_live_...</code>) for{" "}
+            <strong title={clientName} className="text-[var(--ink-primary)]">
+              {clientName}
+            </strong>{" "}
+            and embed across Web Components, Iframes, or REST APIs.
+          </span>
+        }
+        actions={
+          <>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              loading={generatingKey}
               onClick={handleGenerateUniversalKey}
-              disabled={generatingKey}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              {generatingKey ? (
-                <IosSpinner size="xs" className="text-current" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5" />
-              )}
-              <span>{universalApiKey ? "Regenerate Universal API Key" : "Generate Universal API Key"}</span>
-            </button>
+              {!generatingKey && <Sparkles className="w-3.5 h-3.5" />}
+              <span>{universalApiKey ? "Regenerate universal key" : "Generate universal key"}</span>
+            </ActionButton>
 
-            <button
-              onClick={handleDownloadDemoHtml}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
-            >
+            <ActionButton variant="secondary" size="sm" onClick={handleDownloadDemoHtml}>
               <Download className="w-3.5 h-3.5" />
-              <span>Download HTML Demo</span>
-            </button>
+              <span>Download HTML demo</span>
+            </ActionButton>
 
             <Link
               href="/resources#embed-playground"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Docs &amp; Guide</span>
+              <span>Docs &amp; guide</span>
             </Link>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
-      {/* Independent-Scroll Master-Detail Studio Layout */}
+      {/* Master-Detail Studio Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100dvh-14.5rem)] lg:min-h-[680px] lg:overflow-hidden">
-        {/* Left Column: Auth Mode, Theme & Scrollable Widget Catalog (4 cols) */}
+        {/* Left Column: Auth Mode, Theme & Scrollable Widget Catalog */}
         <div className="lg:col-span-4 flex flex-col gap-4 lg:h-full lg:overflow-hidden">
-          {/* Authentication & Theme Compact Card */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs space-y-3 shrink-0">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Auth &amp; Theme</span>
-              </label>
-              <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-950">
-                {(["light", "dark", "system"] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTheme(t)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold capitalize transition-colors cursor-pointer ${
-                      theme === t
-                        ? "bg-blue-600 text-white shadow-2xs"
-                        : "text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+          <SurfacePanel className="shrink-0">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
+                  <Key className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+                  <span>Auth &amp; theme</span>
+                </label>
+                <div className="inline-flex rounded-lg border border-[var(--border-hairline)] p-0.5 bg-[var(--bg-subtle)]">
+                  {(["light", "dark", "system"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setTheme(t)}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+                        theme === t
+                          ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                          : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                onClick={() => setAuthMode("apikey")}
-                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
-                  authMode === "apikey"
-                    ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
-                    : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
-                }`}
-              >
-                Universal API Key
-              </button>
-              <button
-                onClick={() => setAuthMode("token")}
-                className={`py-1.5 px-2.5 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
-                  authMode === "token"
-                    ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
-                    : "bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700"
-                }`}
-              >
-                15m Scoped Token
-              </button>
-            </div>
-
-            {authMode === "apikey" ? (
-              <input
-                type="text"
-                value={universalApiKey}
-                onChange={(e) => {
-                  setUniversalApiKey(e.target.value);
-                  try {
-                    localStorage.setItem(`rsl_universal_api_key_${clientId}`, e.target.value);
-                  } catch {
-                    // ignore
-                  }
-                }}
-                placeholder="Paste rpk_live_... or click Generate above"
-                className="w-full px-3 py-1.5 text-xs font-mono rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100"
-              />
-            ) : (
-              <div className="flex items-center justify-between pt-0.5">
-                <span className="text-[11px] font-mono text-zinc-500 truncate max-w-[180px]">
-                  {activeToken || "Minting..."}
-                </span>
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  onClick={handleMintToken}
-                  disabled={mintingToken}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                  type="button"
+                  onClick={() => setAuthMode("apikey")}
+                  className={`py-1.5 px-2.5 min-h-9 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
+                    authMode === "apikey"
+                      ? "bg-[var(--accent-signal)] text-white border-transparent"
+                      : "bg-[var(--bg-subtle)]/60 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border-[var(--border-hairline)]"
+                  }`}
                 >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Mint 15m Token</span>
+                  Universal API Key
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode("token")}
+                  className={`py-1.5 px-2.5 min-h-9 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
+                    authMode === "token"
+                      ? "bg-[var(--accent-signal)] text-white border-transparent"
+                      : "bg-[var(--bg-subtle)]/60 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border-[var(--border-hairline)]"
+                  }`}
+                >
+                  15m Scoped Token
                 </button>
               </div>
-            )}
-          </div>
+
+              {authMode === "apikey" ? (
+                <input
+                  type="text"
+                  value={universalApiKey}
+                  onChange={(e) => {
+                    setUniversalApiKey(e.target.value);
+                    try {
+                      localStorage.setItem(`rsl_universal_api_key_${clientId}`, e.target.value);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  placeholder="Paste rpk_live_... or click Generate above"
+                  className="w-full px-3 py-1.5 min-h-9 text-xs font-mono rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+                />
+              ) : (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span title={activeToken} className="text-[11px] font-mono text-[var(--ink-muted)] truncate max-w-[180px]">
+                    {activeToken || "Minting..."}
+                  </span>
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    loading={mintingToken}
+                    onClick={handleMintToken}
+                  >
+                    {!mintingToken && <RefreshCw className="w-3 h-3" />}
+                    <span>Mint token</span>
+                  </ActionButton>
+                </div>
+              )}
+            </div>
+          </SurfacePanel>
 
           {/* Independently Scrollable Widget Catalog */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-xs flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="rsl-surface-card p-4 flex flex-col flex-1 min-h-0 overflow-hidden">
             <div className="flex items-center justify-between mb-2.5 shrink-0">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                Available Widgets ({filteredWidgets.length}/{widgets.length})
+              <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                Available widgets ({filteredWidgets.length}/{widgets.length})
               </span>
-              <span className="text-[10px] font-mono text-zinc-400">rsl-*</span>
+              <span className="text-[11px] font-mono text-[var(--ink-muted)]">rsl-*</span>
             </div>
 
-            {/* Search Input */}
             <div className="relative mb-2.5 shrink-0">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search widgets by name or tag..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-8 pr-3 py-1.5 min-h-9 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
               />
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex flex-wrap gap-1 mb-3 shrink-0">
               {(
                 [
@@ -568,10 +569,10 @@ console.log("Client Data:", data);`;
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
                     categoryFilter === cat.id
-                      ? "bg-blue-600 text-white"
-                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                      ? "bg-[var(--accent-signal)] text-white"
+                      : "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-hairline)]"
                   }`}
                 >
                   {cat.label}
@@ -586,17 +587,24 @@ console.log("Client Data:", data);`;
                 return (
                   <button
                     key={w.name}
+                    type="button"
                     onClick={() => setSelectedWidgetName(w.name)}
                     className={`w-full text-left p-2.5 rounded-xl transition-colors flex items-start gap-2.5 cursor-pointer border ${
                       isSelected
-                        ? "bg-blue-50/70 text-blue-700 border-blue-500 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700 font-semibold"
-                        : "border-zinc-200/60 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300"
+                        ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border-[var(--accent-signal)]/40 font-semibold"
+                        : "border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]/60 text-[var(--ink-primary)]"
                     }`}
                   >
-                    <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
+                    <Icon
+                      className={`w-4 h-4 mt-0.5 shrink-0 ${
+                        isSelected ? "text-[var(--accent-signal)]" : "text-[var(--ink-muted)]"
+                      }`}
+                    />
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs truncate">{w.title}</div>
-                      <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 truncate">&lt;{w.tag}&gt;</div>
+                      <div title={w.title} className="text-xs truncate">{w.title}</div>
+                      <div title={`<${w.tag}>`} className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
+                        &lt;{w.tag}&gt;
+                      </div>
                     </div>
                   </button>
                 );
@@ -605,68 +613,64 @@ console.log("Client Data:", data);`;
           </div>
         </div>
 
-        {/* Right Column: Independently Scrollable Live Preview & Code Snippets (8 cols) */}
+        {/* Right Column: Live Preview & Code Snippets */}
         <div className="lg:col-span-8 lg:h-full lg:overflow-y-auto scroll-contain space-y-5 pr-0.5">
-          {/* Selected Widget Info Bar */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-zinc-900 dark:text-white">
-                  {selectedWidget?.title}
-                </h2>
-                <code className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded">
-                  &lt;{selectedWidget?.tag}&gt;
-                </code>
+          <SurfacePanel>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-base font-bold text-[var(--ink-primary)]">
+                    {selectedWidget?.title}
+                  </h2>
+                  <code className="text-xs font-mono bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--accent-signal)] px-2 py-0.5 rounded">
+                    &lt;{selectedWidget?.tag}&gt;
+                  </code>
+                </div>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  {selectedWidget?.description}
+                </p>
               </div>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {selectedWidget?.description}
-              </p>
-            </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={() => setActiveTab("preview")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                  activeTab === "preview"
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs"
-                    : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5 inline mr-1" />
-                Live Preview
-              </button>
-              <button
-                onClick={() => setActiveTab("code")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                  activeTab === "code"
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs"
-                    : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                }`}
-              >
-                <Code2 className="w-3.5 h-3.5 inline mr-1" />
-                Integration Code
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <ActionButton
+                  variant={activeTab === "preview" ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => setActiveTab("preview")}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Live preview</span>
+                </ActionButton>
+                <ActionButton
+                  variant={activeTab === "code" ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => setActiveTab("code")}
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span>Integration code</span>
+                </ActionButton>
+              </div>
             </div>
-          </div>
+          </SurfacePanel>
 
-          {/* Live Preview Card */}
           {activeTab === "preview" ? (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
-              <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40">
-                <span className="flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  Card-Only Viewport / Zero Wrapper Padding
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>Card-only viewport / Zero wrapper padding</span>
                 </span>
-
+              }
+              headerActions={
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex items-center rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0.5">
+                  <div className="inline-flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5">
                     <button
                       type="button"
                       onClick={() => setViewportWidth("100%")}
-                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "100%"
-                          ? "bg-blue-600 text-white"
-                          : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                          ? "bg-[var(--accent-signal)] text-white"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                       }`}
                       title="Desktop Width (100%)"
                     >
@@ -675,10 +679,10 @@ console.log("Client Data:", data);`;
                     <button
                       type="button"
                       onClick={() => setViewportWidth("768px")}
-                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "768px"
-                          ? "bg-blue-600 text-white"
-                          : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                          ? "bg-[var(--accent-signal)] text-white"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                       }`}
                       title="Tablet Width (768px)"
                     >
@@ -687,10 +691,10 @@ console.log("Client Data:", data);`;
                     <button
                       type="button"
                       onClick={() => setViewportWidth("400px")}
-                      className={`p-1 rounded text-xs transition-colors cursor-pointer ${
+                      className={`p-1.5 rounded text-xs transition-colors cursor-pointer ${
                         viewportWidth === "400px"
-                          ? "bg-blue-600 text-white"
-                          : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+                          ? "bg-[var(--accent-signal)] text-white"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                       }`}
                       title="Mobile Width (400px)"
                     >
@@ -698,31 +702,30 @@ console.log("Client Data:", data);`;
                     </button>
                   </div>
 
-                  <button
-                    type="button"
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setPreviewKey((k) => k + 1)}
-                    className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
                     title="Reload Preview"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
+                  </ActionButton>
 
                   <a
                     href={previewUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 inline-flex items-center gap-1 transition-colors"
+                    className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-medium text-[var(--ink-primary)] transition-colors"
                   >
                     <span>Popout</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
-              </div>
-
-              {/* Iframe Preview Container (Card-only, dynamic height) */}
+              }
+            >
               <div
                 className={`p-5 flex justify-center transition-colors ${
-                  theme === "dark" ? "bg-zinc-950/90" : "bg-slate-100/80"
+                  theme === "dark" ? "bg-[#09090b]" : "bg-[#f6f6f3]"
                 }`}
               >
                 <div style={{ width: viewportWidth, maxWidth: "100%" }} className="transition-[width] duration-200">
@@ -735,68 +738,56 @@ console.log("Client Data:", data);`;
                   />
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
           ) : null}
 
-          {/* Always-Accessible Multi-Format Code Snippets Card */}
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
+          {/* Multi-Format Code Snippets */}
+          <SurfacePanel
+            headerActions={
+              <div className="flex flex-wrap items-center justify-between gap-3 w-full">
+                <SegmentedTabs
+                  value={embedType}
+                  onChange={setEmbedType}
+                  items={[
                     { id: "webcomponent", label: "1. Web Component" },
                     { id: "iframe", label: "2. Card-Only Iframe" },
                     { id: "react", label: "3. Next.js / React" },
-                    { id: "api", label: "4. Client Data REST API" },
-                  ] as const
-                ).map((fmt) => (
-                  <button
-                    key={fmt.id}
-                    type="button"
-                    onClick={() => setEmbedType(fmt.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                      embedType === fmt.id
-                        ? "bg-blue-600 text-white shadow-2xs"
-                        : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                    }`}
-                  >
-                    {fmt.label}
-                  </button>
-                ))}
+                    { id: "api", label: "4. REST API" },
+                  ]}
+                />
+
+                <ActionButton variant="primary" size="sm" onClick={handleCopyCode}>
+                  {copiedCode ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 rsl-check-draw" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy snippet</span>
+                    </>
+                  )}
+                </ActionButton>
               </div>
-
-              <button
-                onClick={handleCopyCode}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Snippet</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="relative">
-              <pre className="p-4 rounded-xl bg-zinc-950 text-zinc-100 font-mono text-xs overflow-x-auto leading-relaxed border border-zinc-800">
+            }
+          >
+            <div className="space-y-4">
+              <pre className="p-4 rounded-xl bg-zinc-950 text-zinc-100 font-mono text-xs overflow-x-auto leading-relaxed border border-[var(--border-hairline)]">
                 {currentSnippet}
               </pre>
-            </div>
 
-            <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-zinc-900 dark:text-white">Universal API Key &amp; Domain Portability: </span>
-                Your Universal API Key (<code className="font-mono text-blue-600 dark:text-blue-400">rpk_live_...</code>) automatically resolves your client account (<code className="font-mono text-blue-600 dark:text-blue-400">{clientId}</code>) for Web Components, Iframes, and <code className="font-mono text-blue-600 dark:text-blue-400">GET {origin}/api/v1/client/data</code>.
+              <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="font-semibold text-[var(--ink-primary)]">
+                    Universal API Key &amp; Domain Portability:{" "}
+                  </span>
+                  Your Universal API Key (<code className="font-mono text-[var(--accent-signal)]">rpk_live_...</code>) automatically resolves your client account (<code className="font-mono text-[var(--accent-signal)]">{clientId}</code>) for Web Components, Iframes, and <code className="font-mono text-[var(--accent-signal)]">GET {origin}/api/v1/client/data</code>.
+                </div>
               </div>
             </div>
-          </div>
+          </SurfacePanel>
         </div>
       </div>
     </div>

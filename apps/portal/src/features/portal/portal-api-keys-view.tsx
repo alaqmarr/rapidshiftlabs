@@ -5,7 +5,6 @@ import Link from "next/link";
 import { sileo } from "sileo";
 import {
   Key,
-  Shield,
   ShieldCheck,
   ShieldAlert,
   Plus,
@@ -14,15 +13,21 @@ import {
   Check,
   Code2,
   CheckCircle2,
-  AlertCircle,
-  X,
   Sparkles,
-  Layers,
   Globe,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { formatDate } from "@/lib/format";
 import { getSiteOrigin } from "@/lib/site-url";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  SurfacePanel,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+} from "@/components/ui/rsl-kit";
 
 export const ALL_UNIVERSAL_SCOPES = [
   "access:read",
@@ -84,6 +89,7 @@ export function PortalApiKeysView({
   const [keys, setKeys] = useState<PortalApiKeyItem[]>(initialKeys);
   const [gate] = useState<LiveGateInfo>(initialGate);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [revokeTargetKey, setRevokeTargetKey] = useState<PortalApiKeyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [savedUniversalKey, setSavedUniversalKey] = useState<string>("");
@@ -173,10 +179,10 @@ export function PortalApiKeysView({
       setShowGenerateModal(false);
       showSuccess(
         "Universal API Key Ready",
-        `New ${payload.type.toUpperCase()} key '${payload.name}' created. It works permanently across all 23 Embeds (Web Components & Iframes) and the Client Data API without needing to mint tokens.`,
+        `New ${payload.type.toUpperCase()} key '${payload.name}' created. It works across all 23 Embeds (Web Components & Iframes) and the Client Data API without needing to mint tokens.`,
         [
           { label: "Key Name", value: payload.name },
-          { label: "Key Prefix", value: data.apiKey.keyPrefix },
+          { label: "Key Prefix", value: data.apiKey.keyPrefix, isMonospace: true },
           { label: "Scopes Granted", value: `${payload.scopes.length} Scopes (All Embeds & Data)` },
           { label: "Raw API Key", value: data.rawKey, copyable: true, isMonospace: true },
         ],
@@ -204,16 +210,17 @@ export function PortalApiKeysView({
     });
   };
 
-  const handleRevokeKey = async (keyId: string) => {
-    if (!confirm("Are you sure you want to revoke this API key? Client requests and embeds using this key will be blocked immediately.")) return;
+  const handleConfirmRevokeKey = async () => {
+    if (!revokeTargetKey) return;
     try {
       setSubmitting(true);
-      const res = await fetch(`/api/v1/portal/api-keys/${keyId}`, {
+      const res = await fetch(`/api/v1/portal/api-keys/${revokeTargetKey.id}`, {
         method: "DELETE",
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Failed to revoke key");
 
+      setRevokeTargetKey(null);
       showSuccess("API Key Revoked", "The key was permanently deactivated and removed from active cache.");
       await refreshKeys();
     } catch (err: unknown) {
@@ -232,6 +239,7 @@ export function PortalApiKeysView({
     }, 0);
     return () => clearTimeout(id);
   }, []);
+
   const exampleKey = savedUniversalKey || "rpk_live_YOUR_UNIVERSAL_API_KEY";
 
   const webComponentUniversalSnippet = `<!-- 1. Load RapidShift Embed Engine once with your Universal API Key -->
@@ -273,235 +281,229 @@ export default async function proxy(req: Request) {
   return gate(req);
 }`;
 
+  const activeKeysCount = keys.filter((k) => !k.revokedAt).length;
+
   return (
-    <div className="space-y-8">
-      {/* Page Action Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20 shadow-xs">
-            <Key className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-              Universal API Keys, Embeds &amp; Access Gate
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Generate one permanent API key to power all 23 Web Component / Iframe embeds, Client Data APIs, and Access Gate for {clientName}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <button
-            onClick={handleOneClickUniversalKey}
-            disabled={submitting}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
-            data-testid="one-click-universal-key-btn"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>{submitting ? "Generating..." : "1-Click Universal Embed & API Key"}</span>
-          </button>
-
-          <button
-            onClick={() => setShowGenerateModal(true)}
-            className="inline-flex items-center gap-2 bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 active:scale-[0.98] text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-            data-testid="generate-key-btn"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Custom Scoped Key</span>
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="API Keys, Embeds & Access Gate"
+        subtitle={
+          <span>
+            Generate permanent API keys to power all 23 Web Component / Iframe embeds, Client Data APIs, and Access Gate for{" "}
+            <strong title={clientName} className="text-[var(--ink-primary)]">
+              {clientName}
+            </strong>
+            .
+          </span>
+        }
+        actions={
+          <>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              onClick={handleOneClickUniversalKey}
+              data-testid="one-click-universal-key-btn"
+            >
+              {!submitting && <Sparkles className="w-3.5 h-3.5" />}
+              <span>{submitting ? "Generating..." : "1-Click Universal Key"}</span>
+            </ActionButton>
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowGenerateModal(true)}
+              data-testid="generate-key-btn"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Custom scoped key</span>
+            </ActionButton>
+          </>
+        }
+      />
 
       {/* Universal Embed Key Banner */}
-      <section className="bg-gradient-to-r from-zinc-950 via-slate-900 to-blue-950 text-white border border-blue-500/30 rounded-2xl p-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-              <Layers className="w-3.5 h-3.5" />
-              <span>Zero Token Minting Required</span>
-            </div>
-            <h2 className="text-lg font-extrabold tracking-tight">
-              Use One Universal API Key Across All 23 Embeds &amp; REST APIs
-            </h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Instead of minting short-lived 15-minute <code className="text-blue-300 font-mono">emb_...</code> tokens each time, generate a permanent{" "}
-              <strong className="text-white">Universal API Key (<code className="font-mono text-emerald-300">rpk_live_...</code>)</strong> once. Pass it via{" "}
-              <code className="text-blue-300 font-mono">api-key=&quot;rpk_live_...&quot;</code> on Web Components,{" "}
-              <code className="text-blue-300 font-mono">?apiKey=rpk_live_...</code> on Iframes, or{" "}
-              <code className="text-blue-300 font-mono">x-api-key</code> on <code className="text-blue-300 font-mono">/api/v1/client/data</code>.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+      <SurfacePanel
+        title="One Universal API Key Across All 23 Embeds & REST APIs"
+        subtitle="Generate a permanent Universal API Key (rpk_live_...) once instead of minting short-lived 15-minute emb_... tokens."
+        headerActions={
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/portal/embeds"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--ink-primary)] transition-colors"
             >
-              <Code2 className="w-4 h-4 text-blue-300" />
+              <Code2 className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
               <span>Open Embed Studio</span>
             </Link>
-            <button
-              onClick={handleOneClickUniversalKey}
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/20 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Generate Universal Key Now</span>
-            </button>
+            <ActionButton variant="primary" size="sm" loading={submitting} onClick={handleOneClickUniversalKey}>
+              {!submitting && <Sparkles className="w-3.5 h-3.5" />}
+              <span>Generate universal key</span>
+            </ActionButton>
           </div>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+            Pass your key via{" "}
+            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--accent-signal)]">
+              api-key=&quot;rpk_live_...&quot;
+            </code>{" "}
+            on Web Components,{" "}
+            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--accent-signal)]">
+              ?apiKey=rpk_live_...
+            </code>{" "}
+            on Iframes, or{" "}
+            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--accent-signal)]">
+              x-api-key
+            </code>{" "}
+            on{" "}
+            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] font-mono text-[11px] text-[var(--ink-primary)]">
+              /api/v1/client/data
+            </code>
+            .
+          </p>
+
+          {savedUniversalKey && (
+            <div className="p-3 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-[var(--ink-primary)] min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span className="shrink-0">Active saved key:</span>
+                <code
+                  title={savedUniversalKey}
+                  className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-mono text-[11px] truncate"
+                >
+                  {savedUniversalKey}
+                </code>
+              </div>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => copyToClipboard(savedUniversalKey, "savedUniversal")}
+              >
+                {copiedKey === "savedUniversal" ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>Copy key</span>
+              </ActionButton>
+            </div>
+          )}
         </div>
+      </SurfacePanel>
 
-        {savedUniversalKey && (
-          <div className="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Active Universal Key saved in your browser for instant Embed Studio snippets:</span>
-              <code className="px-2 py-0.5 rounded bg-black/40 border border-white/10 font-mono text-[11px] text-white">
-                {savedUniversalKey}
-              </code>
-            </div>
-            <button
-              onClick={() => copyToClipboard(savedUniversalKey, "savedUniversal")}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white self-start sm:self-auto cursor-pointer"
-            >
-              {copiedKey === "savedUniversal" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>Copy Key</span>
-            </button>
-          </div>
-        )}
-      </section>
+      {/* Live Gate Status */}
+      <SurfacePanel
+        title={
+          <span className="inline-flex items-center gap-2">
+            {gate.allowed ? (
+              <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            ) : (
+              <ShieldAlert className="w-4 h-4 text-rose-500" />
+            )}
+            <span>{gate.allowed ? "Access Passes Permitted" : "Access Restricted (Dues Overdue)"}</span>
+          </span>
+        }
+        subtitle={`${gate.reason}. Client apps using the SDK verify traffic with signed Ed25519 JWT passes.`}
+        headerActions={
+          <StatusPill tone={gate.allowed ? "success" : "danger"}>
+            Gate: {gate.status}
+          </StatusPill>
+        }
+        padded={false}
+      >
+        <MetricStrip columns={4} className="border-0 rounded-none shadow-none">
+          <MetricItem
+            label="RapidShift plane"
+            value="200 OK"
+            tone="success"
+            hint="Online & reachable"
+          />
+          <MetricItem
+            label="Pass security"
+            value="Ed25519"
+            tone="accent"
+            hint="JWKS verification"
+          />
+          <MetricItem
+            label="Edge cache TTL"
+            value={`${gate.ttlSeconds}s`}
+            tone="neutral"
+            hint="Sub-10ms verification"
+          />
+          <MetricItem
+            label="Active keys"
+            value={activeKeysCount}
+            tone="neutral"
+            hint={`${keys.length} total issued`}
+          />
+        </MetricStrip>
+      </SurfacePanel>
 
-      {/* Live Gate Status Banner */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
-              <Shield className="w-3.5 h-3.5" />
-              <span>Realtime Gate Status: {gate.status}</span>
-            </div>
-            <h2 className="text-xl font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-              {gate.allowed ? (
-                <>
-                  <ShieldCheck className="w-6 h-6 text-emerald-500" />
-                  Access Passes Permitted
-                </>
-              ) : (
-                <>
-                  <ShieldAlert className="w-6 h-6 text-red-500" />
-                  Access Restricted (Dues Overdue)
-                </>
-              )}
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xl leading-relaxed">
-              {gate.reason}. Client applications using the SDK verify incoming traffic using signed Ed25519 JWT passes with sub-10ms response times.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] text-zinc-400 font-semibold">RapidShift Plane</div>
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Online (200 OK)
-              </div>
-            </div>
-
-            <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] text-zinc-400 font-semibold">Pass Security</div>
-              <div className="text-xs font-bold text-blue-600 dark:text-blue-400 mt-1 font-mono">
-                Ed25519 — JWKS
-              </div>
-            </div>
-
-            <div className="p-3 bg-zinc-50 dark:bg-zinc-900/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60">
-              <div className="text-[10px] text-zinc-400 font-semibold">Edge Cache TTL</div>
-              <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-1 font-mono">
-                {gate.ttlSeconds}s (sub-10ms)
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* API Keys Table & Generator */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
-          <div>
-            <h3 className="text-base font-bold text-zinc-900 dark:text-white">Active Service &amp; Universal Embed Keys</h3>
-            <p className="text-xs text-zinc-500">
-              Use these keys in Web Components, Iframes, REST API requests, or your Next.js proxy.
-            </p>
-          </div>
-          <button
+      {/* Active API Keys List */}
+      <SurfacePanel
+        title="Active Service & Universal Embed Keys"
+        subtitle="Use these keys in Web Components, Iframes, REST API requests, or your Next.js proxy."
+        headerActions={
+          <ActionButton
+            variant="primary"
+            size="sm"
             onClick={() => setShowGenerateModal(true)}
-            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-sm transition cursor-pointer"
             data-testid="portal-generate-key-btn"
           >
-            <Plus className="w-4 h-4" />
-            Generate New Key
-          </button>
-        </div>
-
+            <Plus className="w-3.5 h-3.5" />
+            <span>Generate new key</span>
+          </ActionButton>
+        }
+        padded={false}
+      >
         {keys.length === 0 ? (
-          <div className="py-12 text-center text-xs text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
-            <Key className="w-8 h-8 mx-auto text-zinc-300 dark:text-zinc-700 mb-2" />
-            <p>No API keys generated yet.</p>
-            <p className="text-[11px] text-zinc-500 mt-1">Click &quot;1-Click Universal Embed &amp; API Key&quot; above to create one immediately.</p>
+          <div className="py-12 px-4 text-center text-xs text-[var(--ink-muted)]">
+            <Key className="w-8 h-8 mx-auto opacity-40 mb-2" />
+            <p className="font-semibold text-[var(--ink-primary)]">No API keys generated yet.</p>
+            <p className="mt-1">Click &quot;1-Click Universal Key&quot; above to create one immediately.</p>
           </div>
         ) : (
-          <div className="divide-y divide-zinc-200 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden text-xs">
+          <div className="divide-y divide-[var(--border-hairline)] text-xs">
             {keys.map((k) => (
               <div
                 key={k.id}
-                className="p-4 flex items-center justify-between hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 transition"
+                className="px-4 sm:px-5 py-4 flex items-center justify-between gap-4 hover:bg-[var(--bg-subtle)]/40 transition-colors"
                 data-testid={`portal-key-row-${k.id}`}
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">{k.name}</span>
-                    <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-medium">
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span title={k.name} className="font-semibold text-[var(--ink-primary)] truncate">
+                      {k.name}
+                    </span>
+                    <span className="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--ink-primary)]">
                       {k.keyPrefix}...
                     </span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
-                      {k.type}
-                    </span>
+                    <StatusPill tone="info">{k.type}</StatusPill>
                     {k.scopes && k.scopes.length >= 10 && (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800">
-                        Universal Embed + API
-                      </span>
+                      <StatusPill tone="neutral">Universal Embed + API</StatusPill>
                     )}
-                    {k.revokedAt ? (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300">
-                        Revoked
-                      </span>
-                    ) : (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        Active
-                      </span>
-                    )}
+                    <StatusPill tone={k.revokedAt ? "danger" : "success"}>
+                      {k.revokedAt ? "Revoked" : "Active"}
+                    </StatusPill>
                   </div>
-                  <div className="flex items-center gap-3 text-zinc-400 text-[11px] flex-wrap">
-                    <span>
+                  <div className="flex items-center gap-4 text-[var(--ink-muted)] text-[11px] flex-wrap font-mono tabular-nums">
+                    <span className="truncate max-w-md font-sans">
                       Scopes:{" "}
                       {k.scopes && k.scopes.length > 6
-                        ? `All ${k.scopes.length} Scopes (${k.scopes.slice(0, 4).join(", ")}, ...)`
+                        ? `All ${k.scopes.length} scopes (${k.scopes.slice(0, 4).join(", ")}, ...)`
                         : k.scopes?.join(", ") || "access:read"}
                     </span>
                     <span>Created: {formatDate(k.createdAt)}</span>
-                    {k.lastUsedAt && (
-                      <>
-                        <span>Last used: {formatDate(k.lastUsedAt)}</span>
-                      </>
-                    )}
+                    {k.lastUsedAt && <span>Last used: {formatDate(k.lastUsedAt)}</span>}
                   </div>
                 </div>
 
                 {!k.revokedAt && (
                   <button
-                    onClick={() => handleRevokeKey(k.id)}
+                    type="button"
+                    onClick={() => setRevokeTargetKey(k)}
                     disabled={submitting}
-                    className="p-1.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition cursor-pointer"
+                    className="p-2 min-w-9 min-h-9 flex items-center justify-center text-[var(--ink-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
                     title="Revoke Key"
                     data-testid={`portal-revoke-key-${k.id}`}
                   >
@@ -512,263 +514,326 @@ export default async function proxy(req: Request) {
             ))}
           </div>
         )}
-      </section>
+      </SurfacePanel>
 
       {/* Universal Embed & Client Data API Quick Guide */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-5">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h3 className="text-base font-bold text-zinc-900 dark:text-white">
-              Universal Embeds (Web Component &amp; Iframe) + Client Data API
-            </h3>
-          </div>
-          <span className="text-[11px] font-mono text-zinc-500">
-            Active Domain: {siteOrigin}
+      <SurfacePanel
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Globe className="w-4 h-4 text-[var(--accent-signal)]" />
+            <span>Universal Embeds &amp; Client Data API</span>
           </span>
-        </div>
-
+        }
+        headerActions={
+          <span className="text-xs font-mono text-[var(--ink-muted)]">
+            Origin: {siteOrigin}
+          </span>
+        }
+      >
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              A. Web Components (All 23 Widgets)
+          <div className="space-y-1.5 min-w-0">
+            <div className="text-xs font-semibold text-[var(--ink-primary)]">
+              A. Web Components (23 widgets)
             </div>
-            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-zinc-800">
+            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-[var(--border-hairline)]">
               <button
+                type="button"
                 onClick={() => copyToClipboard(webComponentUniversalSnippet, "wc-uni")}
-                className="absolute top-2.5 right-2.5 text-zinc-400 hover:text-white"
+                className="absolute top-2.5 right-2.5 p-1 text-zinc-400 hover:text-white cursor-pointer"
                 title="Copy Web Component Snippet"
               >
-                {copiedKey === "wc-uni" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedKey === "wc-uni" ? (
+                  <Check className="w-4 h-4 text-emerald-400 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
               <pre className="leading-relaxed">{webComponentUniversalSnippet}</pre>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              B. Direct Iframe Embed (Zero JS)
+          <div className="space-y-1.5 min-w-0">
+            <div className="text-xs font-semibold text-[var(--ink-primary)]">
+              B. Direct Iframe Embed (zero JS)
             </div>
-            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-zinc-800">
+            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-[var(--border-hairline)]">
               <button
+                type="button"
                 onClick={() => copyToClipboard(iframeUniversalSnippet, "iframe-uni")}
-                className="absolute top-2.5 right-2.5 text-zinc-400 hover:text-white"
+                className="absolute top-2.5 right-2.5 p-1 text-zinc-400 hover:text-white cursor-pointer"
                 title="Copy Iframe Snippet"
               >
-                {copiedKey === "iframe-uni" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedKey === "iframe-uni" ? (
+                  <Check className="w-4 h-4 text-emerald-400 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
               <pre className="leading-relaxed">{iframeUniversalSnippet}</pre>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+          <div className="space-y-1.5 min-w-0">
+            <div className="text-xs font-semibold text-[var(--ink-primary)]">
               C. Unified Client Data REST API
             </div>
-            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-zinc-800">
+            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-[11px] overflow-x-auto relative border border-[var(--border-hairline)]">
               <button
+                type="button"
                 onClick={() => copyToClipboard(restApiSnippet, "rest-uni")}
-                className="absolute top-2.5 right-2.5 text-zinc-400 hover:text-white"
+                className="absolute top-2.5 right-2.5 p-1 text-zinc-400 hover:text-white cursor-pointer"
                 title="Copy REST API Snippet"
               >
-                {copiedKey === "rest-uni" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedKey === "rest-uni" ? (
+                  <Check className="w-4 h-4 text-emerald-400 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
               <pre className="leading-relaxed">{restApiSnippet}</pre>
             </div>
           </div>
         </div>
-      </section>
+      </SurfacePanel>
 
-      {/* SDK Gate Integration Guide Section */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-        <div className="flex items-center gap-2">
-          <Code2 className="w-5 h-5 text-blue-600" />
-          <h3 className="text-base font-bold text-zinc-900 dark:text-white">Access Gate SDK Quick Integration Guide</h3>
-        </div>
-        <p className="text-xs text-zinc-500 leading-relaxed">
-          Protect routes in your client Next.js application by installing <code>@rapidshift/sdk</code> and registering <code>createGate</code> in <code>proxy.ts</code>.
-        </p>
-
+      {/* SDK Gate Integration Guide */}
+      <SurfacePanel
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Code2 className="w-4 h-4 text-[var(--accent-signal)]" />
+            <span>Access Gate SDK Integration Guide</span>
+          </span>
+        }
+        subtitle="Protect routes in your Next.js application by installing @rapidshift/sdk and registering createGate in proxy.ts."
+      >
         <div className="space-y-3">
           <div>
-            <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1">1. Install SDK in your Next.js application:</div>
-            <div className="p-3 bg-zinc-900 text-zinc-100 rounded-xl font-mono text-xs flex items-center justify-between">
+            <div className="text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              1. Install SDK in your Next.js application
+            </div>
+            <div className="p-3 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-xs flex items-center justify-between border border-[var(--border-hairline)]">
               <span>pnpm add @rapidshift/sdk</span>
               <button
+                type="button"
                 onClick={() => copyToClipboard("pnpm add @rapidshift/sdk", "install")}
-                className="text-zinc-400 hover:text-white"
+                className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                title="Copy install command"
               >
-                {copiedKey === "install" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedKey === "install" ? (
+                  <Check className="w-4 h-4 text-emerald-400 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1">2. Add to <code>src/proxy.ts</code>:</div>
-            <div className="p-3.5 bg-zinc-900 text-zinc-100 rounded-xl font-mono text-xs overflow-x-auto relative">
+            <div className="text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              2. Add to <code className="font-mono text-[var(--ink-primary)]">src/proxy.ts</code>
+            </div>
+            <div className="p-3.5 bg-zinc-950 text-zinc-100 rounded-xl font-mono text-xs overflow-x-auto relative border border-[var(--border-hairline)]">
               <button
+                type="button"
                 onClick={() => copyToClipboard(proxyCodeSnippet, "snippet")}
-                className="absolute top-3 right-3 text-zinc-400 hover:text-white"
+                className="absolute top-3 right-3 p-1 text-zinc-400 hover:text-white cursor-pointer"
                 title="Copy Snippet"
               >
-                {copiedKey === "snippet" ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedKey === "snippet" ? (
+                  <Check className="w-4 h-4 text-emerald-400 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
               <pre>{proxyCodeSnippet}</pre>
             </div>
           </div>
         </div>
-      </section>
+      </SurfacePanel>
 
       {/* Generate API Key Modal */}
-      {showGenerateModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="font-semibold text-base">Generate New API Key</h3>
-              <button
-                onClick={() => setShowGenerateModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <FluidModal
+        open={showGenerateModal}
+        onClose={() => setShowGenerateModal(false)}
+        title="Generate New API Key"
+        subtitle="Configure key type and permitted scopes for your application."
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleGenerateKey} className="space-y-4 text-sm">
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              Key description *
+            </label>
+            <input
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="e.g. Universal Embed & Client API Key"
+              className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              data-testid="portal-key-name-input"
+            />
+          </div>
 
-            <form onSubmit={handleGenerateKey} className="space-y-3.5 text-sm">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Key Description *</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Universal Embed & Client API Key"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  data-testid="portal-key-name-input"
-                />
-              </div>
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              Key type
+            </label>
+            <select
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value as "secret" | "publishable" })}
+              className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            >
+              <option value="publishable">Publishable / Embed Key (rpk_live_...) - Web Components, Iframes &amp; API</option>
+              <option value="secret">Secret Key (rsk_live_...) - Backend Server / Proxy / Full API</option>
+            </select>
+          </div>
 
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Key Type</label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value as "secret" | "publishable" })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="publishable">Publishable / Embed Key (rpk_live_...) - Works in Web Components, Iframes &amp; API</option>
-                  <option value="secret">Secret Key (rsk_live_...) - Backend Server / Proxy / Full API</option>
-                </select>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Permitted Scopes ({formData.scopes.length} selected)</label>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, scopes: [...ALL_UNIVERSAL_SCOPES] })}
-                      className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                    >
-                      Select All (Universal)
-                    </button>
-                    <span className="text-zinc-300">|</span>
-                    <button
-                      type="button"
-                      onClick={() => setFormData({ ...formData, scopes: ["access:read"] })}
-                      className="text-[11px] text-zinc-500 hover:underline cursor-pointer"
-                    >
-                      Gate Only
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-52 overflow-y-auto p-1">
-                  {ALL_UNIVERSAL_SCOPES.map((scope) => (
-                    <label key={scope} className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40">
-                      <input
-                        type="checkbox"
-                        checked={formData.scopes.includes(scope)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setFormData({ ...formData, scopes: [...formData.scopes, scope] });
-                          } else {
-                            setFormData({ ...formData, scopes: formData.scopes.filter((s) => s !== scope) });
-                          }
-                        }}
-                        className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="font-mono text-[10px] truncate">{scope}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-medium text-[var(--ink-secondary)]">
+                Permitted scopes ({formData.scopes.length} selected)
+              </label>
+              <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"
-                  onClick={() => setShowGenerateModal(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  onClick={() => setFormData({ ...formData, scopes: [...ALL_UNIVERSAL_SCOPES] })}
+                  className="font-semibold text-[var(--accent-signal)] hover:underline cursor-pointer"
                 >
-                  Cancel
+                  Select all
                 </button>
+                <span className="text-[var(--border-strong)]">/</span>
                 <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1.5"
-                  data-testid="portal-submit-generate-key"
+                  type="button"
+                  onClick={() => setFormData({ ...formData, scopes: ["access:read"] })}
+                  className="text-[var(--ink-secondary)] hover:underline cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {submitting ? "Generating..." : "Generate Key"}
+                  Gate only
                 </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Newly Generated Raw Key Display Modal */}
-      {generatedSecret && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
-                <Key className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Universal API Key Generated</h3>
-                <p className="text-xs text-zinc-500">Copy this key now. It is also pre-filled in your Embed Studio.</p>
               </div>
             </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs max-h-52 overflow-y-auto p-1">
+              {ALL_UNIVERSAL_SCOPES.map((scope) => (
+                <label
+                  key={scope}
+                  className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40"
+                >
+                  <input
+                    type="checkbox"
+                    checked={formData.scopes.includes(scope)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setFormData({ ...formData, scopes: [...formData.scopes, scope] });
+                      } else {
+                        setFormData({ ...formData, scopes: formData.scopes.filter((s) => s !== scope) });
+                      }
+                    }}
+                    className="rounded border-[var(--border-strong)] text-[var(--accent-signal)]"
+                  />
+                  <span className="font-mono text-[11px] truncate text-[var(--ink-primary)]">{scope}</span>
+                </label>
+              ))}
+            </div>
+          </div>
 
-            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-lg text-xs text-amber-800 dark:text-amber-200">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
+            <ActionButton variant="ghost" size="sm" onClick={() => setShowGenerateModal(false)}>
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              data-testid="portal-submit-generate-key"
+            >
+              {!submitting && <Sparkles className="w-3.5 h-3.5" />}
+              <span>{submitting ? "Generating..." : "Generate key"}</span>
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
+
+      {/* Newly Generated Raw Key Modal */}
+      <FluidModal
+        open={Boolean(generatedSecret)}
+        onClose={() => setGeneratedSecret(null)}
+        title="Universal API Key Generated"
+        subtitle="Copy this key now. It is also pre-filled in your Embed Studio."
+        maxWidthClass="max-w-md"
+        footer={
+          <ActionButton variant="primary" size="sm" onClick={() => setGeneratedSecret(null)}>
+            I have saved this key
+          </ActionButton>
+        }
+      >
+        {generatedSecret && (
+          <div className="space-y-4">
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl text-xs text-amber-800 dark:text-amber-200">
               RapidShift stores only a cryptographic SHA-256 hash in the database. Keep this key safe for your embeds and API calls.
             </div>
 
-            <div className="p-3 bg-zinc-100 dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold break-all text-zinc-900 dark:text-zinc-100 select-all" data-testid="portal-raw-key-value">
+            <div className="p-3 bg-[var(--bg-subtle)] rounded-xl border border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <span
+                className="font-mono text-xs font-bold break-all text-[var(--ink-primary)] select-all"
+                data-testid="portal-raw-key-value"
+              >
                 {generatedSecret.rawKey}
               </span>
               <button
                 type="button"
                 onClick={() => copyToClipboard(generatedSecret.rawKey, "rawKey")}
-                className="p-1.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 shrink-0"
+                className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--ink-secondary)] shrink-0 cursor-pointer"
                 title="Copy Key"
                 data-testid="portal-copy-raw-key-btn"
               >
-                {copiedKey === "rawKey" ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-              </button>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={() => setGeneratedSecret(null)}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-medium cursor-pointer"
-              >
-                I have saved this key
+                {copiedKey === "rawKey" ? (
+                  <Check className="w-4 h-4 text-emerald-500 rsl-check-draw" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </FluidModal>
+
+      {/* Confirm Revoke Key Modal (replaces window.confirm) */}
+      <FluidModal
+        open={Boolean(revokeTargetKey)}
+        onClose={() => setRevokeTargetKey(null)}
+        title="Revoke API Key"
+        subtitle="This action permanently invalidates the key."
+        maxWidthClass="max-w-md"
+        footer={
+          <>
+            <ActionButton variant="ghost" size="sm" onClick={() => setRevokeTargetKey(null)}>
+              Cancel
+            </ActionButton>
+            <ActionButton
+              variant="danger"
+              size="sm"
+              loading={submitting}
+              onClick={handleConfirmRevokeKey}
+            >
+              Revoke key permanently
+            </ActionButton>
+          </>
+        }
+      >
+        {revokeTargetKey && (
+          <div className="space-y-3 text-xs text-[var(--ink-secondary)]">
+            <p>
+              Are you sure you want to revoke{" "}
+              <strong className="text-[var(--ink-primary)]">{revokeTargetKey.name}</strong> (
+              <code className="font-mono">{revokeTargetKey.keyPrefix}...</code>)?
+            </p>
+            <p>
+              Client requests, Web Components, and Iframe embeds using this key will be blocked immediately.
+            </p>
+          </div>
+        )}
+      </FluidModal>
     </div>
   );
 }

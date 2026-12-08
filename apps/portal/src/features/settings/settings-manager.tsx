@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { sileo } from "sileo";
-import Link from "next/link";
 import {
-  Settings,
-  ArrowLeft,
   Building2,
   Mail,
   Hash,
@@ -21,7 +18,12 @@ import {
   GitBranch,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
-import { IosSpinner } from "@/components/ui/ios-spinner";
+import {
+  ActionButton,
+  PageHeader,
+  StatusPill,
+  SurfacePanel,
+} from "@/components/ui/rsl-kit";
 import {
   INDIAN_STATES,
   validatePincode,
@@ -84,6 +86,11 @@ interface SettingsManagerProps {
   initialSettings: SettingsData;
 }
 
+const INPUT_BASE =
+  "w-full text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]";
+
+const LABEL_BASE = "block text-xs font-medium text-[var(--ink-secondary)] mb-1";
+
 export function SettingsManager({ initialSettings }: SettingsManagerProps) {
   const { showSuccess, showError } = useAlert();
   const [activeTab, setActiveTab] = useState<"company" | "email" | "numbering" | "github">("company");
@@ -136,6 +143,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
       sileo.success({ title: message });
     }
   };
+  void showToast;
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,13 +193,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
 
       showSuccess(
         "Control Panel Settings Saved",
-        `Configuration settings have been securely committed to the database. All billing generators, invoice sequences, and SMTP transports will use these updated values immediately.`,
+        "Settings saved. Billing generators, invoice sequences, and SMTP delivery use these values immediately.",
         [
           { label: "Company Legal Name", value: settings.company.legalName },
           { label: "GSTIN", value: settings.company.gstin || "Not Configured" },
           { label: "SMTP Host", value: `${settings.email.host}:${settings.email.port}` },
           { label: "From Sender", value: `${settings.email.fromName} <${settings.email.fromEmail}>` },
-        ]
+        ],
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save settings";
@@ -223,16 +231,16 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
 
       setTestEmailResult({
         success: true,
-        message: `Test email dispatched successfully! Message ID: ${data.messageId || "ok"}`,
+        message: `Test email dispatched successfully. Message ID: ${data.messageId || "ok"}`,
       });
       showSuccess(
         "SMTP Transport Verified",
-        `Test message successfully relayed through ${settings.email.host}:${settings.email.port}. Inbound inbox check recommended.`,
+        `Test message relayed through ${settings.email.host}:${settings.email.port}.`,
         [
           { label: "Recipient", value: testEmailTarget },
           { label: "SMTP Host", value: `${settings.email.host}:${settings.email.port}` },
           { label: "Message ID", value: data.messageId || "ok", copyable: true },
-        ]
+        ],
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to connect to SMTP server";
@@ -272,17 +280,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
       setGitHubTestResult(data);
 
       if (data.ok) {
-        showSuccess(
-          "GitHub Integration Verified",
-          data.message,
-          [
-            { label: "Account", value: `@${data.login || "user"}` },
-            {
-              label: "Rate Limit Remaining",
-              value: `${data.rateLimitRemaining ?? 5000} req/hr`,
-            },
-          ],
-        );
+        showSuccess("GitHub Integration Verified", data.message, [
+          { label: "Account", value: `@${data.login || "user"}` },
+          {
+            label: "Rate Limit Remaining",
+            value: `${data.rateLimitRemaining ?? 5000} req/hr`,
+          },
+        ]);
       } else {
         showError("GitHub Verification Failed", data.message);
       }
@@ -306,120 +310,84 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
     settings.numbering.nextNonGstSequence,
   ).padStart(4, "0")}`;
 
+  const tabs: Array<{
+    id: "company" | "email" | "numbering" | "github";
+    label: string;
+    testId: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: "company", label: "Company & Tax Profile", testId: "tab-company", icon: Building2 },
+    { id: "email", label: "Email & SMTP", testId: "tab-email", icon: Mail },
+    { id: "numbering", label: "Invoice Numbering", testId: "tab-numbering", icon: Hash },
+    { id: "github", label: "GitHub Integration", testId: "tab-github", icon: GitBranch },
+  ];
+
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      {/* Main Container */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
-        {/* Page Action Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60 shadow-xs">
-              <Settings className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-fluid-title steel-heading text-zinc-900 dark:text-white">
-                System Settings &amp; Configuration
-              </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-sans">
-                Manage company legal entity, GSTIN, SMTP email delivery, and invoice numbering
-              </p>
-            </div>
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
+        <PageHeader
+          title="System Settings"
+          subtitle="Company legal entity, GSTIN, SMTP email delivery, invoice numbering, and GitHub sync."
+          actions={
+            <ActionButton
+              type="button"
+              onClick={handleSaveSettings}
+              disabled={saving}
+              loading={saving}
+              data-testid="save-settings-btn"
+            >
+              {!saving && <Save className="w-4 h-4" />}
+              <span>{saving ? "Saving..." : "Save All Changes"}</span>
+            </ActionButton>
+          }
+        />
+
+        {/* Segmented Navigation Tabs (preserving testids) */}
+        <div className="overflow-x-auto no-scrollbar">
+          <div
+            role="tablist"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 min-h-9 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    active
+                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+                  }`}
+                  data-testid={tab.testId}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
-
-          <button
-            onClick={handleSaveSettings}
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 text-white text-xs font-semibold shadow-xs transition cursor-pointer self-start sm:self-auto"
-            data-testid="save-settings-btn"
-          >
-            {saving ? (
-              <>
-                <IosSpinner size="sm" className="text-white" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Save All Changes</span>
-              </>
-            )}
-          </button>
-        </div>
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
-          <button
-            onClick={() => setActiveTab("company")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "company"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            }`}
-            data-testid="tab-company"
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Company & Tax Profile</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("email")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "email"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            }`}
-            data-testid="tab-email"
-          >
-            <Mail className="w-4 h-4" />
-            <span>Email & SMTP</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("numbering")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "numbering"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            }`}
-            data-testid="tab-numbering"
-          >
-            <Hash className="w-4 h-4" />
-            <span>Invoice Numbering</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("github")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              activeTab === "github"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            }`}
-            data-testid="tab-github"
-          >
-            <GitBranch className="w-4 h-4" />
-            <span>GitHub Integration</span>
-          </button>
         </div>
 
         <form onSubmit={handleSaveSettings} className="space-y-6">
           {/* TAB 1: COMPANY & TAX PROFILE */}
           {activeTab === "company" && (
             <div className="space-y-6">
-              {/* Legal Entity */}
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                    Legal Entity & Brand Information
-                  </h3>
-                </div>
-
+              <SurfacePanel
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Legal Entity &amp; Brand Information</span>
+                  </span>
+                }
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Legal Business Name
-                    </label>
+                    <label className={LABEL_BASE}>Legal Business Name</label>
                     <input
                       type="text"
                       value={settings.company.legalName}
@@ -429,16 +397,14 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                           company: { ...prev.company, legalName: e.target.value },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={INPUT_BASE}
                       required
                       data-testid="input-company-legal-name"
                     />
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Trade / Brand Name
-                    </label>
+                    <label className={LABEL_BASE}>Trade / Brand Name</label>
                     <input
                       type="text"
                       value={settings.company.tradeName || ""}
@@ -448,15 +414,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                           company: { ...prev.company, tradeName: e.target.value },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={INPUT_BASE}
                       data-testid="input-company-trade-name"
                     />
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Billing & Inquiries Email
-                    </label>
+                    <label className={LABEL_BASE}>Billing &amp; Inquiries Email</label>
                     <input
                       type="email"
                       value={settings.company.email || ""}
@@ -466,15 +430,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                           company: { ...prev.company, email: e.target.value },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={INPUT_BASE}
                       data-testid="input-company-email"
                     />
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Contact Phone
-                    </label>
+                    <label className={LABEL_BASE}>Contact Phone</label>
                     <input
                       type="text"
                       value={settings.company.phone || ""}
@@ -484,32 +446,25 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                           company: { ...prev.company, phone: e.target.value },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={INPUT_BASE}
                       data-testid="input-company-phone"
                     />
                   </div>
                 </div>
-              </div>
+              </SurfacePanel>
 
-              {/* Tax & GST Profile */}
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <div>
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      Tax & GST Configuration
-                    </h3>
-                    <p className="text-[11px] text-zinc-500">
-                      Required for GST compliant invoices and intra/inter-state IGST calculation
-                    </p>
-                  </div>
-                </div>
-
+              <SurfacePanel
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Tax &amp; GST Configuration</span>
+                  </span>
+                }
+                subtitle="Used for GST-compliant invoices and intra/inter-state IGST calculation."
+              >
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      GSTIN (15-digit)
-                    </label>
+                    <label className={LABEL_BASE}>GSTIN (15-digit)</label>
                     <input
                       type="text"
                       value={settings.company.gstin || ""}
@@ -528,26 +483,24 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                       }}
                       maxLength={15}
                       placeholder="29AAAAA0000A1Z5"
-                      className={`w-full text-xs rounded-lg border bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 font-tech tabular-nums ${
+                      className={`w-full text-xs rounded-lg border bg-[var(--bg-surface)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 font-mono tabular-nums ${
                         validationErrors.gstin
-                          ? "border-red-500 focus:ring-red-500"
-                          : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
+                          ? "border-rose-500 focus:ring-rose-500"
+                          : "border-[var(--border-hairline)] focus:ring-[var(--accent-signal)]"
                       }`}
                       data-testid="input-company-gstin"
                     />
                     {validationErrors.gstin ? (
-                      <p className="text-[10px] text-red-500 mt-1">{validationErrors.gstin}</p>
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{validationErrors.gstin}</p>
                     ) : (
-                      <p className="text-[10px] text-zinc-400 mt-1">
+                      <p className="text-[11px] text-[var(--ink-muted)] mt-1">
                         First 2 digits determine your home tax state
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Permanent Account Number (PAN)
-                    </label>
+                    <label className={LABEL_BASE}>Permanent Account Number (PAN)</label>
                     <input
                       type="text"
                       value={settings.company.pan || ""}
@@ -566,22 +519,20 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                       }}
                       maxLength={10}
                       placeholder="AAAAA0000A"
-                      className={`w-full text-xs rounded-lg border bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 font-tech tabular-nums ${
+                      className={`w-full text-xs rounded-lg border bg-[var(--bg-surface)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 font-mono tabular-nums ${
                         validationErrors.pan
-                          ? "border-red-500 focus:ring-red-500"
-                          : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
+                          ? "border-rose-500 focus:ring-rose-500"
+                          : "border-[var(--border-hairline)] focus:ring-[var(--accent-signal)]"
                       }`}
                       data-testid="input-company-pan"
                     />
                     {validationErrors.pan && (
-                      <p className="text-[10px] text-red-500 mt-1">{validationErrors.pan}</p>
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{validationErrors.pan}</p>
                     )}
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Registered State
-                    </label>
+                    <label className={LABEL_BASE}>Registered State</label>
                     <select
                       value={settings.company.state || "Karnataka"}
                       onChange={(e) =>
@@ -590,7 +541,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                           company: { ...prev.company, state: e.target.value },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className={`${INPUT_BASE} cursor-pointer`}
                       data-testid="select-company-state"
                     >
                       {INDIAN_STATES.map((s) => (
@@ -602,9 +553,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                   </div>
 
                   <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Letter of Undertaking (LUT) ARN
-                    </label>
+                    <label className={LABEL_BASE}>Letter of Undertaking (LUT) ARN</label>
                     <input
                       type="text"
                       value={settings.company.lutNumber || ""}
@@ -615,32 +564,28 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                         }))
                       }
                       placeholder="AD2903260000001"
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                      className={`${INPUT_BASE} font-mono tabular-nums`}
                       data-testid="input-company-lut"
                     />
-                    <p className="text-[10px] text-zinc-400 mt-1">
-                      Zero-rated export of services under Sec 16 IGST Act without payment of tax
+                    <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                      Zero-rated export of services under Sec 16 IGST Act without tax payment
                     </p>
                   </div>
                 </div>
-              </div>
+              </SurfacePanel>
 
-              {/* Address & Banking */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Address */}
-                <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                    <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      Registered Address
-                    </h3>
-                  </div>
-
+                <SurfacePanel
+                  title={
+                    <span className="inline-flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                      <span>Registered Address</span>
+                    </span>
+                  }
+                >
                   <div className="space-y-3">
                     <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Street Address Line 1
-                      </label>
+                      <label className={LABEL_BASE}>Street Address Line 1</label>
                       <input
                         type="text"
                         value={settings.company.addressLine1 || ""}
@@ -650,14 +595,12 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             company: { ...prev.company, addressLine1: e.target.value },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={INPUT_BASE}
                       />
                     </div>
 
                     <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Address Line 2 (Area/Locality)
-                      </label>
+                      <label className={LABEL_BASE}>Address Line 2 (Area/Locality)</label>
                       <input
                         type="text"
                         value={settings.company.addressLine2 || ""}
@@ -667,15 +610,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             company: { ...prev.company, addressLine2: e.target.value },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className={INPUT_BASE}
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          City
-                        </label>
+                        <label className={LABEL_BASE}>City</label>
                         <input
                           type="text"
                           value={settings.company.city || ""}
@@ -685,14 +626,12 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                               company: { ...prev.company, city: e.target.value },
                             }))
                           }
-                          className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className={INPUT_BASE}
                         />
                       </div>
 
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          Postal Code / PIN
-                        </label>
+                        <label className={LABEL_BASE}>Postal Code / PIN</label>
                         <input
                           type="text"
                           value={settings.company.postalCode || ""}
@@ -712,37 +651,36 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                               setValidationErrors((prev) => ({ ...prev, postalCode: undefined }));
                             }
                           }}
-                          className={`w-full text-xs rounded-lg border bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 font-tech tabular-nums ${
+                          className={`w-full text-xs rounded-lg border bg-[var(--bg-surface)] px-3 py-2 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 font-mono tabular-nums ${
                             validationErrors.postalCode
-                              ? "border-red-500 focus:ring-red-500"
-                              : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
+                              ? "border-rose-500 focus:ring-rose-500"
+                              : "border-[var(--border-hairline)] focus:ring-[var(--accent-signal)]"
                           }`}
                           placeholder="560001"
                           data-testid="input-company-postal-code"
                         />
                         {validationErrors.postalCode && (
-                          <p className="text-[10px] text-red-500 mt-1">{validationErrors.postalCode}</p>
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">
+                            {validationErrors.postalCode}
+                          </p>
                         )}
                       </div>
                     </div>
                   </div>
-                </div>
+                </SurfacePanel>
 
-                {/* Banking details */}
-                <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                    <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      Bank &amp; UPI Settlement Details
-                    </h3>
-                  </div>
-
+                <SurfacePanel
+                  title={
+                    <span className="inline-flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                      <span>Bank &amp; UPI Settlement Details</span>
+                    </span>
+                  }
+                >
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          Bank Name
-                        </label>
+                        <label className={LABEL_BASE}>Bank Name</label>
                         <input
                           type="text"
                           value={settings.company.bankName || ""}
@@ -752,16 +690,14 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                               company: { ...prev.company, bankName: e.target.value },
                             }))
                           }
-                          className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className={INPUT_BASE}
                           placeholder="e.g. HDFC Bank"
                           data-testid="input-company-bank-name"
                         />
                       </div>
 
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          IFSC Code
-                        </label>
+                        <label className={LABEL_BASE}>IFSC Code</label>
                         <input
                           type="text"
                           value={settings.company.ifsc || ""}
@@ -771,7 +707,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                               company: { ...prev.company, ifsc: e.target.value.toUpperCase() },
                             }))
                           }
-                          className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                          className={`${INPUT_BASE} font-mono tabular-nums`}
                           placeholder="HDFC0001234"
                           data-testid="input-company-ifsc"
                         />
@@ -779,9 +715,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                     </div>
 
                     <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Account Number
-                      </label>
+                      <label className={LABEL_BASE}>Account Number</label>
                       <input
                         type="text"
                         value={settings.company.accountNumber || ""}
@@ -791,16 +725,14 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             company: { ...prev.company, accountNumber: e.target.value },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                        className={`${INPUT_BASE} font-mono tabular-nums`}
                         placeholder="50200012345678"
                         data-testid="input-company-account-number"
                       />
                     </div>
 
                     <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        UPI ID / Virtual Payment Address (VPA)
-                      </label>
+                      <label className={LABEL_BASE}>UPI ID / Virtual Payment Address (VPA)</label>
                       <input
                         type="text"
                         value={settings.company.upiId || ""}
@@ -810,7 +742,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             company: { ...prev.company, upiId: e.target.value },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                        className={`${INPUT_BASE} font-mono tabular-nums`}
                         placeholder="company@bank"
                         data-testid="input-company-upi-id"
                       />
@@ -818,9 +750,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          SWIFT / BIC Code
-                        </label>
+                        <label className={LABEL_BASE}>SWIFT / BIC Code</label>
                         <input
                           type="text"
                           value={settings.company.swiftBic || ""}
@@ -831,15 +761,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             }))
                           }
                           placeholder="HDFCINBBXXX"
-                          className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                          className={`${INPUT_BASE} font-mono tabular-nums`}
                           data-testid="input-company-swift-bic"
                         />
                       </div>
 
                       <div>
-                        <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                          IBAN (International Account)
-                        </label>
+                        <label className={LABEL_BASE}>IBAN (International Account)</label>
                         <input
                           type="text"
                           value={settings.company.iban || ""}
@@ -850,13 +778,13 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             }))
                           }
                           placeholder="Optional for wire transfer"
-                          className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                          className={`${INPUT_BASE} font-mono tabular-nums`}
                           data-testid="input-company-iban"
                         />
                       </div>
                     </div>
                   </div>
-                </div>
+                </SurfacePanel>
               </div>
             </div>
           )}
@@ -864,398 +792,358 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
           {/* TAB 2: EMAIL & SMTP */}
           {activeTab === "email" && (
             <div className="space-y-6">
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <div>
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      SMTP Server Credentials (Nodemailer)
-                    </h3>
-                    <p className="text-[11px] text-zinc-500">
-                      Passwords are authenticated securely and stored encrypted using AES-256-GCM.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      SMTP Host Server
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.email.host}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          email: { ...prev.email, host: e.target.value },
-                        }))
-                      }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
-                      placeholder="smtp.gmail.com"
-                      required
-                      data-testid="input-smtp-host"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Port
-                    </label>
-                    <input
-                      type="number"
-                      value={settings.email.port}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          email: { ...prev.email, port: Number(e.target.value) },
-                        }))
-                      }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
-                      required
-                      data-testid="input-smtp-port"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      SMTP Username / Email
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.email.user}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          email: { ...prev.email, user: e.target.value },
-                        }))
-                      }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
-                      placeholder="user@rapidshiftlabs.com"
-                      data-testid="input-smtp-user"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      SMTP Password / App Password
-                    </label>
-                    <div className="relative">
+              <SurfacePanel
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>SMTP Server Credentials (Nodemailer)</span>
+                  </span>
+                }
+                subtitle="Passwords are encrypted at rest with AES-256-GCM."
+              >
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="md:col-span-2">
+                      <label className={LABEL_BASE}>SMTP Host Server</label>
                       <input
-                        type={showPassword ? "text" : "password"}
-                        value={settings.email.pass}
+                        type="text"
+                        value={settings.email.host}
                         onChange={(e) =>
                           setSettings((prev) => ({
                             ...prev,
-                            email: { ...prev.email, pass: e.target.value },
+                            email: { ...prev.email, host: e.target.value },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 pr-10 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
-                        placeholder="••••••••••••••••"
-                        data-testid="input-smtp-pass"
+                        className={`${INPUT_BASE} font-mono tabular-nums`}
+                        placeholder="smtp.gmail.com"
+                        required
+                        data-testid="input-smtp-host"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                      >
-                        {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
+                    </div>
+
+                    <div>
+                      <label className={LABEL_BASE}>Port</label>
+                      <input
+                        type="number"
+                        value={settings.email.port}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            email: { ...prev.email, port: Number(e.target.value) },
+                          }))
+                        }
+                        className={`${INPUT_BASE} font-mono tabular-nums`}
+                        required
+                        data-testid="input-smtp-port"
+                      />
                     </div>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Sender Name (From)
-                    </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_BASE}>SMTP Username / Email</label>
+                      <input
+                        type="text"
+                        value={settings.email.user}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            email: { ...prev.email, user: e.target.value },
+                          }))
+                        }
+                        className={`${INPUT_BASE} font-mono tabular-nums`}
+                        placeholder="user@rapidshiftlabs.com"
+                        data-testid="input-smtp-user"
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_BASE}>SMTP Password / App Password</label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={settings.email.pass}
+                          onChange={(e) =>
+                            setSettings((prev) => ({
+                              ...prev,
+                              email: { ...prev.email, pass: e.target.value },
+                            }))
+                          }
+                          className={`${INPUT_BASE} pr-10 font-mono tabular-nums`}
+                          placeholder="••••••••••••••••"
+                          data-testid="input-smtp-pass"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                        >
+                          {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className={LABEL_BASE}>Sender Name (From)</label>
+                      <input
+                        type="text"
+                        value={settings.email.fromName}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            email: { ...prev.email, fromName: e.target.value },
+                          }))
+                        }
+                        className={INPUT_BASE}
+                        placeholder="RapidShift Labs Billing"
+                        data-testid="input-smtp-from-name"
+                      />
+                    </div>
+
+                    <div>
+                      <label className={LABEL_BASE}>Sender Address (From Email)</label>
+                      <input
+                        type="email"
+                        value={settings.email.fromEmail}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            email: { ...prev.email, fromEmail: e.target.value },
+                          }))
+                        }
+                        className={INPUT_BASE}
+                        placeholder="billing@rapidshiftlabs.com"
+                        data-testid="input-smtp-from-email"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
                     <input
-                      type="text"
-                      value={settings.email.fromName}
+                      type="checkbox"
+                      id="smtpSecure"
+                      checked={settings.email.secure}
                       onChange={(e) =>
                         setSettings((prev) => ({
                           ...prev,
-                          email: { ...prev.email, fromName: e.target.value },
+                          email: { ...prev.email, secure: e.target.checked },
                         }))
                       }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="RapidShift Labs Billing"
-                      data-testid="input-smtp-from-name"
+                      className="rounded accent-[var(--accent-signal)]"
+                      data-testid="checkbox-smtp-secure"
                     />
-                  </div>
-
-                  <div>
-                    <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                      Sender Address (From Email)
+                    <label htmlFor="smtpSecure" className="text-xs text-[var(--ink-secondary)]">
+                      Use SSL / TLS connection (typically port 465)
                     </label>
+                  </div>
+                </div>
+              </SurfacePanel>
+
+              <SurfacePanel
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <Send className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Test SMTP Connectivity &amp; Dispatch</span>
+                  </span>
+                }
+                subtitle="Send a test message using your configured SMTP settings."
+              >
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <input
                       type="email"
-                      value={settings.email.fromEmail}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          email: { ...prev.email, fromEmail: e.target.value },
-                        }))
-                      }
-                      className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="billing@rapidshiftlabs.com"
-                      data-testid="input-smtp-from-email"
+                      value={testEmailTarget}
+                      onChange={(e) => setTestEmailTarget(e.target.value)}
+                      placeholder="recipient@example.com"
+                      className={`${INPUT_BASE} flex-1`}
+                      data-testid="input-test-email-target"
                     />
+                    <ActionButton
+                      type="button"
+                      variant="secondary"
+                      onClick={handleSendTestEmail}
+                      disabled={sendingTestEmail || !testEmailTarget}
+                      loading={sendingTestEmail}
+                      data-testid="send-test-email-btn"
+                    >
+                      {!sendingTestEmail && <Send className="w-3.5 h-3.5" />}
+                      <span>{sendingTestEmail ? "Sending..." : "Send Test Email"}</span>
+                    </ActionButton>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="checkbox"
-                    id="smtpSecure"
-                    checked={settings.email.secure}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        email: { ...prev.email, secure: e.target.checked },
-                      }))
-                    }
-                    className="rounded text-blue-600 focus:ring-blue-500"
-                    data-testid="checkbox-smtp-secure"
-                  />
-                  <label htmlFor="smtpSecure" className="text-xs text-zinc-600 dark:text-zinc-400">
-                    Use SSL / TLS connection (typically port 465)
-                  </label>
+                  {testEmailResult && (
+                    <div
+                      className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
+                        testEmailResult.success
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80"
+                          : "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80"
+                      }`}
+                      data-testid="test-email-result"
+                    >
+                      {testEmailResult.success ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                      )}
+                      <span className="[overflow-wrap:anywhere]">{testEmailResult.message}</span>
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              {/* Test Email Card */}
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <Send className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <div>
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      Test SMTP Connectivity & Dispatch
-                    </h3>
-                    <p className="text-[11px] text-zinc-500">
-                      Send an end-to-end test notification using your configured SMTP settings.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <input
-                    type="email"
-                    value={testEmailTarget}
-                    onChange={(e) => setTestEmailTarget(e.target.value)}
-                    placeholder="recipient@example.com"
-                    className="flex-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    data-testid="input-test-email-target"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSendTestEmail}
-                    disabled={sendingTestEmail || !testEmailTarget}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-50 transition cursor-pointer"
-                    data-testid="send-test-email-btn"
-                  >
-                    {sendingTestEmail ? (
-                      <>
-                        <IosSpinner size="sm" className="text-current" />
-                        <span>Sending...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Send Test Email</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {testEmailResult && (
-                  <div
-                    className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
-                      testEmailResult.success
-                        ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
-                        : "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800"
-                    }`}
-                    data-testid="test-email-result"
-                  >
-                    {testEmailResult.success ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                    )}
-                    <span>{testEmailResult.message}</span>
-                  </div>
-                )}
-              </div>
+              </SurfacePanel>
             </div>
           )}
 
           {/* TAB 3: INVOICE NUMBERING */}
           {activeTab === "numbering" && (
-            <div className="space-y-6">
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <Hash className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <SurfacePanel
+              padded={false}
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Hash className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                  <span>Sequential Invoice Series Configuration</span>
+                </span>
+              }
+              subtitle="Indian statutory GST compliance requires separate sequential numbering per billing mode."
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--border-hairline)]">
+                {/* GST Series */}
+                <div className="p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--accent-signal)]">
+                      GST Invoice Series
+                    </span>
+                    <StatusPill tone="info">Active</StatusPill>
+                  </div>
+
                   <div>
-                    <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                      Sequential Invoice Series Configuration
-                    </h3>
-                    <p className="text-[11px] text-zinc-500">
-                      Indian statutory GST compliance mandates distinct sequential numbering series per mode.
-                    </p>
+                    <label className={LABEL_BASE}>Prefix</label>
+                    <input
+                      type="text"
+                      value={settings.numbering.gstPrefix}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          numbering: { ...prev.numbering, gstPrefix: e.target.value.toUpperCase() },
+                        }))
+                      }
+                      className={`${INPUT_BASE} font-mono tabular-nums`}
+                      data-testid="input-gst-prefix"
+                    />
+                  </div>
+
+                  <div>
+                    <label className={LABEL_BASE}>Next Sequence Number</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={settings.numbering.nextGstSequence}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          numbering: { ...prev.numbering, nextGstSequence: Number(e.target.value) },
+                        }))
+                      }
+                      className={`${INPUT_BASE} font-mono tabular-nums`}
+                      data-testid="input-next-gst-seq"
+                    />
+                  </div>
+
+                  <div className="pt-3 border-t border-[var(--border-hairline)] text-xs">
+                    <span className="text-[var(--ink-muted)] block text-[11px]">Sample Next Invoice Number</span>
+                    <span
+                      className="font-mono tabular-nums font-bold text-[var(--ink-primary)] mt-0.5 block"
+                      data-testid="preview-gst-seq"
+                    >
+                      {gstPreview}
+                    </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* GST Series */}
-                  <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3 bg-zinc-50/50 dark:bg-zinc-800/30">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-blue-600">
-                        GST Invoice Series
-                      </span>
-                      <span className="text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded font-tech tabular-nums">
-                        Active
-                      </span>
-                    </div>
-
-                    <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Prefix
-                      </label>
-                      <input
-                        type="text"
-                        value={settings.numbering.gstPrefix}
-                        onChange={(e) =>
-                          setSettings((prev) => ({
-                            ...prev,
-                            numbering: { ...prev.numbering, gstPrefix: e.target.value.toUpperCase() },
-                          }))
-                        }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white font-tech tabular-nums"
-                        data-testid="input-gst-prefix"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Next Sequence Number
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={settings.numbering.nextGstSequence}
-                        onChange={(e) =>
-                          setSettings((prev) => ({
-                            ...prev,
-                            numbering: { ...prev.numbering, nextGstSequence: Number(e.target.value) },
-                          }))
-                        }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white font-tech tabular-nums"
-                        data-testid="input-next-gst-seq"
-                      />
-                    </div>
-
-                    <div className="pt-2 border-t border-zinc-200 dark:border-zinc-700 text-xs">
-                      <span className="text-zinc-400 block text-[10px]">Sample Next Invoice Number:</span>
-                      <span className="font-tech tabular-nums font-bold text-zinc-900 dark:text-white" data-testid="preview-gst-seq">
-                        {gstPreview}
-                      </span>
-                    </div>
+                {/* Non-GST Series */}
+                <div className="p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--ink-primary)]">
+                      Non-GST Invoice Series
+                    </span>
+                    <StatusPill tone="neutral">Active</StatusPill>
                   </div>
 
-                  {/* Non-GST Series */}
-                  <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-3 bg-zinc-50/50 dark:bg-zinc-800/30">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-600">
-                        Non-GST Invoice Series
-                      </span>
-                      <span className="text-[10px] bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 px-2 py-0.5 rounded font-tech tabular-nums">
-                        Active
-                      </span>
-                    </div>
+                  <div>
+                    <label className={LABEL_BASE}>Prefix</label>
+                    <input
+                      type="text"
+                      value={settings.numbering.nonGstPrefix}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          numbering: { ...prev.numbering, nonGstPrefix: e.target.value.toUpperCase() },
+                        }))
+                      }
+                      className={`${INPUT_BASE} font-mono tabular-nums`}
+                      data-testid="input-nongst-prefix"
+                    />
+                  </div>
 
-                    <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Prefix
-                      </label>
-                      <input
-                        type="text"
-                        value={settings.numbering.nonGstPrefix}
-                        onChange={(e) =>
-                          setSettings((prev) => ({
-                            ...prev,
-                            numbering: { ...prev.numbering, nonGstPrefix: e.target.value.toUpperCase() },
-                          }))
-                        }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white font-tech tabular-nums"
-                        data-testid="input-nongst-prefix"
-                      />
-                    </div>
+                  <div>
+                    <label className={LABEL_BASE}>Next Sequence Number</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={settings.numbering.nextNonGstSequence}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          numbering: { ...prev.numbering, nextNonGstSequence: Number(e.target.value) },
+                        }))
+                      }
+                      className={`${INPUT_BASE} font-mono tabular-nums`}
+                      data-testid="input-next-nongst-seq"
+                    />
+                  </div>
 
-                    <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Next Sequence Number
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={settings.numbering.nextNonGstSequence}
-                        onChange={(e) =>
-                          setSettings((prev) => ({
-                            ...prev,
-                            numbering: { ...prev.numbering, nextNonGstSequence: Number(e.target.value) },
-                          }))
-                        }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white font-tech tabular-nums"
-                        data-testid="input-next-nongst-seq"
-                      />
-                    </div>
-
-                    <div className="pt-2 border-t border-zinc-200 dark:border-zinc-700 text-xs">
-                      <span className="text-zinc-400 block text-[10px]">Sample Next Invoice Number:</span>
-                      <span className="font-tech tabular-nums font-bold text-zinc-900 dark:text-white" data-testid="preview-nongst-seq">
-                        {nonGstPreview}
-                      </span>
-                    </div>
+                  <div className="pt-3 border-t border-[var(--border-hairline)] text-xs">
+                    <span className="text-[var(--ink-muted)] block text-[11px]">Sample Next Invoice Number</span>
+                    <span
+                      className="font-mono tabular-nums font-bold text-[var(--ink-primary)] mt-0.5 block"
+                      data-testid="preview-nongst-seq"
+                    >
+                      {nonGstPreview}
+                    </span>
                   </div>
                 </div>
               </div>
-            </div>
+            </SurfacePanel>
           )}
 
           {/* TAB 4: GITHUB INTEGRATION */}
           {activeTab === "github" && (
             <div className="space-y-6">
-              <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                  <div className="flex items-center gap-2">
-                    <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <div>
-                      <h3 className="steel-heading text-sm text-zinc-900 dark:text-white">
-                        Global GitHub Organization Integration
-                      </h3>
-                      <p className="text-[11px] text-zinc-500">
-                        RapidShift uses one global GitHub account to sync releases and conventional commits across all client repositories.
-                      </p>
-                    </div>
-                  </div>
-                  {settings.github?.hasToken && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <SurfacePanel
+                title={
+                  <span className="inline-flex items-center gap-2">
+                    <GitBranch className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
+                    <span>Global GitHub Organization Integration</span>
+                  </span>
+                }
+                subtitle="Sync releases and conventional commits across client repositories."
+                headerActions={
+                  settings.github?.hasToken && (
+                    <StatusPill tone="success">
                       Token Configured {settings.github.tokenPreview ? `(${settings.github.tokenPreview})` : ""}
-                    </span>
-                  )}
-                </div>
-
+                    </StatusPill>
+                  )
+                }
+              >
                 <div className="space-y-4">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-xs font-medium text-[var(--ink-secondary)]">
                         Organization Personal Access Token (PAT)
                       </label>
-                      <span className="text-[10px] text-zinc-400">
+                      <span className="text-[11px] text-[var(--ink-muted)]">
                         Requires read permissions on repos/contents
                       </span>
                     </div>
@@ -1272,7 +1160,7 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 pr-10 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech tabular-nums"
+                        className={`${INPUT_BASE} pr-10 font-mono tabular-nums`}
                         placeholder={
                           settings.github?.hasToken
                             ? "Enter new token to replace existing encrypted token..."
@@ -1283,21 +1171,20 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                       <button
                         type="button"
                         onClick={() => setShowGitHubToken(!showGitHubToken)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                        aria-label={showGitHubToken ? "Hide GitHub token" : "Show GitHub token"}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
                       >
                         {showGitHubToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                     </div>
-                    <p className="text-[10px] text-zinc-400 mt-1">
-                      Token is securely encrypted at rest using AES-256-GCM. It is never exposed in client bundles or public APIs.
+                    <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                      Encrypted at rest using AES-256-GCM and never exposed in client bundles.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                     <div>
-                      <label className="steel-metric-label block text-zinc-700 dark:text-zinc-300 mb-1">
-                        Default Branch Name
-                      </label>
+                      <label className={LABEL_BASE}>Default Branch Name</label>
                       <input
                         type="text"
                         value={settings.github?.defaultBranch || "main"}
@@ -1310,35 +1197,27 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                             },
                           }))
                         }
-                        className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech"
+                        className={`${INPUT_BASE} font-mono`}
                         placeholder="main"
                         data-testid="input-github-default-branch"
                       />
-                      <p className="text-[10px] text-zinc-400 mt-1">
-                        Standard trunk branch used if not overridden per client or project.
+                      <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                        Default trunk branch when not overridden per client or project.
                       </p>
                     </div>
 
-                    <div className="flex flex-col justify-end">
-                      <button
+                    <div className="flex md:justify-end">
+                      <ActionButton
                         type="button"
+                        variant="secondary"
                         onClick={handleTestGitHubConnection}
                         disabled={testingGitHub}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-50 transition cursor-pointer shadow-xs"
+                        loading={testingGitHub}
                         data-testid="test-github-btn"
                       >
-                        {testingGitHub ? (
-                          <>
-                            <IosSpinner size="sm" className="text-current" />
-                            <span>Verifying GitHub Token...</span>
-                          </>
-                        ) : (
-                          <>
-                            <GitBranch className="w-3.5 h-3.5" />
-                            <span>Test Token &amp; Check Rate Limits</span>
-                          </>
-                        )}
-                      </button>
+                        {!testingGitHub && <GitBranch className="w-3.5 h-3.5" />}
+                        <span>{testingGitHub ? "Verifying GitHub Token..." : "Test Token & Check Rate Limits"}</span>
+                      </ActionButton>
                     </div>
                   </div>
 
@@ -1346,37 +1225,40 @@ export function SettingsManager({ initialSettings }: SettingsManagerProps) {
                     <div
                       className={`p-3.5 rounded-lg border text-xs flex items-center justify-between gap-3 ${
                         gitHubTestResult.ok
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
-                          : "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800"
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80"
+                          : "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80"
                       }`}
                       data-testid="github-test-result"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         {gitHubTestResult.ok ? (
                           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <AlertCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400" />
+                          <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                         )}
-                        <span className="font-medium">{gitHubTestResult.message}</span>
+                        <span className="font-medium [overflow-wrap:anywhere]">{gitHubTestResult.message}</span>
                       </div>
                       {gitHubTestResult.rateLimitRemaining !== undefined && (
-                        <span className="font-tech tabular-nums font-semibold px-2 py-0.5 rounded bg-white/60 dark:bg-black/40 text-[11px]">
+                        <span className="font-mono tabular-nums font-semibold px-2 py-0.5 rounded bg-[var(--bg-surface)]/80 text-[11px] shrink-0">
                           {gitHubTestResult.rateLimitRemaining.toLocaleString()} API calls left
                         </span>
                       )}
                     </div>
                   )}
                 </div>
-              </div>
+              </SurfacePanel>
 
-              {/* Informational Callout */}
-              <div className="p-4 rounded-xl border border-blue-200/60 dark:border-blue-900/40 bg-blue-50/50 dark:bg-blue-950/20 text-xs space-y-2">
-                <div className="flex items-center gap-2 font-semibold text-blue-900 dark:text-blue-300">
-                  <ShieldCheck className="w-4 h-4 text-blue-600" />
+              <div className="p-4 rounded-xl border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-xs space-y-1.5">
+                <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+                  <ShieldCheck className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
                   <span>Client Portal Visibility Rules</span>
                 </div>
-                <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed text-[11px]">
-                  Client portals present only clean, human-readable release notes, official version tags, and classified conventional commits (<span className="text-emerald-600 dark:text-emerald-400 font-semibold">Features ✨</span>, <span className="text-amber-600 dark:text-amber-400 font-semibold">Bug Fixes 🐛</span>, and <span className="text-blue-600 dark:text-blue-400 font-semibold">Performance ⚡</span>). Raw git hash commits, internal chore branches, Dependabot bumps, and merge pull requests are automatically filtered out.
+                <p className="text-[var(--ink-secondary)] leading-relaxed">
+                  Client portals show release notes, version tags, and conventional commits classified as{" "}
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Features</span>,{" "}
+                  <span className="text-amber-600 dark:text-amber-400 font-semibold">Bug Fixes</span>, and{" "}
+                  <span className="text-[var(--accent-signal)] font-semibold">Performance</span>. Raw commit hashes,
+                  chore branches, Dependabot updates, and merge commits are filtered out.
                 </p>
               </div>
             </div>

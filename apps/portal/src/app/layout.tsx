@@ -1,39 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import type React from "react";
-import { Geist, Geist_Mono, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-sans-loaded",
   subsets: ["latin"],
   display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-steel",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-tech",
+  variable: "--font-mono-loaded",
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
   title: "RapidShift Labs — Control Panel",
   description:
-    "Client service layer for billing, access gating, fleet ops, monitoring, support, and analytics.",
+    "Client operations platform for access gating, infrastructure fleet control, billing, monitoring, support, and analytics.",
 };
 
 export const viewport: Viewport = {
@@ -42,7 +30,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f3" },
     { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
@@ -56,7 +44,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-type="software"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -65,7 +53,7 @@ export default function RootLayout({
           data-client="cli_01M4ZQK3D3EY8WYGS20H5M0D9S"
         />
       </head>
-      <body className="min-h-dvh flex flex-col bg-slate-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50 font-sans">
+      <body className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>

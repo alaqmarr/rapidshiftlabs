@@ -21,7 +21,6 @@ import {
   Settings,
   ShieldCheck,
   ArrowRight,
-  Sparkles,
   X,
   RefreshCw,
   Terminal,
@@ -103,7 +102,7 @@ const ADMIN_STATIC_COMMANDS: StaticNavCommand[] = [
   {
     id: "nav_admin_servers_terminal",
     label: "Interactive Server SSH Terminal",
-    subtitle: "Ultra-low-latency PTY SSH shell with Windows Terminal ergonomics & multi-tab",
+    subtitle: "Low-latency PTY SSH shell with multi-tab console",
     href: "/admin/servers?tab=terminal",
     keywords: "ssh terminal shell bash pty console server command",
     icon: Terminal,
@@ -111,7 +110,7 @@ const ADMIN_STATIC_COMMANDS: StaticNavCommand[] = [
   {
     id: "nav_admin_servers_files",
     label: "Remote SFTP File Manager & .env Studio",
-    subtitle: "Create, edit, chmod & delete remote files and spin up .env secrets visually",
+    subtitle: "Create, edit, chmod & delete remote files and manage .env secrets",
     href: "/admin/servers?tab=files",
     keywords: "sftp file manager env dotenv secrets create edit delete server",
     icon: FolderOpen,
@@ -119,7 +118,7 @@ const ADMIN_STATIC_COMMANDS: StaticNavCommand[] = [
   {
     id: "nav_admin_servers_packages",
     label: "Server Outdated Packages & Security Patching",
-    subtitle: "Inspect APT & global Node updates, security advisories & 1-click safe upgrades",
+    subtitle: "Inspect APT & global Node updates, security advisories & upgrades",
     href: "/admin/servers?tab=packages",
     keywords: "packages outdated apt npm updates security patches server upgrade",
     icon: Package,
@@ -215,7 +214,7 @@ const ADMIN_STATIC_COMMANDS: StaticNavCommand[] = [
   {
     id: "sys_unauthorized",
     label: "System Page: RBAC Role Restricted / Forbidden (403)",
-    subtitle: "Role segregation & realm isolation notice (/unauthorized & /forbidden)",
+    subtitle: "Role segregation & session realm isolation notice (/unauthorized & /forbidden)",
     href: "/unauthorized",
     keywords: "401 403 unauthorized forbidden rbac role page",
     icon: ShieldCheck,
@@ -250,7 +249,7 @@ const CLIENT_STATIC_COMMANDS: StaticNavCommand[] = [
   {
     id: "nav_portal_infra",
     label: "Fleet & PM2 Processes",
-    subtitle: "Restart mapped PM2 processes, inspect live logs & run AI diagnostics",
+    subtitle: "Restart mapped PM2 processes, inspect live logs & run diagnostics",
     href: "/portal/infrastructure",
     keywords: "fleet pm2 servers processes logs restart",
     icon: Server,
@@ -327,7 +326,7 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
         }
       }
     } catch {
-      // Non-fatal fallback to static commands
+      // Non-fatal fallback
     } finally {
       setLoading(false);
     }
@@ -338,7 +337,7 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
     setSelectedIndex(0);
     setOpen(true);
     void fetchLiveEntities();
-    setTimeout(() => inputRef.current?.focus(), 40);
+    setTimeout(() => inputRef.current?.focus(), 20);
   }, [fetchLiveEntities]);
 
   useEffect(() => {
@@ -371,10 +370,10 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
       )
       .map((cmd) => ({
         id: cmd.id,
-        group: "Navigation & Suites",
+        group: "Workspace Routes",
         title: cmd.label,
         subtitle: cmd.subtitle,
-        badge: "SUITE",
+        badge: "Route",
         badgeTone: "zinc" as const,
         href: cmd.href,
         icon: cmd.icon,
@@ -410,10 +409,10 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
       .slice(0, q ? 25 : 12)
       .map((item) => ({
         id: item.id,
-        group: "Live Control Plane Entities",
+        group: "Live Entities",
         title: item.title,
         subtitle: item.subtitle,
-        badge: item.badge || item.category.toUpperCase(),
+        badge: item.badge || item.category,
         badgeTone: item.badgeTone || ("blue" as const),
         href: item.href,
         icon: categoryIcon(item.category),
@@ -449,55 +448,53 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
   const badgeToneClass = (tone?: string) => {
     switch (tone) {
       case "emerald":
-        return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20";
       case "amber":
-        return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
+        return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20";
       case "rose":
-        return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
+        return "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20";
       case "blue":
-        return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+        return "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20";
       default:
-        return "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700";
+        return "bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border-[var(--border-hairline)]";
     }
   };
 
   return (
     <>
-      {/* Trigger Pill in Top Bar */}
       <button
         type="button"
         onClick={openPalette}
-        className="inline-flex items-center gap-2 px-3 min-h-10 sm:min-h-9 rounded-lg text-xs font-medium bg-zinc-100/90 dark:bg-zinc-800/80 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80 transition-colors cursor-pointer shadow-2xs"
-        title="Open Smart Command Palette (Ctrl+K / Cmd+K)"
-        aria-label="Open Smart Command Palette"
+        className="inline-flex items-center gap-2 px-3 min-h-9 rounded-xl text-xs font-medium bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)]/70 text-[var(--ink-secondary)] border border-[var(--border-hairline)] transition-colors cursor-pointer"
+        title="Open Quick Search (Ctrl+K / Cmd+K)"
+        aria-label="Open Quick Search"
         data-testid="smart-command-palette-trigger"
       >
-        <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-        <span className="hidden xl:inline text-zinc-500 dark:text-zinc-400">
-          Jump to client, contract, PM2, domain...
+        <Search className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+        <span className="hidden xl:inline text-[var(--ink-secondary)]">
+          Search clients, invoices, servers...
         </span>
         <span className="xl:hidden">Search</span>
-        <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700">
+        <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[var(--ink-muted)] bg-[var(--bg-surface)] rounded border border-[var(--border-hairline)]">
           <Command className="w-2.5 h-2.5" />K
         </kbd>
       </button>
 
-      {/* Instant Modal Overlay (0ms open/close per keyboard-shortcut UX rules) */}
+      {/* Instant 0ms Spotlight modal (no animation delay on keyboard shortcut trigger) */}
       {open && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Smart Command Palette"
-          className="fixed inset-0 z-[100] flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4 pb-safe bg-zinc-950/60 backdrop-blur-xs"
+          aria-label="Quick Search Palette"
+          className="fixed inset-0 z-[100] flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 pb-safe bg-black/55 backdrop-blur-xs"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] rounded-2xl shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Search Input Header */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
-              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
+              <Search className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -509,113 +506,95 @@ export function SmartCommandPalette({ realm }: SmartCommandPaletteProps) {
                 onKeyDown={handleInputKeyDown}
                 placeholder={
                   realm === "admin"
-                    ? "Search clients, contracts, tenure, invoices #, PM2 processes, SSL domains, tickets..."
-                    : "Search contracts, invoices #, PM2 processes, domains, tickets, or jump to suite..."
+                    ? "Search client, contract code, invoice #, PM2 app, domain, or route..."
+                    : "Jump to overview, billing, PM2 process, domain, support ticket..."
                 }
-                className="w-full bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden"
+                className="flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none min-w-0"
               />
-              {loading && <RefreshCw className="w-3.5 h-3.5 text-zinc-400 animate-spin shrink-0" />}
+              {loading && (
+                <RefreshCw className="w-3.5 h-3.5 text-[var(--ink-muted)] animate-spin shrink-0" />
+              )}
               <button
                 type="button"
-                aria-label="Close command palette"
                 onClick={() => setOpen(false)}
-                className="p-1.5 min-w-9 min-h-9 flex items-center justify-center rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer shrink-0"
+                title="Close search (Esc)"
+                aria-label="Close search palette"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Results List */}
-            <div className="max-h-[62dvh] overflow-y-auto scroll-contain p-2 divide-y divide-zinc-100 dark:divide-zinc-800/60" role="listbox" aria-label="Search results">
+            <div className="max-h-[60dvh] overflow-y-auto scroll-contain p-2 space-y-1">
               {filteredResults.length === 0 ? (
-                <div className="py-12 text-center px-4">
-                  <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    No matching entities or commands found
+                <div className="py-10 px-4 text-center space-y-1">
+                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                    No matching results
                   </p>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Try a client name, contract code, invoice number, hostname, or PM2 process.
+                  <p className="text-xs text-[var(--ink-secondary)]">
+                    Try another client name, invoice number, server process, or domain.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-1">
-                  {filteredResults.map((item, idx) => {
-                    const Icon = item.icon;
-                    const isSelected = idx === selectedIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onMouseEnter={() => setSelectedIndex(idx)}
-                        onClick={() => handleSelect(item.href)}
-                        className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-50/90 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100"
-                            : "hover:bg-zinc-50 dark:hover:bg-zinc-800/50 text-zinc-800 dark:text-zinc-200"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
-                              isSelected
-                                ? "bg-blue-600 text-white border-blue-600"
-                                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700"
-                            }`}
-                          >
-                            <Icon className="w-4 h-4 shrink-0" />
+                filteredResults.map((item, idx) => {
+                  const Icon = item.icon;
+                  const active = idx === selectedIndex;
+                  return (
+                    <button
+                      key={`${item.id}-${idx}`}
+                      type="button"
+                      onClick={() => handleSelect(item.href)}
+                      onMouseEnter={() => setSelectedIndex(idx)}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[var(--accent-signal-soft)] text-[var(--ink-primary)]"
+                          : "hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                            active
+                              ? "bg-[var(--accent-signal)] border-transparent text-white"
+                              : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--ink-secondary)]"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[var(--ink-primary)] truncate">
+                            {item.title}
                           </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold truncate">{item.title}</div>
-                            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                              {item.subtitle}
-                            </div>
+                          <div className="text-xs text-[var(--ink-secondary)] truncate">
+                            {item.subtitle}
                           </div>
                         </div>
+                      </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={`px-2 py-0.5 text-[11px] font-medium rounded-full border ${badgeToneClass(
-                              item.badgeTone,
-                            )}`}
-                          >
-                            {item.badge}
-                          </span>
-                          <ArrowRight
-                            className={`w-3.5 h-3.5 transition-transform shrink-0 ${
-                              isSelected ? "translate-x-0.5 text-blue-600 dark:text-blue-400" : "text-zinc-300 dark:text-zinc-600"
-                            }`}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${badgeToneClass(
+                            item.badgeTone,
+                          )}`}
+                        >
+                          {item.badge}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                      </div>
+                    </button>
+                  );
+                })
               )}
             </div>
 
-            {/* Footer Shortcuts */}
-            <div className="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-              <div className="flex items-center gap-3 shrink-0">
-                <span>
-                  <kbd className="px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded text-[10px] font-mono">
-                    ↑↓
-                  </kbd>{" "}
-                  Navigate
-                </span>
-                <span>
-                  <kbd className="px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded text-[10px] font-mono">
-                    ↵
-                  </kbd>{" "}
-                  Open
-                </span>
-                <span>
-                  <kbd className="px-1.5 py-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded text-[10px] font-mono">
-                    Esc
-                  </kbd>{" "}
-                  Close
-                </span>
+            <div className="px-4 py-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 flex items-center justify-between text-xs text-[var(--ink-muted)]">
+              <div className="flex items-center gap-3">
+                <span>↑↓ Navigate</span>
+                <span>↵ Open</span>
+                <span>Esc Close</span>
               </div>
-              <span className="font-medium tabular-nums text-blue-600 dark:text-blue-400 truncate">
-                Smart Copilot ({entities.length} live entities)
+              <span className="font-mono tabular-nums">
+                {entities.length} synced entities
               </span>
             </div>
           </div>

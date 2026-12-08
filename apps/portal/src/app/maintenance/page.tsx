@@ -13,6 +13,7 @@ import {
   Radio,
 } from "lucide-react";
 import { SystemStateShell } from "@/components/system/system-state-shell";
+import { StatusPill, type StatusTone } from "@/components/ui/rsl-kit";
 
 export default function MaintenancePage() {
   const [probing, setProbing] = useState(false);
@@ -35,33 +36,39 @@ export default function MaintenancePage() {
     }
   };
 
-  const subsystems = [
+  const subsystems: Array<{
+    name: string;
+    detail: string;
+    status: string;
+    tone: StatusTone;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
     {
       name: "Edge Access Gate & SDK Verification",
-      detail: "100% Fail-Open Active — Client production apps remain online",
+      detail: "Fail-open active — client production apps remain online",
       status: "Operational",
-      tone: "emerald",
+      tone: "success",
       icon: ShieldCheck,
     },
     {
       name: "SQLite WAL Storage & Schema Engine",
-      detail: "Online checkpoint & non-blocking migration window",
+      detail: "Online checkpoint and non-blocking migration",
       status: "Upgrading",
-      tone: "amber",
+      tone: "warning",
       icon: Database,
     },
     {
       name: "PM2 Fleet & SSH Command Broker",
-      detail: "Autonomous background monitoring active",
+      detail: "Background monitoring active",
       status: "Standby",
-      tone: "blue",
+      tone: "info",
       icon: Server,
     },
     {
       name: "Cookieless Telemetry & SSE Bus",
-      detail: "Events buffered with zero packet loss",
+      detail: "Events buffered without packet loss",
       status: "Buffered",
-      tone: "emerald",
+      tone: "success",
       icon: Radio,
     },
   ];
@@ -72,7 +79,7 @@ export default function MaintenancePage() {
       badgeLabel="Scheduled Maintenance Window"
       tone="amber"
       title="RapidShift Control Plane is Undergoing Scheduled Maintenance"
-      subtitle="We are performing a scheduled infrastructure upgrade and WAL database checkpoint. All client applications using the RapidShift SDK continue operating normally in fail-open mode."
+      subtitle="We are running a scheduled infrastructure upgrade and WAL database checkpoint. Client applications using the RapidShift SDK continue operating normally in fail-open mode."
       icon={Wrench}
       metrics={[
         { label: "Client App Traffic", value: "100% Uninterrupted", status: "ok" },
@@ -97,57 +104,51 @@ export default function MaintenancePage() {
     >
       <div className="space-y-4">
         {/* Progress Bar */}
-        <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
-              <span>Upgrade Progress: Rolling Deployment &amp; WAL Checkpoint</span>
+        <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] space-y-2.5">
+          <div className="flex items-center justify-between text-xs gap-2">
+            <span className="font-semibold text-[var(--ink-primary)] flex items-center gap-1.5 min-w-0">
+              <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className="truncate">Upgrade Progress: Rolling Deployment &amp; WAL Checkpoint</span>
             </span>
-            <span className="font-mono text-amber-600 dark:text-amber-400 font-bold">78%</span>
+            <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400 font-bold shrink-0">
+              78%
+            </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--border-hairline)] overflow-hidden">
             <div className="h-full w-[78%] rounded-full bg-amber-500 transition-[width]" />
           </div>
         </div>
 
-        {/* Subsystem Matrix */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {/* Hairline Subsystem Matrix */}
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--border-hairline)] grid grid-cols-1 sm:grid-cols-2 gap-px overflow-hidden">
           {subsystems.map((sub, i) => {
             const SubIcon = sub.icon;
-            const badgeClass =
-              sub.tone === "emerald"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : sub.tone === "amber"
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20"
-                  : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
             return (
               <div
                 key={i}
-                className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex items-start justify-between gap-3"
+                className="p-3.5 bg-[var(--bg-surface)] flex items-start justify-between gap-3 min-w-0"
               >
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <SubIcon className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <SubIcon className="w-4 h-4 text-[var(--ink-muted)] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                    <div className="text-xs font-semibold text-[var(--ink-primary)] truncate" title={sub.name}>
                       {sub.name}
                     </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 [overflow-wrap:anywhere]">
                       {sub.detail}
                     </div>
                   </div>
                 </div>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border shrink-0 ${badgeClass}`}
-                >
+                <StatusPill tone={sub.tone} className="shrink-0">
                   {sub.status}
-                </span>
+                </StatusPill>
               </div>
             );
           })}
         </div>
 
         {probeStatus && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-xs font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{probeStatus}</span>
           </div>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
-  Building2,
   LayoutDashboard,
   Receipt,
   FileText,
@@ -48,13 +47,11 @@ interface NavGroup {
 
 const SEGREGATED_CLIENT_NAV: NavGroup[] = [
   {
-    category: "Main",
-    items: [
-      { href: "/portal", label: "Overview", icon: LayoutDashboard },
-    ],
+    category: "Workspace",
+    items: [{ href: "/portal", label: "Overview", icon: LayoutDashboard }],
   },
   {
-    category: "Finance",
+    category: "Commercial",
     items: [
       { href: "/portal/billing", label: "Billing & Invoices", icon: Receipt },
       { href: "/portal/contracts", label: "Contracts & SLA", icon: FileText },
@@ -121,216 +118,194 @@ export function PortalShell({
   }, [mobileMenuOpen]);
 
   const currentItem = ALL_CLIENT_NAV_ITEMS.find((item) =>
-    item.href === "/portal"
-      ? pathname === "/portal"
-      : pathname?.startsWith(item.href)
+    item.href === "/portal" ? pathname === "/portal" : pathname?.startsWith(item.href),
+  );
+
+  const renderSidebarLinks = (closeMobile?: boolean) => (
+    <nav className="flex-1 overflow-y-auto scroll-contain px-3 py-4 space-y-5" aria-label="Client Portal Navigation">
+      {SEGREGATED_CLIENT_NAV.map((group) => (
+        <div key={group.category} className="space-y-1">
+          <div className="px-2.5 pb-1 text-[11px] font-semibold text-[var(--ink-muted)]">
+            {group.category}
+          </div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.href === "/portal" ? pathname === "/portal" : pathname?.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={closeMobile ? () => setMobileMenuOpen(false) : undefined}
+                className={`flex items-center gap-2.5 px-2.5 min-h-9 rounded-xl text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] font-semibold border border-[var(--border-hairline)]"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] border border-transparent"
+                }`}
+              >
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[var(--accent-signal)]" : "text-[var(--ink-muted)]"}`} />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
   );
 
   return (
-    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased">
+    <div className="min-h-dvh flex bg-[var(--bg-canvas)] text-[var(--ink-primary)] antialiased">
       <a href="#main-content" className="skip-to-content">
         Skip to main content
       </a>
 
-      {/* Top Application Shell Header */}
-      <header className="sticky top-0 z-50 pt-safe border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl shadow-xs transition-colors">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-          <div className="h-16 flex items-center justify-between gap-3 sm:gap-4">
-            {/* Left: Brand + Org Context */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              {/* Mobile menu trigger */}
+      {/* Desktop Translucent Sticky Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh border-r border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 backdrop-blur-xl z-40">
+        <div className="h-16 px-4 border-b border-[var(--border-hairline)] flex items-center gap-2.5 shrink-0 min-w-0">
+          <Link href="/portal" className="flex items-center gap-2.5 min-w-0">
+            <RapidShiftLogo size={30} />
+            <div className="min-w-0">
+              <div
+                title={clientName || "Client Portal"}
+                className="font-bold text-sm tracking-tight text-[var(--ink-primary)] leading-tight truncate"
+              >
+                {clientName || "Client Portal"}
+              </div>
+              <div className="text-[11px] font-medium text-[var(--ink-muted)] truncate">
+                Client Service Layer
+              </div>
+            </div>
+          </Link>
+        </div>
+
+        {renderSidebarLinks(false)}
+
+        <div className="p-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/35 space-y-2.5 shrink-0 pb-safe">
+          <div className="flex items-center justify-between gap-2 px-1 min-w-0">
+            <div className="min-w-0">
+              <div
+                title={userEmail}
+                data-testid="client-email"
+                className="text-xs font-semibold text-[var(--ink-primary)] truncate"
+              >
+                {userEmail}
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-0.5">
+                <span data-testid="client-role">
+                  {userRole === "client_admin" ? "Org Admin" : "Member"}
+                </span>
+                <span className="font-mono text-[10px]">{clientId.slice(0, 10)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              title="Sign out of Client Portal"
+              data-testid="client-sign-out"
+            >
+              <LogOut className={`w-4 h-4 ${isSigningOut ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 pt-safe border-b border-[var(--border-hairline)] bg-[var(--bg-glass)] backdrop-blur-xl">
+          <div className="h-14 sm:h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="portal-mobile-drawer"
-                className="lg:hidden min-w-11 min-h-11 flex items-center justify-center rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="lg:hidden min-w-10 min-h-10 flex items-center justify-center rounded-xl text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
 
-              <Link
-                href="/portal"
-                className="flex items-center gap-2.5 group transition-transform active:scale-98 min-w-0"
-              >
-                <RapidShiftLogo size={34} />
-                <div className="flex flex-col min-w-0 max-w-[180px] sm:max-w-[240px]">
-                  <span
-                    title={clientName || "Client Portal"}
-                    className="font-bold text-sm tracking-tight text-zinc-900 dark:text-white leading-none truncate"
-                  >
-                    {clientName || "Client Portal"}
-                  </span>
-                  <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                    RapidShift Service Layer
-                  </span>
-                </div>
+              <Link href="/portal" className="lg:hidden flex items-center gap-2 min-w-0">
+                <RapidShiftLogo size={26} />
+                <span className="font-bold text-sm tracking-tight text-[var(--ink-primary)] truncate">
+                  {clientName || "Portal"}
+                </span>
               </Link>
 
-              {/* Breadcrumb separator on desktop */}
-              {currentItem && currentItem.href !== "/portal" && (
-                <div className="hidden sm:flex items-center gap-2 text-zinc-400 dark:text-zinc-600 ml-2 shrink-0">
-                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-                    {currentItem.label}
-                  </span>
-                </div>
-              )}
+              <div className="hidden lg:flex items-center gap-2 text-xs min-w-0">
+                <span className="text-[var(--ink-muted)] font-medium truncate">
+                  {clientName || "Portal"}
+                </span>
+                {currentItem && (
+                  <>
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+                    <span className="font-semibold text-[var(--ink-primary)] truncate">
+                      {currentItem.label}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Center-Right: Access Gate Status & User Session Profile */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <SmartCommandPalette realm="client" />
 
-              {/* Gate Status Pill */}
-              <div className="hidden md:flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20">
-                <span>Access Gate: Active</span>
-              </div>
+              <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)]">
+                Access Gate: Active
+              </span>
 
-              {/* Resources Runbooks Link */}
-              <Link
-                href="/resources"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors shrink-0"
-                title="Operational Runbooks & Live Embeds"
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="lg:hidden inline-flex items-center gap-1.5 px-2.5 min-h-9 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--bg-surface)] hover:text-rose-600 rounded-xl border border-[var(--border-hairline)] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                title="Sign out"
               >
-                <BookOpen className="w-3.5 h-3.5 opacity-70 shrink-0" />
-                <span>Resources</span>
-              </Link>
-
-              {/* User Account Chip */}
-              <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-zinc-200 dark:border-zinc-800 min-w-0">
-                <div className="hidden sm:flex flex-col text-right min-w-0 max-w-[200px]">
-                  <span
-                    title={userEmail}
-                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 leading-tight truncate"
-                    data-testid="client-email"
-                  >
-                    {userEmail}
-                  </span>
-                  <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 capitalize flex items-center justify-end gap-2">
-                    <span data-testid="client-role">{userRole === "client_admin" ? "Org Admin" : "Member"}</span>
-                    <span className="font-mono text-[10px] text-zinc-400">{clientId.slice(0, 10)}</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleSignOut}
-                  disabled={isSigningOut}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-9 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-                  title="Sign out of Client Portal"
-                  data-testid="client-sign-out"
-                >
-                  <LogOut className={`w-3.5 h-3.5 shrink-0 ${isSigningOut ? "animate-spin" : ""}`} />
-                  <span className="hidden sm:inline">{isSigningOut ? "Signing out..." : "Sign Out"}</span>
-                </button>
-              </div>
+                <LogOut className={`w-3.5 h-3.5 shrink-0 ${isSigningOut ? "animate-spin" : ""}`} />
+              </button>
             </div>
           </div>
+
+          {mobileMenuOpen && (
+            <div
+              id="portal-mobile-drawer"
+              role="navigation"
+              aria-label="Mobile Client Portal Navigation"
+              className="lg:hidden border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] max-h-[calc(100dvh-4rem)] overflow-y-auto scroll-contain pb-safe"
+            >
+              {renderSidebarLinks(true)}
+            </div>
+          )}
+        </header>
+
+        <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full focus:outline-none">
+          {children}
         </div>
 
-        {/* Desktop Segregated Horizontal Navigation Bar */}
-        <div className="hidden lg:block border-t border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
-          <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
-            <nav className="flex items-center gap-2 overflow-x-auto py-1.5 no-scrollbar text-xs" aria-label="Client Portal Navigation">
-              {SEGREGATED_CLIENT_NAV.map((group, groupIdx) => (
-                <div key={group.category} className="flex items-center gap-1 shrink-0">
-                  {groupIdx > 0 && (
-                    <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800 mx-1.5 shrink-0" />
-                  )}
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive =
-                      item.href === "/portal"
-                        ? pathname === "/portal"
-                        : pathname?.startsWith(item.href);
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={isActive ? "page" : undefined}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
-                          isActive
-                            ? "bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-400 shadow-xs ring-1 ring-blue-500/20 font-semibold"
-                            : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
-                        }`}
-                      >
-                        <Icon className={`w-3.5 h-3.5 ${isActive ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`} />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ))}
-            </nav>
+        <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3.5 pb-safe mt-auto">
+          <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[var(--ink-secondary)]">RapidShift Client Service Layer</span>
+              <span>/ Dedicated Tenant Access</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/portal/support" className="hover:text-[var(--ink-primary)] transition-colors">
+                Open Ticket
+              </Link>
+              <Link href="/portal/embeds" className="hover:text-[var(--ink-primary)] transition-colors">
+                Embed Studio
+              </Link>
+              <Link href="/docs" className="hover:text-[var(--ink-primary)] transition-colors">
+                Docs
+              </Link>
+            </div>
           </div>
-        </div>
-
-        {/* Mobile Navigation Drawer with Segregated Categories */}
-        {mobileMenuOpen && (
-          <div
-            id="portal-mobile-drawer"
-            role="navigation"
-            aria-label="Mobile Client Portal Navigation"
-            className="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-4 space-y-4 max-h-[calc(100dvh-4.5rem)] overflow-y-auto scroll-contain pb-safe"
-          >
-            {SEGREGATED_CLIENT_NAV.map((group) => (
-              <div key={group.category} className="space-y-2">
-                <div className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 px-2">
-                  {group.category}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {group.items.map((item) => {
-                    const Icon = item.icon;
-                    const isActive =
-                      item.href === "/portal"
-                        ? pathname === "/portal"
-                        : pathname?.startsWith(item.href);
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={isActive ? "page" : undefined}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center gap-2.5 px-3 min-h-11 rounded-xl text-xs font-medium transition-colors ${
-                          isActive
-                            ? "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200 dark:border-blue-800"
-                            : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 text-blue-500 shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </header>
-
-      {/* Main Content Viewport */}
-      <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full focus:outline-none">
-        {children}
+        </footer>
       </div>
-
-      {/* Modern Compact Footer */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 py-4 pb-safe mt-auto">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-zinc-700 dark:text-zinc-300">RapidShift Client Service Layer</span>
-            <span className="text-zinc-400">Dedicated Tenant Access</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-[11px]">
-            <span>Fail-Open Architecture</span>
-            <Link href="/portal/support" className="hover:underline">Open Ticket</Link>
-            <Link href="/portal/embeds" className="hover:underline">Embed Code</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

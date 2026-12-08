@@ -7,24 +7,25 @@ import {
   CreditCard,
   Plus,
   Receipt,
-  DollarSign,
-  TrendingUp,
-  Building2,
   CheckCircle2,
-  AlertCircle,
-  X,
   FileCheck,
   Search,
   Download,
   ArrowUpDown,
   Eye,
   Printer,
-  Calendar,
-  BarChart3,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
-import { IosSpinner } from "@/components/ui/ios-spinner";
-import { SwipeableModalShell } from "@/components/ui/motion-primitives";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  DataTableShell,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+  type StatusTone,
+} from "@/components/ui/rsl-kit";
 import { formatDate, formatCurrency } from "@/lib/format";
 
 export interface PaymentItem {
@@ -277,590 +278,517 @@ export function PaymentManager({ initialPayments, invoices: initialInvoiceOption
     showToast(`Exported ${filteredPayments.length} payment receipt(s) for reconciliation`);
   };
 
-  const getMethodBadgeClass = (m: string) => {
+  const getMethodTone = (m: string): StatusTone => {
     switch (m.toLowerCase()) {
       case "upi":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border-blue-200 dark:border-blue-800";
+        return "info";
       case "neft":
       case "rtgs":
       case "bank_transfer":
-        return "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800";
+        return "success";
       case "card":
-        return "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800";
+        return "warning";
       default:
-        return "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700";
+        return "neutral";
     }
   };
 
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      {/* Main Container */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
-        {/* Page Action Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60 shadow-xs">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                Payment Ledger &amp; Reconciliation Suite
-              </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Collection velocity telemetry, UTR/reference audit trail, and accounting reconciliation exports
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 self-start sm:self-auto">
-            <button
-              onClick={handleExportReconciliationCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold border border-zinc-200 dark:border-zinc-800 shadow-xs transition cursor-pointer"
-              data-testid="export-payments-csv-btn"
-            >
-              <Download className="w-3.5 h-3.5 text-blue-500" />
-              <span className="font-tech">Export Reconciliation CSV</span>
-            </button>
-
-            <button
-              onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-              data-testid="record-payment-btn"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Record Payment</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Collection Velocity & Method Breakdown Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>Total Collections</span>
-              <DollarSign className="w-4 h-4 text-blue-500" />
-            </div>
-            <div
-              className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums"
-              data-testid="metric-total-collections"
-            >
-              {formatCurrency(totalCollectedMinor)}
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-              Cumulative incoming cash flow
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>This Month Velocity</span>
-              <Calendar className="w-4 h-4 text-emerald-500" />
-            </div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400 font-tech tabular-nums">
-              {formatCurrency(thisMonthCollectionsMinor)}
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-              Current calendar month inflow
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>Average Ticket Size</span>
-              <BarChart3 className="w-4 h-4 text-blue-500" />
-            </div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums">
-              {formatCurrency(avgPaymentMinor)}
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-              Mean settlement per receipt
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>Recorded Transactions</span>
-              <Receipt className="w-4 h-4 text-blue-500" />
-            </div>
-            <div
-              className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums"
-              data-testid="metric-total-tx"
-            >
-              {payments.length}
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-              Verified receipts logged
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>UPI Collections</span>
-              <TrendingUp className="w-4 h-4 text-blue-500" />
-            </div>
-            <div
-              className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums"
-              data-testid="metric-upi-count"
-            >
-              {upiCount} tx
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-tech">
-              {formatCurrency(methodBreakdown.upiMinor)} via VPA
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs">
-            <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400 text-xs font-medium">
-              <span>NEFT / RTGS Wire</span>
-              <Building2 className="w-4 h-4 text-blue-500" />
-            </div>
-            <div
-              className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-tech tabular-nums"
-              data-testid="metric-bank-count"
-            >
-              {bankCount} tx
-            </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 font-tech">
-              {formatCurrency(methodBreakdown.bankMinor)} via Wire
-            </p>
-          </div>
-        </div>
-
-        {/* Search, Method Pills & Sort Bar */}
-        <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by UTR reference, invoice number, or client..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="payments-search-input"
-              />
-            </div>
-
-            {/* Sort Select */}
-            <div className="flex items-center gap-2">
-              <ArrowUpDown className="w-4 h-4 text-zinc-400" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="payments-sort-select"
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
+        <PageHeader
+          title="Payment Ledger & Reconciliation"
+          subtitle="Collection velocity, UTR reference audit trail, and accounting reconciliation exports."
+          actions={
+            <>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={handleExportReconciliationCsv}
+                data-testid="export-payments-csv-btn"
               >
-                <option value="date_desc">Sort: Newest Date First</option>
-                <option value="date_asc">Sort: Oldest Date First</option>
-                <option value="amount_desc">Sort: Amount (High → Low)</option>
-                <option value="amount_asc">Sort: Amount (Low → High)</option>
-              </select>
-            </div>
-          </div>
+                <Download className="w-3.5 h-3.5" />
+                <span>Export Reconciliation CSV</span>
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                onClick={() => setShowModal(true)}
+                data-testid="record-payment-btn"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Record Payment</span>
+              </ActionButton>
+            </>
+          }
+        />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                Filter by Method:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {["all", "upi", "neft", "rtgs", "card", "bank_transfer"].map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMethodFilter(m)}
-                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition cursor-pointer capitalize ${
-                      methodFilter === m
-                        ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
-                        : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                    }`}
-                    data-testid={`filter-method-${m}`}
+        {/* Collection Velocity & Method Breakdown Strips */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <MetricStrip columns={4} className="xl:col-span-8">
+            <MetricItem
+              label="Total Collections"
+              value={
+                <span data-testid="metric-total-collections">
+                  {formatCurrency(totalCollectedMinor)}
+                </span>
+              }
+              hint="Cumulative incoming cash flow"
+            />
+            <MetricItem
+              label="This Month Velocity"
+              value={formatCurrency(thisMonthCollectionsMinor)}
+              hint="Current calendar month inflow"
+              tone="success"
+            />
+            <MetricItem
+              label="Average Ticket Size"
+              value={formatCurrency(avgPaymentMinor)}
+              hint="Mean settlement per receipt"
+            />
+            <MetricItem
+              label="Recorded Transactions"
+              value={<span data-testid="metric-total-tx">{payments.length}</span>}
+              hint="Verified receipts logged"
+              tone="accent"
+            />
+          </MetricStrip>
+
+          <MetricStrip columns={2} className="xl:col-span-4">
+            <MetricItem
+              label="UPI Collections"
+              value={<span data-testid="metric-upi-count">{upiCount} tx</span>}
+              hint={`${formatCurrency(methodBreakdown.upiMinor)} via VPA`}
+            />
+            <MetricItem
+              label="NEFT / RTGS Wire"
+              value={<span data-testid="metric-bank-count">{bankCount} tx</span>}
+              hint={`${formatCurrency(methodBreakdown.bankMinor)} via Wire`}
+            />
+          </MetricStrip>
+        </div>
+
+        {/* Ledger Table & Filter Toolbar */}
+        <DataTableShell
+          isEmpty={filteredPayments.length === 0}
+          toolbar={
+            <div className="w-full space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md min-w-0">
+                  <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by UTR reference, invoice number, or client..."
+                    className="w-full pl-9 pr-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="payments-search-input"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <ArrowUpDown className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="px-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="payments-sort-select"
                   >
-                    {m === "all" ? "All Methods" : m.replace("_", " ").toUpperCase()}
-                  </button>
-                ))}
+                    <option value="date_desc">Sort: Newest Date First</option>
+                    <option value="date_asc">Sort: Oldest Date First</option>
+                    <option value="amount_desc">Sort: Amount (High to Low)</option>
+                    <option value="amount_asc">Sort: Amount (Low to High)</option>
+                  </select>
+                </div>
               </div>
-            </div>
 
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">
-              Showing <span className="font-semibold text-zinc-900 dark:text-white">{filteredPayments.length}</span>{" "}
-              of {payments.length} transactions
-            </div>
-          </div>
-        </div>
-
-        {/* Table */}
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-xs">
-          {filteredPayments.length === 0 ? (
-            <div className="py-24 text-center space-y-3">
-              <div className="w-12 h-12 mx-auto rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
-                <CreditCard className="w-6 h-6" />
-              </div>
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                No payment transactions found
-              </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
-                No remittances match your current filter. Click &quot;Record Payment&quot; to apply a transaction against an active invoice.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs" data-testid="payments-table">
-                <thead className="bg-zinc-50/75 dark:bg-zinc-800/50 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-medium">
-                  <tr>
-                    <th className="px-4 py-3">Receipt / ID</th>
-                    <th className="px-4 py-3">Payment Date</th>
-                    <th className="px-4 py-3">Client</th>
-                    <th className="px-4 py-3">Invoice</th>
-                    <th className="px-4 py-3">Method</th>
-                    <th className="px-4 py-3">Reference / UTR</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3">Recorded By</th>
-                    <th className="px-4 py-3 text-right">Inspect</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                  {filteredPayments.map((p) => (
-                    <tr
-                      key={p.id}
-                      onClick={() => setSelectedReceipt(p)}
-                      className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer"
-                      data-testid={`payment-row-${p.id}`}
-                    >
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {p.id.slice(0, 16)}...
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-600 dark:text-zinc-300">
-                        {formatDate(p.paymentDate)}
-                      </td>
-                      <td className="px-4 py-3.5 font-medium text-zinc-900 dark:text-white">
-                        {p.clientName}
-                      </td>
-                      <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                        <Link
-                          href="/admin/invoices"
-                          className="font-mono text-[11px] text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
-                        >
-                          <Receipt className="w-3 h-3" />
-                          <span>{p.invoiceNumber}</span>
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold  border ${getMethodBadgeClass(
-                            p.method,
-                          )}`}
-                        >
-                          {p.method}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
-                        {p.reference || <span className="text-zinc-400 italic">None</span>}
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-semibold font-tech text-zinc-900 dark:text-white tabular-nums">
-                        {formatCurrency(p.amountMinor)}
-                      </td>
-                      <td className="px-4 py-3.5 text-zinc-500 dark:text-zinc-400 capitalize">
-                        {p.recordedBy || "admin"}
-                      </td>
-                      <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[var(--border-hairline)]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                    Method:
+                  </span>
+                  <div
+                    role="tablist"
+                    className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
+                  >
+                    {["all", "upi", "neft", "rtgs", "card", "bank_transfer"].map((m) => {
+                      const active = methodFilter === m;
+                      return (
                         <button
-                          onClick={() => setSelectedReceipt(p)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[11px] font-medium transition cursor-pointer"
-                          data-testid={`inspect-payment-${p.id}`}
+                          key={m}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setMethodFilter(m)}
+                          className={`inline-flex items-center px-2.5 min-h-7 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                            active
+                              ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                              : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+                          }`}
+                          data-testid={`filter-method-${m}`}
                         >
-                          <Eye className="w-3 h-3 text-blue-500" />
-                          <span>Receipt</span>
+                          {m === "all" ? "All Methods" : m.replace("_", " ").toUpperCase()}
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="text-xs text-[var(--ink-muted)] font-mono tabular-nums">
+                  Showing{" "}
+                  <span className="font-semibold text-[var(--ink-primary)]">
+                    {filteredPayments.length}
+                  </span>{" "}
+                  of {payments.length} transactions
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+          }
+          emptyState={
+            <div className="py-16 text-center space-y-3">
+              <div className="w-11 h-11 mx-auto rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-muted)]">
+                <CreditCard className="w-5 h-5" />
+              </div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                No payment transactions match these filters
+              </p>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-sm mx-auto leading-relaxed">
+                Adjust your search or method filter, or record a new settlement against an active invoice.
+              </p>
+            </div>
+          }
+        >
+          <table className="w-full text-left text-xs border-collapse" data-testid="payments-table">
+            <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)] font-medium">
+              <tr>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Receipt ID</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Payment Date</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Client</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Invoice</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Method</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Reference / UTR</th>
+                <th className="px-4 py-3 font-medium text-right whitespace-nowrap">Amount</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Recorded By</th>
+                <th className="px-4 py-3 font-medium text-right whitespace-nowrap">Inspect</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-hairline)]">
+              {filteredPayments.map((p) => (
+                <tr
+                  key={p.id}
+                  onClick={() => setSelectedReceipt(p)}
+                  className="hover:bg-[var(--bg-subtle)]/45 transition-colors cursor-pointer"
+                  data-testid={`payment-row-${p.id}`}
+                >
+                  <td
+                    className="px-4 py-3.5 font-mono text-[11px] text-[var(--ink-muted)] tabular-nums max-w-[140px] truncate"
+                    title={p.id}
+                  >
+                    {p.id}
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap font-mono tabular-nums text-[var(--ink-secondary)]">
+                    {formatDate(p.paymentDate)}
+                  </td>
+                  <td
+                    className="px-4 py-3.5 font-medium text-[var(--ink-primary)] max-w-[200px] truncate"
+                    title={p.clientName}
+                  >
+                    {p.clientName}
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <Link
+                      href="/admin/invoices"
+                      className="font-mono text-[11px] text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 tabular-nums"
+                      title={`View ${p.invoiceNumber}`}
+                    >
+                      <Receipt className="w-3 h-3 shrink-0" />
+                      <span>{p.invoiceNumber}</span>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    <StatusPill tone={getMethodTone(p.method)}>
+                      {p.method.replace("_", " ").toUpperCase()}
+                    </StatusPill>
+                  </td>
+                  <td
+                    className="px-4 py-3.5 font-mono text-[11px] text-[var(--ink-secondary)] max-w-[180px] truncate"
+                    title={p.reference || "No reference"}
+                  >
+                    {p.reference || <span className="text-[var(--ink-muted)] italic">None</span>}
+                  </td>
+                  <td className="px-4 py-3.5 text-right font-semibold font-mono text-[var(--ink-primary)] tabular-nums whitespace-nowrap">
+                    {formatCurrency(p.amountMinor)}
+                  </td>
+                  <td className="px-4 py-3.5 text-[var(--ink-secondary)] capitalize whitespace-nowrap">
+                    {p.recordedBy || "admin"}
+                  </td>
+                  <td className="px-4 py-3.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSelectedReceipt(p)}
+                      data-testid={`inspect-payment-${p.id}`}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Receipt</span>
+                    </ActionButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DataTableShell>
       </main>
 
       {/* Payment Receipt Inspector Modal */}
-      <SwipeableModalShell
+      <FluidModal
         open={Boolean(selectedReceipt)}
         onClose={() => setSelectedReceipt(null)}
+        title={selectedReceipt ? <span className="font-mono tabular-nums">{selectedReceipt.id}</span> : undefined}
+        subtitle="Verified remittance receipt"
         maxWidthClass="max-w-md"
+        footer={
+          selectedReceipt ? (
+            <>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => window.print()}
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print Voucher</span>
+              </ActionButton>
+              <a
+                href={`/api/v1/billing/invoices/${selectedReceipt.invoiceId}/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer whitespace-nowrap bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white min-h-9 px-3 py-1.5 text-xs rounded-lg shadow-xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Invoice PDF</span>
+              </a>
+            </>
+          ) : undefined
+        }
       >
         {selectedReceipt && (
-          <div className="p-5 sm:p-6 overflow-y-auto scroll-contain space-y-5">
-            <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div>
-                <span className="text-[10px] font-tech text-emerald-600 dark:text-emerald-400 font-bold">
-                  Verified Remittance Receipt
-                </span>
-                <h3 className="text-base font-bold text-zinc-900 dark:text-white mt-0.5 font-mono tabular-nums">
-                  {selectedReceipt.id}
-                </h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Close payment receipt modal"
-                onClick={() => setSelectedReceipt(null)}
-                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50 text-center">
-              <span className="text-xs text-zinc-500 block">Amount Settled</span>
-              <span className="text-2xl font-bold font-tech tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5 block">
+          <div className="space-y-5">
+            <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 text-center">
+              <span className="text-xs font-medium text-[var(--ink-secondary)] block">
+                Amount Settled
+              </span>
+              <span className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5 block">
                 {formatCurrency(selectedReceipt.amountMinor)}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-300 mt-1 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Reconciled against {selectedReceipt.invoiceNumber}
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300 mt-1.5 font-medium">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Reconciled against {selectedReceipt.invoiceNumber}</span>
               </span>
             </div>
 
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">Client Organization:</span>
-                <span className="font-semibold text-zinc-900 dark:text-white">{selectedReceipt.clientName}</span>
+            <div className="divide-y divide-[var(--border-hairline)] text-xs">
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">Client Organization</span>
+                <span className="font-semibold text-[var(--ink-primary)] text-right [overflow-wrap:anywhere]">
+                  {selectedReceipt.clientName}
+                </span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">Applied Invoice:</span>
-                <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">Applied Invoice</span>
+                <span className="font-mono font-semibold text-[var(--accent-signal)] tabular-nums">
                   {selectedReceipt.invoiceNumber}
                 </span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">Payment Channel:</span>
-                <span className="uppercase font-semibold">{selectedReceipt.method}</span>
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">Payment Channel</span>
+                <span className="font-semibold text-[var(--ink-primary)]">
+                  {selectedReceipt.method.replace("_", " ").toUpperCase()}
+                </span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">UTR / Bank Reference:</span>
-                <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">UTR / Bank Reference</span>
+                <span className="font-mono font-semibold text-[var(--ink-primary)] text-right [overflow-wrap:anywhere]">
                   {selectedReceipt.reference || "N/A"}
                 </span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">Settlement Date:</span>
-                <span className="font-tech">{formatDate(selectedReceipt.paymentDate)}</span>
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">Settlement Date</span>
+                <span className="font-mono tabular-nums text-[var(--ink-primary)]">
+                  {formatDate(selectedReceipt.paymentDate)}
+                </span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="text-zinc-500">Audit Recorded By:</span>
-                <span className="capitalize">{selectedReceipt.recordedBy || "admin"}</span>
+              <div className="flex justify-between gap-4 py-2.5">
+                <span className="text-[var(--ink-secondary)]">Audit Recorded By</span>
+                <span className="capitalize text-[var(--ink-primary)]">
+                  {selectedReceipt.recordedBy || "admin"}
+                </span>
               </div>
               {selectedReceipt.notes && (
-                <div className="pt-1">
-                  <span className="text-zinc-500 block mb-1">Reconciliation Memo:</span>
-                  <p className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 text-zinc-700 dark:text-zinc-300">
+                <div className="pt-3">
+                  <span className="text-[var(--ink-secondary)] block mb-1.5">Reconciliation Memo</span>
+                  <p className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
                     {selectedReceipt.notes}
                   </p>
                 </div>
               )}
             </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-200 dark:border-zinc-800">
-              <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print Voucher</span>
-              </button>
-              <a
-                href={`/api/v1/billing/invoices/${selectedReceipt.invoiceId}/pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Invoice PDF</span>
-              </a>
-            </div>
           </div>
         )}
-      </SwipeableModalShell>
+      </FluidModal>
 
       {/* Record Payment Modal */}
-      <SwipeableModalShell
+      <FluidModal
         open={showModal}
         onClose={() => {
           if (!submitting) setShowModal(false);
         }}
+        title="Record payment remittance"
+        subtitle="Apply a collected payment against an open invoice."
         maxWidthClass="max-w-lg"
       >
-        <div className="p-5 sm:p-6 overflow-y-auto scroll-contain space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                  <CreditCard className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                    Record Payment Remittance
-                  </h3>
-                  <p className="text-xs text-zinc-500">Apply a collected payment against an invoice</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Close record payment modal"
-                onClick={() => setShowModal(false)}
-                className="p-1 rounded-md text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+        <form onSubmit={handleRecordPayment} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+              Select Target Invoice
+            </label>
+            {invoices.length === 0 ? (
+              <p className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg border border-amber-200 dark:border-amber-800/80">
+                No open or overdue invoices are available to receive payments.
+              </p>
+            ) : (
+              <select
+                value={paymentForm.invoiceId}
+                onChange={(e) => handleInvoiceChange(e.target.value)}
+                className="w-full text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                required
+                data-testid="payment-invoice-select"
               >
-                <X className="w-4 h-4" />
-              </button>
+                {invoices.map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.invoiceNumber} — {inv.clientName} (Balance: ₹
+                    {(inv.balanceMinor / 100).toFixed(2)})
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Amount (INR)
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={paymentForm.amountMajor}
+                onChange={(e) =>
+                  setPaymentForm((prev) => ({ ...prev, amountMajor: e.target.value }))
+                }
+                className="w-full text-xs font-mono tabular-nums rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                placeholder="0.00"
+                required
+                data-testid="payment-amount-input"
+              />
             </div>
 
-            <form onSubmit={handleRecordPayment} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Select Target Invoice
-                </label>
-                {invoices.length === 0 ? (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900">
-                    No open or overdue invoices available to receive payments.
-                  </p>
-                ) : (
-                  <select
-                    value={paymentForm.invoiceId}
-                    onChange={(e) => handleInvoiceChange(e.target.value)}
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    required
-                    data-testid="payment-invoice-select"
-                  >
-                    {invoices.map((inv) => (
-                      <option key={inv.id} value={inv.id}>
-                        {inv.invoiceNumber} — {inv.clientName} (Balance: ₹
-                        {(inv.balanceMinor / 100).toFixed(2)})
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Payment Method
+              </label>
+              <select
+                value={paymentForm.method}
+                onChange={(e) =>
+                  setPaymentForm((prev) => ({ ...prev, method: e.target.value }))
+                }
+                className="w-full text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                data-testid="payment-method-select"
+              >
+                <option value="upi">UPI / VPA</option>
+                <option value="neft">NEFT Bank Transfer</option>
+                <option value="rtgs">RTGS Instant Wire</option>
+                <option value="bank_transfer">Direct Bank Transfer</option>
+                <option value="card">Credit / Debit Card</option>
+                <option value="cheque">Cheque</option>
+                <option value="cash">Cash</option>
+              </select>
+            </div>
+          </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Amount (INR)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    value={paymentForm.amountMajor}
-                    onChange={(e) =>
-                      setPaymentForm((prev) => ({ ...prev, amountMajor: e.target.value }))
-                    }
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    placeholder="0.00"
-                    required
-                    data-testid="payment-amount-input"
-                  />
-                </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Reference / UTR / Tx ID
+              </label>
+              <input
+                type="text"
+                value={paymentForm.reference}
+                onChange={(e) =>
+                  setPaymentForm((prev) => ({ ...prev, reference: e.target.value }))
+                }
+                className="w-full text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] font-mono transition-colors"
+                placeholder="e.g. UTR10928374928"
+                data-testid="payment-ref-input"
+              />
+            </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Payment Method
-                  </label>
-                  <select
-                    value={paymentForm.method}
-                    onChange={(e) =>
-                      setPaymentForm((prev) => ({ ...prev, method: e.target.value }))
-                    }
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    data-testid="payment-method-select"
-                  >
-                    <option value="upi">UPI / VPA</option>
-                    <option value="neft">NEFT Bank Transfer</option>
-                    <option value="rtgs">RTGS Instant Wire</option>
-                    <option value="bank_transfer">Direct Bank Transfer</option>
-                    <option value="card">Credit / Debit Card</option>
-                    <option value="cheque">Cheque</option>
-                    <option value="cash">Cash</option>
-                  </select>
-                </div>
-              </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Payment Date
+              </label>
+              <input
+                type="date"
+                value={paymentForm.paymentDate}
+                onChange={(e) =>
+                  setPaymentForm((prev) => ({ ...prev, paymentDate: e.target.value }))
+                }
+                className="w-full text-xs font-mono tabular-nums rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                required
+                data-testid="payment-date-input"
+              />
+            </div>
+          </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Reference / UTR / Tx ID
-                  </label>
-                  <input
-                    type="text"
-                    value={paymentForm.reference}
-                    onChange={(e) =>
-                      setPaymentForm((prev) => ({ ...prev, reference: e.target.value }))
-                    }
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
-                    placeholder="e.g. UTR10928374928"
-                    data-testid="payment-ref-input"
-                  />
-                </div>
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+              Internal Notes / Memo (Optional)
+            </label>
+            <input
+              type="text"
+              value={paymentForm.notes}
+              onChange={(e) =>
+                setPaymentForm((prev) => ({ ...prev, notes: e.target.value }))
+              }
+              className="w-full text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 min-h-10 text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              placeholder="e.g. Cleared via HDFC Corporate Account"
+              data-testid="payment-notes-input"
+            />
+          </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Payment Date
-                  </label>
-                  <input
-                    type="date"
-                    value={paymentForm.paymentDate}
-                    onChange={(e) =>
-                      setPaymentForm((prev) => ({ ...prev, paymentDate: e.target.value }))
-                    }
-                    className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    required
-                    data-testid="payment-date-input"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Internal Notes / Memo (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={paymentForm.notes}
-                  onChange={(e) =>
-                    setPaymentForm((prev) => ({ ...prev, notes: e.target.value }))
-                  }
-                  className="w-full text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  placeholder="e.g. Cleared via HDFC Corporate Account"
-                  data-testid="payment-notes-input"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting || invoices.length === 0}
-                  className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-medium shadow-sm transition cursor-pointer flex items-center gap-1.5"
-                  data-testid="payment-submit-btn"
-                >
-                  {submitting ? (
-                    <>
-                      <IosSpinner size="xs" className="text-white" />
-                      <span>Recording...</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileCheck className="w-4 h-4" />
-                      <span>Confirm Payment</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-        </div>
-      </SwipeableModalShell>
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowModal(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting || invoices.length === 0}
+              data-testid="payment-submit-btn"
+            >
+              {!submitting && <FileCheck className="w-3.5 h-3.5" />}
+              <span>{submitting ? "Recording..." : "Confirm Payment"}</span>
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
     </div>
   );
 }

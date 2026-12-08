@@ -7,14 +7,10 @@ import {
   Cpu,
   HardDrive,
   RefreshCw,
-  CheckCircle2,
   AlertTriangle,
-  XCircle,
-  X,
   Terminal,
   RotateCw,
   ShieldAlert,
-  Zap,
   Layers,
   Activity,
   Gauge,
@@ -31,6 +27,18 @@ import {
 } from "lucide-react";
 import { IosSpinner } from "@/components/ui/ios-spinner";
 import { useAlert } from "@/components/ui/alert-popup";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  SurfacePanel,
+  SegmentedTabs,
+  DataTableShell,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+  FluidDrawer,
+} from "@/components/ui/rsl-kit";
 
 export interface ServerHostingStats {
   serverId: string;
@@ -117,10 +125,6 @@ type StatusFilterTab = "all" | "online" | "crashing_down";
 type SortField = "pm2Id" | "name" | "cpu" | "memory" | "uptime" | "restarts";
 type ViewMode = "grid" | "table";
 
-/**
- * Distinguishes actual crashing / crash-looping processes from stable online processes
- * that simply have a high cumulative restart count due to routine project updates/deployments.
- */
 function isProcessCrashing(proc: {
   status: string;
   restarts: number;
@@ -167,7 +171,6 @@ export function PortalFleetView({
   const [isRunningDiag, setIsRunningDiag] = useState<boolean>(false);
   const [isAutoHealing, setIsAutoHealing] = useState<boolean>(false);
 
-  // Fetch zero-overhead server stats for client hosting servers
   const loadStats = useCallback(async () => {
     try {
       const res = await fetch(
@@ -193,7 +196,6 @@ export function PortalFleetView({
     return () => clearTimeout(id);
   }, [loadStats]);
 
-  // Auto-Refresh interval (every 15s when enabled)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
@@ -202,7 +204,6 @@ export function PortalFleetView({
     return () => clearInterval(interval);
   }, [autoRefresh, loadStats]);
 
-  // Cooldown countdown tick
   useEffect(() => {
     const timer = setInterval(() => {
       setCooldownTimers((prev) => {
@@ -223,7 +224,6 @@ export function PortalFleetView({
     return () => clearInterval(timer);
   }, []);
 
-  // Top Telemetry Aggregations
   const fleetTelemetry = useMemo(() => {
     const total = processes.length;
     const crashingCount = processes.filter(
@@ -280,7 +280,6 @@ export function PortalFleetView({
     return list;
   }, [processes, searchTerm, statusFilter, sortField, sortAsc]);
 
-  // Filtered log lines with keyword filter
   const displayedLogLines = useMemo(() => {
     if (!logsContent) return [];
     const lines = logsContent.split("\n");
@@ -296,7 +295,7 @@ export function PortalFleetView({
         "Self-service restart is not permitted for this process. Contact your RapidShift account manager to request authorization.",
         [
           { label: "Process Name", value: process.name },
-          { label: "PM2 ID", value: String(process.pm2Id) },
+          { label: "PM2 ID", value: String(process.pm2Id), isMonospace: true },
         ]
       );
       return;
@@ -344,16 +343,17 @@ export function PortalFleetView({
 
       showSuccess(
         "PM2 Process Restarted",
-        `Process "${process.name}" (PM2 ID: ${process.pm2Id}) was successfully restarted on ${process.serverName}. Cooldown window is now active.`,
+        `Process "${process.name}" (PM2 ID: ${process.pm2Id}) was restarted on ${process.serverName}. Cooldown window is active.`,
         [
           { label: "Process Name", value: process.name },
           { label: "Server", value: process.serverName },
-          { label: "PM2 Process ID", value: String(process.pm2Id) },
+          { label: "PM2 Process ID", value: String(process.pm2Id), isMonospace: true },
           { label: "Cooldown", value: `${process.restartCooldownSec || 60} seconds` },
         ]
       );
-    } catch (err: any) {
-      showError("Process Restart Failed", err.message, [
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to restart process";
+      showError("Process Restart Failed", msg, [
         { label: "Process", value: process.name },
         { label: "Server", value: process.serverName },
       ]);
@@ -377,8 +377,9 @@ export function PortalFleetView({
       }
 
       setLogsContent(data.logs || "(No log output returned)");
-    } catch (err: any) {
-      setLogsContent(`Error retrieving process logs: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unknown error";
+      setLogsContent(`Error retrieving process logs: ${msg}`);
     } finally {
       setIsLoadingLogs(false);
     }
@@ -420,8 +421,9 @@ export function PortalFleetView({
           data.healMessage || `Successfully restarted and verified '${process.name}'.`
         );
       }
-    } catch (err: any) {
-      showError("Diagnostics Failed", err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to run diagnostics";
+      showError("Diagnostics Failed", msg);
     } finally {
       setIsRunningDiag(false);
       setIsAutoHealing(false);
@@ -483,808 +485,621 @@ export function PortalFleetView({
   }
 
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
-        {/* TOP EXECUTIVE TELEMETRY BAR & HEADER */}
-        <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-5 shadow-xs space-y-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60 shadow-xs shrink-0">
-                <Server className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h1 className="text-lg sm:text-xl font-bold steel-heading text-zinc-900 dark:text-white">
-                    Infrastructure &amp; PM2 Operations Suite
-                  </h1>
-                  <span className="steel-pill hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-tech">
-                    Tenant: {clientId}
-                  </span>
-                </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Live PM2 telemetry, isolated self-service process controls, AI root-cause diagnostics, and real-time logs
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6">
+        <PageHeader
+          title="Infrastructure & PM2 Operations"
+          meta={<StatusPill tone="info">Tenant: {clientId}</StatusPill>}
+          subtitle="Live PM2 telemetry, isolated self-service process controls, root-cause diagnostics, and real-time logs."
+          actions={
+            <>
+              <ActionButton
+                variant={autoRefresh ? "primary" : "secondary"}
+                size="sm"
                 onClick={() => setAutoRefresh((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-tech font-semibold transition cursor-pointer ${
-                  autoRefresh
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                    : "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300"
-                }`}
               >
                 <span
-                  className={`w-2 h-2 rounded-full ${
-                    autoRefresh ? "bg-emerald-500" : "bg-zinc-400"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    autoRefresh ? "bg-emerald-300" : "bg-[var(--ink-muted)]"
                   }`}
                 />
-                <span>Auto-Refresh {autoRefresh ? "ON (15s)" : "OFF"}</span>
-              </button>
-
-              <button
-                type="button"
+                <span>Auto-refresh {autoRefresh ? "ON (15s)" : "OFF"}</span>
+              </ActionButton>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                loading={isLoadingStats}
                 onClick={() => void loadStats()}
-                disabled={isLoadingStats}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-tech font-semibold transition cursor-pointer"
               >
-                {isLoadingStats ? (
-                  <IosSpinner size="xs" className="text-blue-500" />
-                ) : (
-                  <RefreshCw className="w-3.5 h-3.5 text-blue-500" />
-                )}
-                <span>Refresh Telemetry</span>
-              </button>
-            </div>
-          </div>
+                {!isLoadingStats && <RefreshCw className="w-3.5 h-3.5 text-[var(--accent-signal)]" />}
+                <span>Refresh telemetry</span>
+              </ActionButton>
+            </>
+          }
+        />
 
-          {/* 5-Card Top Telemetry Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">
-              <div>
-                <span className="steel-metric-label text-zinc-400 block text-[10px]">
-                  Total Processes
-                </span>
-                <span className="text-lg font-extrabold font-tech tabular-nums text-zinc-900 dark:text-white mt-0.5 block">
-                  {fleetTelemetry.total}
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
-                <Server className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">
-              <div>
-                <span className="steel-metric-label text-zinc-400 block text-[10px]">
-                  Online &amp; Stable
-                </span>
-                <span className="text-lg font-extrabold font-tech tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5 block">
-                  {fleetTelemetry.onlineStableCount}
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">
-              <div>
-                <span className="steel-metric-label text-zinc-400 block text-[10px]">
-                  Crashing / Down
-                </span>
-                <span
-                  className={`text-lg font-extrabold font-tech tabular-nums mt-0.5 block ${
-                    fleetTelemetry.crashingCount > 0
-                      ? "text-rose-500"
-                      : "text-zinc-900 dark:text-white"
-                  }`}
-                >
-                  {fleetTelemetry.crashingCount}
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
-                <AlertTriangle className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">
-              <div>
-                <span className="steel-metric-label text-zinc-400 block text-[10px]">
-                  Aggregate CPU Load
-                </span>
-                <span className="text-lg font-extrabold font-tech tabular-nums text-blue-600 dark:text-blue-400 mt-0.5 block">
-                  {fleetTelemetry.aggregateCpu}%
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
-                <Cpu className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800/80 flex items-center justify-between">
-              <div>
-                <span className="steel-metric-label text-zinc-400 block text-[10px]">
-                  Aggregate RAM Usage
-                </span>
-                <span className="text-lg font-extrabold font-tech tabular-nums text-blue-600 dark:text-blue-400 mt-0.5 block">
-                  {fleetTelemetry.aggregateRamMb} MB
-                </span>
-              </div>
-              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
-                <HardDrive className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-        </div>
+        <MetricStrip columns={5}>
+          <MetricItem label="Total processes" value={fleetTelemetry.total} tone="neutral" />
+          <MetricItem label="Online & stable" value={fleetTelemetry.onlineStableCount} tone="success" />
+          <MetricItem
+            label="Crashing / down"
+            value={fleetTelemetry.crashingCount}
+            tone={fleetTelemetry.crashingCount > 0 ? "danger" : "neutral"}
+          />
+          <MetricItem label="Aggregate CPU" value={`${fleetTelemetry.aggregateCpu}%`} tone="accent" />
+          <MetricItem label="Aggregate RAM" value={`${fleetTelemetry.aggregateRamMb} MB`} tone="accent" />
+        </MetricStrip>
 
         {/* Security Isolation Notice */}
-        <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 text-xs text-blue-900 dark:text-blue-300 flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-semibold">Scoped Multi-Tenant Isolation:</span> You can only
-            access, diagnose, and restart processes explicitly mapped to your organization. SSH
-            command templates are strictly allowlisted to prevent unauthorized shell access.
+        <div className="p-4 rounded-2xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] text-xs text-[var(--ink-primary)] flex items-start gap-3">
+          <ShieldAlert className="w-4 h-4 text-[var(--accent-signal)] shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <span className="font-semibold">Scoped Multi-Tenant Isolation:</span>{" "}
+            <span className="text-[var(--ink-secondary)]">
+              You can access, diagnose, and restart only processes explicitly mapped to your organization. SSH command templates are strictly allowlisted.
+            </span>
           </div>
         </div>
 
-        {/* Hosting Infrastructure & Zero-Load System Telemetry */}
+        {/* Hosting Infrastructure Telemetry */}
         {serverStats.length > 0 && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h2 className="steel-heading text-sm text-zinc-900 dark:text-white">
+                <Activity className="w-4 h-4 text-[var(--accent-signal)]" />
+                <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
                   Hosting Infrastructure Telemetry
                 </h2>
-                <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-tech">
-                  <Zap className="w-2.5 h-2.5" /> ZERO-LOAD PROCFS
-                </span>
+                <StatusPill tone="info">Zero-load procfs</StatusPill>
               </div>
-              <span className="text-xs font-tech text-zinc-400">
+              <span className="text-xs font-mono text-[var(--ink-muted)]">
                 Live hardware metrics from kernel /proc space
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-4">
               {serverStats.map((srv) => (
-                <div
+                <SurfacePanel
                   key={srv.serverId}
-                  className="col-span-1 md:col-span-2 lg:col-span-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-xs space-y-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60">
-                        <Server className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-steel font-bold text-sm text-zinc-900 dark:text-white">
-                            {srv.serverName}
-                          </h3>
-                          <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-tech">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ONLINE
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs font-tech text-zinc-500 mt-0.5">
-                          <span>{srv.osPrettyName}</span>
-                          <span>·</span>
-                          <span>Kernel {srv.kernelVersion}</span>
-                          <span>·</span>
-                          <span className="uppercase">{srv.architecture}</span>
-                        </div>
-                      </div>
-                    </div>
-
+                  title={
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <span title={srv.serverName} className="truncate">
+                        {srv.serverName}
+                      </span>
+                      <StatusPill tone={srv.status === "online" ? "success" : "warning"}>
+                        {srv.status}
+                      </StatusPill>
+                    </span>
+                  }
+                  subtitle={
+                    <span className="font-mono text-xs">
+                      {srv.osPrettyName} / Kernel {srv.kernelVersion} / {srv.architecture}
+                    </span>
+                  }
+                  headerActions={
                     <div className="text-right">
-                      <div className="text-xs font-tech text-zinc-500">System Uptime</div>
-                      <div className="font-tech font-bold text-xs text-zinc-800 dark:text-zinc-200">
+                      <span className="text-[11px] text-[var(--ink-muted)] block">System uptime</span>
+                      <span className="font-mono tabular-nums font-semibold text-xs text-[var(--ink-primary)]">
                         {srv.uptimeFormatted}
-                      </div>
+                      </span>
                     </div>
-                  </div>
-
+                  }
+                >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {/* CPU */}
-                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between space-y-3">
+                    <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] flex flex-col justify-between space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
-                          <Cpu className="w-4 h-4 text-blue-500" /> CPU Usage
+                        <span className="font-medium text-[var(--ink-secondary)] flex items-center gap-1.5">
+                          <Cpu className="w-4 h-4 text-[var(--accent-signal)]" /> CPU usage
                         </span>
-                        <span className="font-tech text-zinc-400 font-medium">
-                          {srv.cpuCores} Cores
+                        <span className="font-mono text-[var(--ink-muted)]">
+                          {srv.cpuCores} cores
                         </span>
                       </div>
                       <div>
-                        <div className="text-3xl font-extrabold font-tech tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
+                        <div className="text-2xl font-bold font-mono tabular-nums text-[var(--ink-primary)]">
                           {srv.cpuUsagePercent}%
                         </div>
-                        <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
+                        <div className="w-full bg-[var(--border-hairline)] h-2 rounded-full overflow-hidden mt-2">
                           <div
                             className={`h-full transition-[width] duration-500 ${
                               srv.cpuUsagePercent > 85
                                 ? "bg-rose-500"
                                 : srv.cpuUsagePercent > 70
-                                ? "bg-amber-500"
-                                : "bg-blue-600 dark:bg-blue-500"
+                                  ? "bg-amber-500"
+                                  : "bg-[var(--accent-signal)]"
                             }`}
                             style={{ width: `${Math.min(100, Math.max(2, srv.cpuUsagePercent))}%` }}
                           />
                         </div>
                       </div>
-                      <div className="pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 text-[11px] font-tech text-zinc-500 dark:text-zinc-400 space-y-1">
+                      <div className="pt-2.5 border-t border-[var(--border-hairline)] text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] space-y-1">
                         <div>
-                          Load:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.load1.toFixed(2)} · {srv.load5.toFixed(2)} ·{" "}
-                            {srv.load15.toFixed(2)}
-                          </span>
+                          Load: <span className="font-semibold text-[var(--ink-primary)]">{srv.load1.toFixed(2)} / {srv.load5.toFixed(2)} / {srv.load15.toFixed(2)}</span>
                         </div>
                         <div>
-                          Threads:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.activeThreads} active / {srv.totalThreads}
-                          </span>
+                          Threads: <span className="font-semibold text-[var(--ink-primary)]">{srv.activeThreads} active / {srv.totalThreads}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* RAM */}
-                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between space-y-3">
+                    <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] flex flex-col justify-between space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
-                          <Layers className="w-4 h-4 text-sky-400" /> RAM Memory
+                        <span className="font-medium text-[var(--ink-secondary)] flex items-center gap-1.5">
+                          <Layers className="w-4 h-4 text-[var(--accent-signal)]" /> RAM memory
                         </span>
-                        <span className="font-tech text-zinc-400 font-medium">
-                          {(srv.memoryTotalMb / 1024).toFixed(1)} GB Total
+                        <span className="font-mono text-[var(--ink-muted)]">
+                          {(srv.memoryTotalMb / 1024).toFixed(1)} GB
                         </span>
                       </div>
                       <div>
-                        <div className="text-3xl font-extrabold font-tech tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
+                        <div className="text-2xl font-bold font-mono tabular-nums text-[var(--ink-primary)]">
                           {srv.memoryUsagePercent}%
                         </div>
-                        <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
+                        <div className="w-full bg-[var(--border-hairline)] h-2 rounded-full overflow-hidden mt-2">
                           <div
                             className={`h-full transition-[width] duration-500 ${
                               srv.memoryUsagePercent > 90
                                 ? "bg-rose-500"
                                 : srv.memoryUsagePercent > 75
-                                ? "bg-amber-500"
-                                : "bg-blue-600 dark:bg-blue-500"
+                                  ? "bg-amber-500"
+                                  : "bg-[var(--accent-signal)]"
                             }`}
-                            style={{
-                              width: `${Math.min(100, Math.max(2, srv.memoryUsagePercent))}%`,
-                            }}
+                            style={{ width: `${Math.min(100, Math.max(2, srv.memoryUsagePercent))}%` }}
                           />
                         </div>
                       </div>
-                      <div className="pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 text-[11px] font-tech text-zinc-500 dark:text-zinc-400 space-y-1">
+                      <div className="pt-2.5 border-t border-[var(--border-hairline)] text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] space-y-1">
                         <div>
-                          Used:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {(srv.memoryUsedMb / 1024).toFixed(2)} GB
-                          </span>
+                          Used: <span className="font-semibold text-[var(--ink-primary)]">{(srv.memoryUsedMb / 1024).toFixed(2)} GB</span>
                         </div>
                         <div>
-                          Avail:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {(srv.memoryAvailableMb / 1024).toFixed(2)} GB
-                          </span>
+                          Avail: <span className="font-semibold text-[var(--ink-primary)]">{(srv.memoryAvailableMb / 1024).toFixed(2)} GB</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Disk */}
-                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between space-y-3">
+                    <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] flex flex-col justify-between space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
-                          <HardDrive className="w-4 h-4 text-amber-500" /> Storage (
-                          {srv.diskMount || "/"})
+                        <span className="font-medium text-[var(--ink-secondary)] flex items-center gap-1.5">
+                          <HardDrive className="w-4 h-4 text-amber-500" /> Storage ({srv.diskMount || "/"})
                         </span>
-                        <span className="font-tech text-zinc-400 font-medium">
+                        <span className="font-mono text-[var(--ink-muted)]">
                           {srv.diskTotalGb.toFixed(0)} GB
                         </span>
                       </div>
                       <div>
-                        <div className="text-3xl font-extrabold font-tech tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
+                        <div className="text-2xl font-bold font-mono tabular-nums text-[var(--ink-primary)]">
                           {srv.diskUsagePercent}%
                         </div>
-                        <div className="w-full bg-zinc-200 dark:bg-zinc-800/80 h-2 rounded-full overflow-hidden mt-2 border border-zinc-200/50 dark:border-zinc-700/40">
+                        <div className="w-full bg-[var(--border-hairline)] h-2 rounded-full overflow-hidden mt-2">
                           <div
                             className={`h-full transition-[width] duration-500 ${
                               srv.diskUsagePercent > 90
                                 ? "bg-rose-500"
                                 : srv.diskUsagePercent > 70
-                                ? "bg-amber-500"
-                                : "bg-blue-600 dark:bg-blue-500"
+                                  ? "bg-amber-500"
+                                  : "bg-[var(--accent-signal)]"
                             }`}
                             style={{ width: `${Math.min(100, Math.max(2, srv.diskUsagePercent))}%` }}
                           />
                         </div>
                       </div>
-                      <div className="pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 text-[11px] font-tech text-zinc-500 dark:text-zinc-400 space-y-1">
+                      <div className="pt-2.5 border-t border-[var(--border-hairline)] text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] space-y-1">
                         <div>
-                          Used:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.diskUsedGb.toFixed(1)} GB
-                          </span>
+                          Used: <span className="font-semibold text-[var(--ink-primary)]">{srv.diskUsedGb.toFixed(1)} GB</span>
                         </div>
                         <div>
-                          Free:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.diskFreeGb.toFixed(1)} GB
-                          </span>
+                          Free: <span className="font-semibold text-[var(--ink-primary)]">{srv.diskFreeGb.toFixed(1)} GB</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* PM2 */}
-                    <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between space-y-3">
+                    {/* PM2 Footprint */}
+                    <div className="p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] flex flex-col justify-between space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-xs font-semibold font-tech text-zinc-400 flex items-center gap-1.5">
-                          <Gauge className="w-4 h-4 text-emerald-400" /> PM2 Footprint
+                        <span className="font-medium text-[var(--ink-secondary)] flex items-center gap-1.5">
+                          <Gauge className="w-4 h-4 text-emerald-500" /> PM2 footprint
                         </span>
-                        <span className="font-tech text-emerald-500 font-semibold">
-                          {srv.pm2OnlineCount} Online
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                          {srv.pm2OnlineCount} online
                         </span>
                       </div>
                       <div>
-                        <div className="text-3xl font-extrabold font-tech tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
-                          {srv.pm2TotalMemoryMb}{" "}
-                          <span className="text-xs font-normal text-zinc-400">MB</span>
+                        <div className="text-2xl font-bold font-mono tabular-nums text-[var(--ink-primary)]">
+                          {srv.pm2TotalMemoryMb} <span className="text-xs font-normal text-[var(--ink-muted)]">MB</span>
                         </div>
-                        <p className="text-[11px] font-tech text-zinc-400 mt-1">
+                        <p className="text-[11px] text-[var(--ink-muted)] mt-1">
                           Aggregated PM2 memory
                         </p>
                       </div>
-                      <div className="pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/80 text-[11px] font-tech text-zinc-500 dark:text-zinc-400 space-y-1">
+                      <div className="pt-2.5 border-t border-[var(--border-hairline)] text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] space-y-1">
                         <div>
-                          Total Proc:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.pm2ProcessCount} registered
-                          </span>
+                          Total proc: <span className="font-semibold text-[var(--ink-primary)]">{srv.pm2ProcessCount} registered</span>
                         </div>
                         <div>
-                          CPU Footprint:{" "}
-                          <span className="tabular-nums font-semibold text-zinc-800 dark:text-zinc-200">
-                            {srv.pm2TotalCpuPercent}% total
-                          </span>
+                          CPU footprint: <span className="font-semibold text-[var(--ink-primary)]">{srv.pm2TotalCpuPercent}% total</span>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </SurfacePanel>
               ))}
             </div>
           </div>
         )}
 
-        {/* FILTER, SEARCH, SORT & VIEW MODE CONTROLS */}
-        <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-3.5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Search Input */}
-            <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search process name, server, PM2 ID..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech"
+        {/* Filter, Search, Sort & View Controls */}
+        <SurfacePanel>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search process name, server, PM2 ID..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 min-h-9 bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)] font-mono"
+                />
+              </div>
+
+              <SegmentedTabs
+                value={statusFilter}
+                onChange={setStatusFilter}
+                items={[
+                  { id: "all", label: "All", count: fleetTelemetry.total },
+                  { id: "online", label: "Online", count: fleetTelemetry.onlineStableCount },
+                  { id: "crashing_down", label: "Crashing / Down", count: fleetTelemetry.crashingCount },
+                ]}
               />
             </div>
 
-            {/* Status Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1">
-              {(
-                [
-                  { id: "all", label: `All (${fleetTelemetry.total})` },
-                  { id: "online", label: `Online (${fleetTelemetry.onlineStableCount})` },
-                  {
-                    id: "crashing_down",
-                    label: `Crashing / Down (${fleetTelemetry.crashingCount})`,
-                  },
-                ] as const
-              ).map((pill) => (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-[var(--ink-muted)]">Sort:</span>
+                <select
+                  value={sortField}
+                  onChange={(e) => setSortField(e.target.value as SortField)}
+                  className="px-2.5 min-h-9 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-xs font-mono text-[var(--ink-primary)]"
+                >
+                  <option value="pm2Id">PM2 ID</option>
+                  <option value="name">Process Name</option>
+                  <option value="cpu">CPU Load</option>
+                  <option value="memory">Memory Usage</option>
+                  <option value="uptime">Uptime</option>
+                  <option value="restarts">Deploys / Restarts</option>
+                </select>
                 <button
-                  key={pill.id}
                   type="button"
-                  onClick={() => setStatusFilter(pill.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-tech font-semibold transition cursor-pointer ${
-                    statusFilter === pill.id
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                  onClick={() => setSortAsc((prev) => !prev)}
+                  className="p-2 min-w-9 min-h-9 flex items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                  title={sortAsc ? "Ascending" : "Descending"}
+                >
+                  <ArrowUpDown className="w-3.5 h-3.5 text-[var(--ink-secondary)]" />
+                </button>
+              </div>
+
+              <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={`inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg font-medium transition-colors cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
                   }`}
                 >
-                  {pill.label}
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>Grid</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  className={`inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg font-medium transition-colors cursor-pointer ${
+                    viewMode === "table"
+                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+                  }`}
+                >
+                  <TableIcon className="w-3.5 h-3.5" />
+                  <span>Table</span>
+                </button>
+              </div>
             </div>
           </div>
+        </SurfacePanel>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Sort Selector */}
-            <div className="flex items-center gap-1.5 text-xs font-tech">
-              <span className="text-zinc-400">Sort:</span>
-              <select
-                value={sortField}
-                onChange={(e) => setSortField(e.target.value as SortField)}
-                className="px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs font-tech"
-              >
-                <option value="pm2Id">PM2 ID</option>
-                <option value="name">Process Name</option>
-                <option value="cpu">CPU Load</option>
-                <option value="memory">Memory Usage</option>
-                <option value="uptime">Uptime</option>
-                <option value="restarts">Deploys / Restarts</option>
-              </select>
-              <button
-                type="button"
-                onClick={() => setSortAsc((prev) => !prev)}
-                className="p-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
-                title={sortAsc ? "Ascending" : "Descending"}
-              >
-                <ArrowUpDown className="w-3.5 h-3.5 text-zinc-500" />
-              </button>
-            </div>
-
-            {/* Grid vs Table Toggle */}
-            <div className="inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-tech">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "grid"
-                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs"
-                    : "text-zinc-600 dark:text-zinc-400"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("table")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
-                  viewMode === "table"
-                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-xs"
-                    : "text-zinc-600 dark:text-zinc-400"
-                }`}
-              >
-                <TableIcon className="w-3.5 h-3.5" />
-                <span>Table</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* PROCESSES DISPLAY */}
+        {/* Processes Display */}
         {filteredAndSortedProcesses.length === 0 ? (
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-12 text-center text-zinc-400">
-            <Server className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <h3 className="text-base font-bold text-zinc-800 dark:text-zinc-200">
-              {processes.length === 0 ? "No Mapped Services Found" : "No Matching Processes"}
-            </h3>
-            <p className="text-xs text-zinc-500 mt-1 max-w-md mx-auto">
-              {processes.length === 0
-                ? "Your account currently has no PM2 applications mapped. Please contact RapidShift Labs support to assign your application services."
-                : "No processes match your current search or status filter."}
-            </p>
-          </div>
+          <SurfacePanel>
+            <div className="py-12 text-center text-[var(--ink-muted)] space-y-2">
+              <Server className="w-10 h-10 mx-auto opacity-40" />
+              <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+                {processes.length === 0 ? "No Mapped Services Found" : "No Matching Processes"}
+              </h3>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
+                {processes.length === 0
+                  ? "Your account currently has no PM2 applications mapped. Please contact RapidShift Labs support to assign your application services."
+                  : "No processes match your current search or status filter."}
+              </p>
+            </div>
+          </SurfacePanel>
         ) : viewMode === "grid" ? (
-          /* GRID CARDS VIEW */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredAndSortedProcesses.map((proc) => {
               const cooldown = cooldownTimers[proc.id] || 0;
               const isRestarting = restartingId === proc.id;
               const crashing = isProcessCrashing(proc);
 
               return (
-                <div
+                <SurfacePanel
                   key={proc.id}
-                  className={`bg-white dark:bg-zinc-900 border rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5 transition-colors ${
-                    crashing
-                      ? "border-rose-500/60 dark:border-rose-500/50 ring-1 ring-rose-500/20"
-                      : "border-zinc-200 dark:border-zinc-800"
-                  }`}
+                  className={crashing ? "border-rose-500/70" : ""}
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
-                          {proc.name}
-                        </h3>
-                        <p className="text-xs text-zinc-500 font-mono mt-0.5">
-                          {proc.serverName} — pm2_id: {proc.pm2Id}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        {crashing && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30 font-tech">
-                            <AlertTriangle className="w-3 h-3" /> Crash Loop
-                          </span>
-                        )}
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold font-tech ${
-                            proc.status === "online" && !crashing
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                              : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              proc.status === "online" && !crashing
-                                ? "bg-emerald-500"
-                                : "bg-rose-500"
-                            }`}
-                          />
-                          {proc.status}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Telemetry Metrics */}
-                    <div className="grid grid-cols-2 gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800/80">
-                      <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                          <Cpu className="w-3.5 h-3.5" />
-                          <span>CPU Load</span>
+                  <div className="flex flex-col justify-between space-y-4 h-full">
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 title={proc.name} className="font-bold text-base text-[var(--ink-primary)] truncate">
+                            {proc.name}
+                          </h3>
+                          <p title={`${proc.serverName} — pm2_id: ${proc.pm2Id}`} className="text-xs text-[var(--ink-muted)] font-mono mt-0.5 truncate">
+                            {proc.serverName} / pm2_id: {proc.pm2Id}
+                          </p>
                         </div>
-                        <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-1 font-tech tabular-nums">
-                          {proc.cpu}%
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {crashing && <StatusPill tone="danger">Crash loop</StatusPill>}
+                          <StatusPill tone={proc.status === "online" && !crashing ? "success" : "danger"}>
+                            {proc.status}
+                          </StatusPill>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                          <HardDrive className="w-3.5 h-3.5" />
-                          <span>Memory</span>
+                      <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[var(--border-hairline)]">
+                        <div className="p-3 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)]">
+                          <div className="flex items-center gap-1.5 text-[var(--ink-muted)] text-[11px]">
+                            <Cpu className="w-3.5 h-3.5" />
+                            <span>CPU load</span>
+                          </div>
+                          <div className="text-sm font-bold text-[var(--ink-primary)] mt-1 font-mono tabular-nums">
+                            {proc.cpu}%
+                          </div>
                         </div>
-                        <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-1 font-tech tabular-nums">
-                          {(proc.memory / 1024 / 1024).toFixed(1)} MB
-                        </div>
-                      </div>
 
-                      <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50">
-                        <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>Uptime</span>
+                        <div className="p-3 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)]">
+                          <div className="flex items-center gap-1.5 text-[var(--ink-muted)] text-[11px]">
+                            <HardDrive className="w-3.5 h-3.5" />
+                            <span>Memory</span>
+                          </div>
+                          <div className="text-sm font-bold text-[var(--ink-primary)] mt-1 font-mono tabular-nums">
+                            {(proc.memory / 1024 / 1024).toFixed(1)} MB
+                          </div>
                         </div>
-                        <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-1 font-tech tabular-nums">
-                          {formatUptime(proc.uptimeMs, proc.status)}
-                        </div>
-                      </div>
 
-                      <div
-                        className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/50"
-                        title="Cumulative restarts reflect routine project deployments and updates across the process lifecycle."
-                      >
-                        <div className="flex items-center gap-1 text-zinc-400 text-[11px]">
-                          <RotateCw className="w-3.5 h-3.5" />
-                          <span>Lifecycle</span>
-                          <Info className="w-3 h-3 opacity-60" />
+                        <div className="p-3 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)]">
+                          <div className="flex items-center gap-1.5 text-[var(--ink-muted)] text-[11px]">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>Uptime</span>
+                          </div>
+                          <div className="text-sm font-bold text-[var(--ink-primary)] mt-1 font-mono tabular-nums">
+                            {formatUptime(proc.uptimeMs, proc.status)}
+                          </div>
                         </div>
+
                         <div
-                          className={`text-xs font-bold mt-1 font-mono ${
-                            crashing
-                              ? "text-rose-500"
-                              : "text-zinc-700 dark:text-zinc-300"
-                          }`}
+                          className="p-3 rounded-xl bg-[var(--bg-subtle)]/50 border border-[var(--border-hairline)]"
+                          title="Cumulative restarts reflect routine project deployments and updates across the process lifecycle."
                         >
-                          {proc.restarts} deploys / restarts
+                          <div className="flex items-center gap-1 text-[var(--ink-muted)] text-[11px]">
+                            <RotateCw className="w-3.5 h-3.5" />
+                            <span>Lifecycle</span>
+                            <Info className="w-3 h-3 opacity-60" />
+                          </div>
+                          <div
+                            className={`text-xs font-bold mt-1 font-mono tabular-nums ${
+                              crashing ? "text-rose-500" : "text-[var(--ink-primary)]"
+                            }`}
+                          >
+                            {proc.restarts} deploys
+                          </div>
                         </div>
                       </div>
                     </div>
+
+                    <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center gap-2">
+                      <ActionButton
+                        variant="primary"
+                        size="sm"
+                        className="flex-1"
+                        loading={isRestarting}
+                        disabled={!proc.allowClientRestart || cooldown > 0}
+                        onClick={() => void handleRestart(proc)}
+                        title={
+                          !proc.allowClientRestart
+                            ? "Self-service restart disabled"
+                            : cooldown > 0
+                              ? `Cooldown active (${cooldown}s)`
+                              : "Restart process"
+                        }
+                      >
+                        {!isRestarting && <RotateCw className="w-3.5 h-3.5" />}
+                        <span>
+                          {isRestarting ? "Restarting..." : cooldown > 0 ? `Wait ${cooldown}s` : "Restart"}
+                        </span>
+                      </ActionButton>
+
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void runDiagnostics(proc, false)}
+                        title="Run AI Root-Cause Diagnostics & Self-Healing"
+                      >
+                        <Stethoscope className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+                        <span>Diagnose</span>
+                      </ActionButton>
+
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void fetchLogs(proc, logLines)}
+                      >
+                        <Terminal className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+                        <span>Logs</span>
+                      </ActionButton>
+                    </div>
                   </div>
-
-                  {/* Action Buttons */}
-                  <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleRestart(proc)}
-                      disabled={!proc.allowClientRestart || isRestarting || cooldown > 0}
-                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl transition cursor-pointer ${
-                        !proc.allowClientRestart
-                          ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed"
-                          : cooldown > 0
-                          ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 cursor-not-allowed"
-                          : "bg-blue-600 hover:bg-blue-500 text-white shadow-xs"
-                      }`}
-                      title={
-                        !proc.allowClientRestart
-                          ? "Self-service restart disabled"
-                          : cooldown > 0
-                          ? `Cooldown active (${cooldown}s)`
-                          : "Restart process"
-                      }
-                    >
-                      {isRestarting ? (
-                        <IosSpinner size="sm" className="text-current" />
-                      ) : (
-                        <RotateCw className="w-3.5 h-3.5" />
-                      )}
-                      <span>
-                        {isRestarting
-                          ? "Restarting..."
-                          : cooldown > 0
-                          ? `Wait ${cooldown}s`
-                          : "Restart"}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void runDiagnostics(proc, false)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-300 text-xs font-semibold rounded-xl transition cursor-pointer"
-                      title="Run AI Root-Cause Diagnostics & Self-Healing"
-                    >
-                      <Stethoscope className="w-3.5 h-3.5" />
-                      <span>Diagnose</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void fetchLogs(proc, logLines)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-xs font-semibold rounded-xl transition cursor-pointer"
-                    >
-                      <Terminal className="w-3.5 h-3.5 text-zinc-500" />
-                      <span>Logs</span>
-                    </button>
-                  </div>
-                </div>
+                </SurfacePanel>
               );
             })}
           </div>
         ) : (
-          /* COMPACT TECHNICAL TABLE VIEW */
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 dark:bg-zinc-800/40 text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
-                  <tr>
-                    <th className="steel-metric-label px-5 py-3.5">PM2 ID / Process</th>
-                    <th className="steel-metric-label px-5 py-3.5">Server Host</th>
-                    <th className="steel-metric-label px-5 py-3.5">Status</th>
-                    <th className="steel-metric-label px-5 py-3.5">CPU / Memory</th>
-                    <th className="steel-metric-label px-5 py-3.5">Uptime</th>
-                    <th className="steel-metric-label px-5 py-3.5">Deploys / Restarts</th>
-                    <th className="steel-metric-label px-5 py-3.5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 font-tech">
-                  {filteredAndSortedProcesses.map((proc) => {
-                    const crashing = isProcessCrashing(proc);
-                    const cooldown = cooldownTimers[proc.id] || 0;
-                    const isRestarting = restartingId === proc.id;
+          <DataTableShell>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--bg-subtle)]/60 text-[var(--ink-secondary)] border-b border-[var(--border-hairline)]">
+                <tr>
+                  <th className="px-5 py-3.5 font-medium">PM2 ID / Process</th>
+                  <th className="px-5 py-3.5 font-medium">Server host</th>
+                  <th className="px-5 py-3.5 font-medium">Status</th>
+                  <th className="px-5 py-3.5 font-medium">CPU / Memory</th>
+                  <th className="px-5 py-3.5 font-medium">Uptime</th>
+                  <th className="px-5 py-3.5 font-medium">Restarts</th>
+                  <th className="px-5 py-3.5 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)] font-mono tabular-nums">
+                {filteredAndSortedProcesses.map((proc) => {
+                  const crashing = isProcessCrashing(proc);
+                  const cooldown = cooldownTimers[proc.id] || 0;
+                  const isRestarting = restartingId === proc.id;
 
-                    return (
-                      <tr
-                        key={proc.id}
-                        className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition"
+                  return (
+                    <tr key={proc.id} className="hover:bg-[var(--bg-subtle)]/40 transition-colors">
+                      <td className="px-5 py-4 min-w-0">
+                        <div title={proc.name} className="font-bold text-[var(--ink-primary)] truncate max-w-[200px]">
+                          {proc.name}
+                        </div>
+                        <div className="text-[11px] text-[var(--ink-muted)]">pm2_id: {proc.pm2Id}</div>
+                      </td>
+                      <td title={proc.serverName} className="px-5 py-4 text-[var(--ink-secondary)] truncate max-w-[180px]">
+                        {proc.serverName}
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusPill tone={proc.status === "online" && !crashing ? "success" : "danger"}>
+                          {crashing ? "crash-loop" : proc.status}
+                        </StatusPill>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="font-semibold text-[var(--ink-primary)]">{proc.cpu}%</span>{" "}
+                        <span className="text-[var(--ink-muted)]">/</span>{" "}
+                        <span className="text-[var(--ink-secondary)]">
+                          {(proc.memory / 1024 / 1024).toFixed(1)} MB
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-[var(--ink-secondary)]">
+                        {formatUptime(proc.uptimeMs, proc.status)}
+                      </td>
+                      <td
+                        className="px-5 py-4"
+                        title="Cumulative restarts reflect routine deployments and updates."
                       >
-                        <td className="px-5 py-4">
-                          <div className="font-bold text-zinc-900 dark:text-white">
-                            {proc.name}
-                          </div>
-                          <div className="text-[11px] text-zinc-400">pm2_id: {proc.pm2Id}</div>
-                        </td>
-                        <td className="px-5 py-4 text-zinc-600 dark:text-zinc-300">
-                          {proc.serverName}
-                        </td>
-                        <td className="px-5 py-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                              proc.status === "online" && !crashing
-                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-                                : "bg-rose-500/10 text-rose-500 border border-rose-500/20"
-                            }`}
+                        <span className={crashing ? "text-rose-500 font-bold" : "text-[var(--ink-secondary)]"}>
+                          {proc.restarts} deploys
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <ActionButton
+                            variant="primary"
+                            size="sm"
+                            loading={isRestarting}
+                            disabled={!proc.allowClientRestart || cooldown > 0}
+                            onClick={() => void handleRestart(proc)}
                           >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                proc.status === "online" && !crashing
-                                  ? "bg-emerald-500"
-                                  : "bg-rose-500"
-                              }`}
-                            />
-                            {crashing ? "crash-loop" : proc.status}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 tabular-nums">
-                          <span className="font-semibold text-zinc-900 dark:text-white">
-                            {proc.cpu}%
-                          </span>{" "}
-                          <span className="text-zinc-400">·</span>{" "}
-                          <span className="text-zinc-600 dark:text-zinc-300">
-                            {(proc.memory / 1024 / 1024).toFixed(1)} MB
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 tabular-nums">
-                          {formatUptime(proc.uptimeMs, proc.status)}
-                        </td>
-                        <td
-                          className="px-5 py-4"
-                          title="Cumulative restarts reflect routine deployments and updates."
-                        >
-                          <span
-                            className={
-                              crashing
-                                ? "text-rose-500 font-bold"
-                                : "text-zinc-600 dark:text-zinc-400"
-                            }
+                            <span>
+                              {isRestarting ? "..." : cooldown > 0 ? `${cooldown}s` : "Restart"}
+                            </span>
+                          </ActionButton>
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void runDiagnostics(proc, false)}
                           >
-                            {proc.restarts} deploys / restarts
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => void handleRestart(proc)}
-                              disabled={!proc.allowClientRestart || isRestarting || cooldown > 0}
-                              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 text-white disabled:text-zinc-400 text-xs font-semibold transition cursor-pointer"
-                            >
-                              {isRestarting
-                                ? "..."
-                                : cooldown > 0
-                                ? `${cooldown}s`
-                                : "Restart"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void runDiagnostics(proc, false)}
-                              className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 text-xs font-semibold transition cursor-pointer"
-                            >
-                              Diagnose
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void fetchLogs(proc, logLines)}
-                              className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer"
-                            >
-                              Logs
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                            Diagnose
+                          </ActionButton>
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void fetchLogs(proc, logLines)}
+                          >
+                            Logs
+                          </ActionButton>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
       </main>
 
-      {/* ENHANCED LIVE LOG VIEWER MODAL */}
-      {activeLogProcess && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
-          onClick={() => setActiveLogProcess(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="rsl-dialog-panel bg-zinc-950 border border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 text-zinc-100 flex flex-col max-h-[88dvh] scroll-contain pb-safe"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <Terminal className="w-5 h-5 text-blue-400 shrink-0" />
-                <div>
-                  <h3 className="font-bold text-sm">
-                    Live Execution Logs: {activeLogProcess.name} (pm2_id:{" "}
-                    {activeLogProcess.pm2Id})
-                  </h3>
-                  <p className="text-[11px] text-zinc-400 font-mono tabular-nums">
-                    Host: {activeLogProcess.serverName} / Showing {displayedLogLines.length} line(s)
-                  </p>
-                </div>
+      {/* Live Log Viewer Modal */}
+      <FluidModal
+        open={Boolean(activeLogProcess)}
+        onClose={() => setActiveLogProcess(null)}
+        title={
+          activeLogProcess ? (
+            <span className="inline-flex items-center gap-2">
+              <Terminal className="w-4 h-4 text-[var(--accent-signal)]" />
+              <span>
+                Logs: {activeLogProcess.name} (pm2_id: {activeLogProcess.pm2Id})
+              </span>
+            </span>
+          ) : (
+            ""
+          )
+        }
+        subtitle={
+          activeLogProcess ? (
+            <span className="font-mono tabular-nums">
+              Host: {activeLogProcess.serverName} / Showing {displayedLogLines.length} line(s)
+            </span>
+          ) : undefined
+        }
+        maxWidthClass="max-w-4xl"
+        footer={
+          activeLogProcess && (
+            <div className="flex items-center justify-between w-full gap-2">
+              <span className="text-[11px] font-mono text-[var(--ink-muted)] truncate">
+                pm2 logs --nostream --lines {logLines}
+              </span>
+              <ActionButton variant="secondary" size="sm" onClick={() => setActiveLogProcess(null)}>
+                Close
+              </ActionButton>
+            </div>
+          )
+        }
+      >
+        {activeLogProcess && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Filter log output (e.g. ERROR, WARN, ECONNREFUSED)..."
+                  value={logSearchQuery}
+                  onChange={(e) => setLogSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-4 py-1.5 min-h-9 bg-[var(--bg-subtle)]/60 border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)] font-mono"
+                />
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {/* Line Count Selector (50, 100, 250, 500) */}
                 <select
                   value={logLines}
                   onChange={(e) => {
@@ -1292,7 +1107,7 @@ export function PortalFleetView({
                     setLogLines(l);
                     void fetchLogs(activeLogProcess, l);
                   }}
-                  className="px-2.5 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-300 focus:outline-none font-tech"
+                  className="px-2.5 min-h-9 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-primary)] font-mono"
                 >
                   <option value={50}>50 lines</option>
                   <option value={100}>100 lines</option>
@@ -1300,73 +1115,45 @@ export function PortalFleetView({
                   <option value={500}>500 lines</option>
                 </select>
 
-                <button
-                  type="button"
-                  onClick={handleCopyLogs}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs text-zinc-300 transition cursor-pointer font-tech"
-                >
+                <ActionButton variant="secondary" size="sm" onClick={handleCopyLogs}>
                   {copiedLogs ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied
+                      <Check className="w-3.5 h-3.5 text-emerald-500 rsl-check-draw" />
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" /> Copy
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
                     </>
                   )}
-                </button>
+                </ActionButton>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadLogs}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-xs text-zinc-300 transition cursor-pointer font-tech"
-                >
-                  <Download className="w-3.5 h-3.5" /> .log
-                </button>
+                <ActionButton variant="secondary" size="sm" onClick={handleDownloadLogs}>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>.log</span>
+                </ActionButton>
 
-                <button
-                  type="button"
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  loading={isLoadingLogs}
                   onClick={() => void fetchLogs(activeLogProcess, logLines)}
-                  className="p-1.5 hover:bg-zinc-800 rounded-lg transition text-zinc-400 hover:text-zinc-200 cursor-pointer"
                   title="Refresh Logs"
                 >
-                  {isLoadingLogs ? (
-                    <IosSpinner size="sm" className="text-zinc-400" />
-                  ) : (
-                    <RefreshCw className="w-4 h-4" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveLogProcess(null)}
-                  className="p-1.5 hover:bg-zinc-800 rounded-lg transition text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                  {!isLoadingLogs && <RefreshCw className="w-3.5 h-3.5" />}
+                </ActionButton>
               </div>
             </div>
 
-            {/* Keyword Filter Input */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Filter log output by keyword (e.g. ERROR, WARN, ECONNREFUSED, port)..."
-                value={logSearchQuery}
-                onChange={(e) => setLogSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 bg-zinc-900/90 border border-zinc-800 rounded-xl text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
-              />
-            </div>
-
-            {/* Severity Highlighted Terminal Body */}
-            <div className="flex-1 overflow-y-auto bg-black/90 rounded-xl p-4 font-mono text-xs border border-zinc-900 leading-relaxed space-y-1 select-text">
+            <div className="bg-zinc-950 rounded-xl p-4 font-mono text-xs border border-[var(--border-hairline)] leading-relaxed space-y-1 max-h-[55dvh] overflow-y-auto select-text">
               {isLoadingLogs ? (
-                <div className="text-zinc-500 py-8 text-center animate-pulse">
-                  Streaming logs from remote host over SSH...
+                <div className="text-zinc-400 py-10 text-center flex flex-col items-center gap-2">
+                  <IosSpinner size="sm" className="text-zinc-400" />
+                  <span>Streaming logs from remote host over SSH...</span>
                 </div>
               ) : displayedLogLines.length === 0 ? (
-                <div className="text-zinc-500 py-6 text-center">
+                <div className="text-zinc-500 py-8 text-center">
                   No log lines match your filter.
                 </div>
               ) : (
@@ -1377,170 +1164,130 @@ export function PortalFleetView({
                 ))
               )}
             </div>
-
-            <div className="pt-2 border-t border-zinc-800/60 flex items-center justify-between text-[11px] text-zinc-500 font-mono">
-              <span>Sanitized query: pm2 logs --nostream --lines {logLines}</span>
-              <button
-                type="button"
-                onClick={() => setActiveLogProcess(null)}
-                className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-xs text-zinc-200 transition cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </FluidModal>
 
-      {/* AI DIAGNOSTICS & SELF-HEALING DRAWER */}
-      {activeDiagProcess && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-end"
-          onClick={() => setActiveDiagProcess(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="rsl-drawer-panel bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 w-full max-w-lg h-full overflow-y-auto scroll-contain p-6 pb-safe shadow-2xl flex flex-col justify-between space-y-6"
-          >
-            <div className="space-y-5">
-              {/* Drawer Header */}
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center border border-blue-500/20">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-base font-bold steel-heading text-zinc-900 dark:text-white">
-                      AI Root-Cause Diagnostics
-                    </h2>
-                    <p className="text-xs font-mono text-zinc-500">
-                      {activeDiagProcess.name} (pm2_id: {activeDiagProcess.pm2Id})
-                    </p>
-                  </div>
+      {/* AI Diagnostics & Self-Healing Drawer */}
+      <FluidDrawer
+        open={Boolean(activeDiagProcess)}
+        onClose={() => setActiveDiagProcess(null)}
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent-signal)]" />
+            <span>Root-Cause Diagnostics</span>
+          </span>
+        }
+        subtitle={
+          activeDiagProcess ? (
+            <span className="font-mono">
+              {activeDiagProcess.name} (pm2_id: {activeDiagProcess.pm2Id})
+            </span>
+          ) : undefined
+        }
+        maxWidthClass="max-w-lg"
+        footer={
+          <ActionButton variant="secondary" size="sm" onClick={() => setActiveDiagProcess(null)}>
+            Close diagnostics
+          </ActionButton>
+        }
+      >
+        {activeDiagProcess && (
+          <div className="space-y-4">
+            {isRunningDiag ? (
+              <div className="p-10 text-center space-y-3">
+                <IosSpinner size="md" className="text-[var(--accent-signal)] mx-auto" />
+                <div className="text-sm font-semibold text-[var(--ink-primary)]">
+                  Analyzing process telemetry &amp; stderr tail...
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveDiagProcess(null)}
-                  className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  Inspecting exit codes, memory footprint, and log signatures over SSH.
+                </p>
               </div>
-
-              {isRunningDiag ? (
-                <div className="p-10 text-center space-y-3">
-                  <IosSpinner size="md" className="text-blue-500 mx-auto" />
-                  <div className="text-sm font-bold text-zinc-800 dark:text-zinc-200 font-tech">
-                    Analyzing Process Telemetry &amp; Stderr Tail...
+            ) : diagResult ? (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <StatusPill
+                      tone={
+                        diagResult.diagnostic.severity === "HEALTHY"
+                          ? "success"
+                          : diagResult.diagnostic.severity === "WARNING"
+                            ? "warning"
+                            : "danger"
+                      }
+                    >
+                      {diagResult.diagnostic.severity}
+                    </StatusPill>
+                    <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                      Category: {diagResult.diagnostic.category}
+                    </span>
                   </div>
-                  <p className="text-xs text-zinc-500">
-                    Inspecting exit codes, memory footprint, and log signatures over SSH.
+                  <h3 className="text-sm font-bold text-[var(--ink-primary)] pt-1">
+                    {diagResult.diagnostic.title}
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                    {diagResult.diagnostic.summary}
                   </p>
                 </div>
-              ) : diagResult ? (
-                <div className="space-y-4">
-                  {/* Severity & Root-Cause Category Header */}
-                  <div className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/60 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-tech font-bold ${
-                          diagResult.diagnostic.severity === "HEALTHY"
-                            ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
-                            : diagResult.diagnostic.severity === "WARNING"
-                            ? "bg-amber-500/15 text-amber-500 border border-amber-500/30"
-                            : "bg-rose-500/15 text-rose-500 border border-rose-500/30"
-                        }`}
-                      >
-                        {diagResult.diagnostic.severity}
-                      </span>
-                      <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                        Category: {diagResult.diagnostic.category}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold text-zinc-900 dark:text-white pt-1">
-                      {diagResult.diagnostic.title}
-                    </h3>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                      {diagResult.diagnostic.summary}
-                    </p>
-                  </div>
 
-                  {/* Extracted Error Signature */}
-                  {diagResult.diagnostic.extractedError && (
-                    <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold font-tech text-rose-500">
-                        Extracted Error Signature
-                      </span>
-                      <pre className="p-3.5 rounded-xl bg-zinc-950 text-rose-300 border border-rose-900/50 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
-                        {diagResult.diagnostic.extractedError}
-                      </pre>
-                    </div>
-                  )}
-
-                  {/* Recommendation */}
-                  <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 space-y-1.5">
-                    <span className="text-[11px] font-bold font-tech text-blue-600 dark:text-blue-400">
-                      Recommended Remediation
+                {diagResult.diagnostic.extractedError && (
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                      Extracted error signature
                     </span>
-                    <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                      {diagResult.diagnostic.recommendation}
-                    </p>
+                    <pre className="p-3.5 rounded-xl bg-zinc-950 text-rose-300 border border-rose-900/50 font-mono text-xs overflow-x-auto whitespace-pre-wrap">
+                      {diagResult.diagnostic.extractedError}
+                    </pre>
                   </div>
+                )}
 
-                  {/* One-Click Auto-Heal Restart Button */}
-                  <div className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 flex items-center justify-between gap-3">
-                    <div className="text-xs">
-                      <div className="font-bold text-zinc-900 dark:text-white">
-                        Autonomous Self-Healing Restart
-                      </div>
-                      <div className="text-zinc-500 mt-0.5">
-                        Executes verified PM2 recovery and opens a support ticket if recovery fails.
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void runDiagnostics(activeDiagProcess, true)}
-                      disabled={isAutoHealing || !activeDiagProcess.allowClientRestart}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-tech font-semibold transition-colors cursor-pointer shrink-0 shadow-xs"
-                    >
-                      {isAutoHealing ? (
-                        <IosSpinner size="xs" className="text-white" />
-                      ) : (
-                        <RotateCw className="w-3.5 h-3.5" />
-                      )}
-                      <span>
-                        {isAutoHealing ? "Healing..." : "Run Auto-Heal Restart"}
-                      </span>
-                    </button>
-                  </div>
-
-                  {diagResult.healAttempted && (
-                    <div
-                      className={`p-3 rounded-xl text-xs font-tech border ${
-                        diagResult.healSuccess
-                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                          : "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
-                      }`}
-                    >
-                      {diagResult.healMessage}
-                    </div>
-                  )}
+                <div className="p-4 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] space-y-1.5">
+                  <span className="text-xs font-semibold text-[var(--accent-signal)]">
+                    Recommended remediation
+                  </span>
+                  <p className="text-xs text-[var(--ink-primary)] leading-relaxed">
+                    {diagResult.diagnostic.recommendation}
+                  </p>
                 </div>
-              ) : null}
-            </div>
 
-            <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setActiveDiagProcess(null)}
-                className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-tech font-semibold transition cursor-pointer"
-              >
-                Close Diagnostics
-              </button>
-            </div>
+                <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 flex items-center justify-between gap-3">
+                  <div className="text-xs min-w-0">
+                    <div className="font-bold text-[var(--ink-primary)]">
+                      Autonomous Self-Healing Restart
+                    </div>
+                    <div className="text-[var(--ink-secondary)] mt-0.5">
+                      Executes verified PM2 recovery and opens a support ticket if recovery fails.
+                    </div>
+                  </div>
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
+                    loading={isAutoHealing}
+                    disabled={!activeDiagProcess.allowClientRestart}
+                    onClick={() => void runDiagnostics(activeDiagProcess, true)}
+                  >
+                    {!isAutoHealing && <RotateCw className="w-3.5 h-3.5" />}
+                    <span>{isAutoHealing ? "Healing..." : "Auto-heal restart"}</span>
+                  </ActionButton>
+                </div>
+
+                {diagResult.healAttempted && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-mono border ${
+                      diagResult.healSuccess
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                        : "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {diagResult.healMessage}
+                  </div>
+                )}
+              </div>
+            ) : null}
           </div>
-        </div>
-      )}
+        )}
+      </FluidDrawer>
     </div>
   );
 }

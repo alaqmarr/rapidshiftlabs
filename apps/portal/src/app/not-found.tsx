@@ -12,8 +12,6 @@ import {
   Receipt,
   Server,
   Globe,
-  LifeBuoy,
-  BookOpen,
 } from "lucide-react";
 import { SystemStateShell } from "@/components/system/system-state-shell";
 
@@ -25,7 +23,7 @@ export default function GlobalNotFoundPage() {
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
   const pathname = mounted ? rawPathname : "/";
 
@@ -84,25 +82,25 @@ export default function GlobalNotFoundPage() {
       ]}
     >
       {/* Contextual Suggested Destinations */}
-      <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-        <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+      <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+        <div className="px-4 py-2.5 bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-xs font-mono text-[var(--ink-secondary)]">
           Recommended Destinations
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[var(--border-hairline)] text-xs">
           <Link
             href={isPortal ? "/portal/billing" : "/admin/clients"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
+            className="p-3 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/60 transition-colors flex items-center gap-2.5 min-w-0"
           >
             {isPortal ? (
-              <Receipt className="w-4 h-4 text-blue-500 shrink-0" />
+              <Receipt className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
             ) : (
-              <Users className="w-4 h-4 text-blue-500 shrink-0" />
+              <Users className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
             )}
             <div className="min-w-0">
-              <div className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+              <div className="font-semibold text-[var(--ink-primary)] truncate">
                 {isPortal ? "Billing & Invoices" : "Clients Directory"}
               </div>
-              <div className="text-[10px] text-zinc-400 truncate">
+              <div className="text-[11px] text-[var(--ink-muted)] truncate">
                 {isPortal ? "Invoices & Contract Tenure" : "Manage Tenants & Contracts"}
               </div>
             </div>
@@ -110,14 +108,14 @@ export default function GlobalNotFoundPage() {
 
           <Link
             href={isPortal ? "/portal/infrastructure" : "/admin/servers"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
+            className="p-3 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/60 transition-colors flex items-center gap-2.5 min-w-0"
           >
             <Server className="w-4 h-4 text-emerald-500 shrink-0" />
             <div className="min-w-0">
-              <div className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+              <div className="font-semibold text-[var(--ink-primary)] truncate">
                 Fleet &amp; PM2 Suite
               </div>
-              <div className="text-[10px] text-zinc-400 truncate">
+              <div className="text-[11px] text-[var(--ink-muted)] truncate">
                 Live Processes &amp; Logs
               </div>
             </div>
@@ -125,14 +123,14 @@ export default function GlobalNotFoundPage() {
 
           <Link
             href={isPortal ? "/portal/domains" : "/admin/domains"}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-blue-500/40 transition-colors flex items-center gap-2.5"
+            className="p-3 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/60 transition-colors flex items-center gap-2.5 min-w-0"
           >
-            <Globe className="w-4 h-4 text-blue-500 shrink-0" />
+            <Globe className="w-4 h-4 text-[var(--accent-signal)] shrink-0" />
             <div className="min-w-0">
-              <div className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+              <div className="font-semibold text-[var(--ink-primary)] truncate">
                 Domains &amp; SSL Health
               </div>
-              <div className="text-[10px] text-zinc-400 truncate">
+              <div className="text-[11px] text-[var(--ink-muted)] truncate">
                 Uptime &amp; TLS Expiry
               </div>
             </div>

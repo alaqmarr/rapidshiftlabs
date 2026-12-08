@@ -4,27 +4,31 @@ import { useState, useMemo } from "react";
 import {
   FileText,
   Plus,
-  CheckCircle2,
-  AlertCircle,
   Play,
   Calendar,
-  X,
   Search,
   Filter,
   Download,
-  TrendingUp,
-  Clock,
-  ShieldCheck,
   Receipt,
   ArrowUpDown,
   Eye,
   Sparkles,
   Building2,
-  Percent,
   RefreshCw,
 } from "lucide-react";
 import { sileo } from "sileo";
 import { useAlert } from "@/components/ui/alert-popup";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  DataTableShell,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+  FluidDrawer,
+  type StatusTone,
+} from "@/components/ui/rsl-kit";
 import {
   formatCurrency as kernelFormatCurrency,
   SUPPORTED_CURRENCY_LIST,
@@ -546,1015 +550,978 @@ export function ContractManager({ initialContracts, clients }: ContractManagerPr
     showToast(`Exported ${filteredContracts.length} contract(s) to CSV`);
   };
 
+  const getContractStatusTone = (status: ContractItem["status"]): StatusTone => {
+    switch (status) {
+      case "active":
+      case "renewed":
+        return "success";
+      case "draft":
+        return "warning";
+      case "terminated":
+      case "expired":
+        return "neutral";
+      default:
+        return "neutral";
+    }
+  };
+
+  const formatContractStatus = (status: string) =>
+    status.charAt(0).toUpperCase() + status.slice(1);
+
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      {/* Main Content */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-8 flex-1 space-y-6">
-        {/* Page Action Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60 shadow-xs">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-fluid-title steel-heading text-zinc-900 dark:text-white">
-                Contracts &amp; Retainer Command Suite
-              </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-sans">
-                Executive ARR/MRR telemetry, tenure tracking, GST profiles, and automated cycle billing generation
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 self-start sm:self-auto">
-            <button
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 px-3.5 py-2 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-800 shadow-xs transition cursor-pointer"
-              data-testid="export-contracts-csv"
-            >
-              <Download className="w-3.5 h-3.5 text-blue-500" />
-              <span className="font-tech">Export CSV</span>
-            </button>
-
-            <button
-              onClick={openCreateContractModal}
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
-              data-testid="new-contract-btn"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="font-tech font-bold">New Contract</span>
-            </button>
-          </div>
-        </div>
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 flex-1 space-y-6">
+        <PageHeader
+          title="Contracts & Retainer Suite"
+          subtitle="ARR/MRR telemetry, tenure tracking, GST profiles, and automated cycle billing."
+          actions={
+            <>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={handleExportCsv}
+                data-testid="export-contracts-csv"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                onClick={openCreateContractModal}
+                data-testid="new-contract-btn"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>New Contract</span>
+              </ActionButton>
+            </>
+          }
+        />
 
         {/* Executive Commercial Telemetry Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {/* Active Contracts */}
-          <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="steel-metric-label">Total Active Contracts</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            </div>
-            <div className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-zinc-100 mt-2 tabular-nums">
-              {telemetry.activeCount}
-              <span className="text-xs font-normal text-zinc-400 ml-1.5">/ {contracts.length} total</span>
-            </div>
-            <div className="text-xs text-zinc-400 mt-1 font-sans">
-              Across {new Set(contracts.map((c) => c.clientId)).size} client tenant(s)
-            </div>
-          </div>
-
-          {/* Annualized Recurring Revenue (ARR) */}
-          <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="steel-metric-label">Annualized Run-Rate (ARR)</span>
-              <TrendingUp className="w-4 h-4 text-blue-500" />
-            </div>
-            <div className="text-fluid-kpi steel-kpi font-tech text-blue-600 dark:text-blue-400 mt-2 tabular-nums">
-              {formatCurrency(telemetry.arrMinor, "INR")}
-            </div>
-            <div className="text-xs text-zinc-400 mt-1 font-sans">
-              Normalized annual contract value
-            </div>
-          </div>
-
-          {/* Monthly Recurring Revenue (MRR) */}
-          <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="steel-metric-label">Normalized MRR</span>
-              <Calendar className="w-4 h-4 text-blue-500" />
-            </div>
-            <div className="text-fluid-kpi steel-kpi font-tech text-zinc-900 dark:text-zinc-100 mt-2 tabular-nums">
-              {formatCurrency(telemetry.mrrMinor, "INR")}
-            </div>
-            <div className="text-xs text-zinc-400 mt-1 font-sans">
-              Monthly recurring baseline
-            </div>
-          </div>
-
-          {/* Expiring Within 60 Days */}
-          <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="steel-metric-label">Expiring &le; 60 Days</span>
-              <Clock className={`w-4 h-4 ${telemetry.expiring60Count > 0 ? "text-amber-500" : "text-zinc-400"}`} />
-            </div>
-            <div
-              className={`text-fluid-kpi steel-kpi font-tech mt-2 tabular-nums ${
-                telemetry.expiring60Count > 0 ? "text-amber-600 dark:text-amber-400" : "text-zinc-900 dark:text-zinc-100"
-              }`}
-            >
-              {telemetry.expiring60Count}
-            </div>
-            <div className="text-xs text-zinc-400 mt-1 font-sans">
-              {telemetry.expiring60Count > 0 ? "Upcoming renewal pipeline" : "All tenures healthy"}
-            </div>
-          </div>
-
-          {/* GST vs Non-GST Split */}
-          <div className="bg-white dark:bg-zinc-900 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-              <span className="steel-metric-label">GST vs Non-GST Split</span>
-              <Percent className="w-4 h-4 text-blue-500" />
-            </div>
-            <div className="flex items-baseline justify-between mt-2">
-              <span className="text-sm font-bold font-tech text-zinc-900 dark:text-zinc-100">
-                {telemetry.gstCount} GST <span className="text-zinc-400 font-normal">/</span> {telemetry.nonGstCount} Non-GST
+        <MetricStrip columns={5}>
+          <MetricItem
+            label="Active Contracts"
+            value={
+              <span>
+                {telemetry.activeCount}{" "}
+                <span className="text-xs font-normal text-[var(--ink-muted)]">
+                  / {contracts.length}
+                </span>
               </span>
-              <span className="text-xs font-tech text-blue-600 dark:text-blue-400 font-semibold">
-                {telemetry.gstPct}% Taxed
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden mt-2.5 flex">
-              <div
-                className="bg-blue-600 dark:bg-blue-500 h-full transition-[width]"
-                style={{ width: `${telemetry.gstPct}%` }}
-              />
-              <div
-                className="bg-emerald-500/70 h-full transition-[width]"
-                style={{ width: `${100 - telemetry.gstPct}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Search, Filter & Sort Command Bar */}
-        <div className="bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {/* Search */}
-            <div className="relative lg:col-span-2">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by contract code, title, or client name..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="contracts-search-input"
-              />
-            </div>
-
-            {/* Client Tenant Filter */}
-            <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-zinc-400 shrink-0" />
-              <select
-                value={clientFilter}
-                onChange={(e) => setClientFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="contracts-client-filter"
-              >
-                <option value="all">All Client Tenants</option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Billing Cycle Filter */}
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-zinc-400 shrink-0" />
-              <select
-                value={cycleFilter}
-                onChange={(e) => setCycleFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="contracts-cycle-filter"
-              >
-                <option value="all">All Billing Cycles</option>
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="half_yearly">Half-Yearly</option>
-                <option value="yearly">Yearly</option>
-                <option value="one_time">One-Time</option>
-              </select>
-            </div>
-
-            {/* Sort Option */}
-            <div className="flex items-center gap-2">
-              <ArrowUpDown className="w-4 h-4 text-zinc-400 shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                data-testid="contracts-sort-select"
-              >
-                <option value="newest">Sort: Newest Created</option>
-                <option value="amount_desc">Sort: Value (High → Low)</option>
-                <option value="expiry_asc">Sort: Renewal / Expiry Soonest</option>
-                <option value="client_asc">Sort: Client Name (A → Z)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Status Filter Pills */}
-          <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              {[
-                { key: "all", label: "All Agreements" },
-                { key: "active", label: "Active" },
-                { key: "expiring_soon", label: "Expiring Soon" },
-                { key: "draft", label: "Draft" },
-                { key: "expired", label: "Expired" },
-                { key: "terminated", label: "Terminated" },
-              ].map((st) => (
-                <button
-                  key={st.key}
-                  onClick={() => setStatusFilter(st.key)}
-                  className={`px-3 py-1 rounded-lg text-xs font-tech font-semibold transition cursor-pointer ${
-                    statusFilter === st.key
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
-                  }`}
-                  data-testid={`contract-status-pill-${st.key}`}
-                >
-                  {st.label}
-                </button>
-              ))}
-            </div>
-            <span className="text-xs text-zinc-400 font-tech">
-              Showing {filteredContracts.length} of {contracts.length} contract(s)
-            </span>
-          </div>
-        </div>
-
-        {/* Contracts Table */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm" data-testid="contracts-table">
-              <thead>
-                <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/75 dark:bg-zinc-800/50 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-                  <th className="steel-metric-label py-3.5 px-6">Contract Code / Title</th>
-                  <th className="steel-metric-label py-3.5 px-6">Client</th>
-                  <th className="steel-metric-label py-3.5 px-6">Calculated Tenure &amp; Date Range</th>
-                  <th className="steel-metric-label py-3.5 px-6">Cycle / Total Value (TCV)</th>
-                  <th className="steel-metric-label py-3.5 px-6">Status</th>
-                  <th className="steel-metric-label py-3.5 px-6 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                {filteredContracts.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-zinc-400 font-sans">
-                      No contracts match your current filter criteria.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredContracts.map((contract) => {
-                    const tenure = getTenureMetrics(contract);
-                    const { progressPct, daysRemaining, isExpiringSoon, isOverdueRenewal } = tenure;
-                    return (
-                      <tr
-                        key={contract.id}
-                        onClick={() => setSelectedContract(contract)}
-                        className="hover:bg-zinc-50/70 dark:hover:bg-zinc-800/50 transition cursor-pointer"
-                        data-testid={`contract-row-${contract.id}`}
-                      >
-                        <td className="py-4 px-6">
-                          <div className="font-bold font-steel text-zinc-900 dark:text-zinc-100">{contract.title}</div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-blue-600 dark:text-blue-400 font-tech font-bold">
-                              {contract.code}
-                            </span>
-                            <span
-                              className={`text-[10px] font-tech uppercase px-1.5 py-0.5 rounded font-semibold ${
-                                contract.taxProfile === "gst"
-                                  ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                                  : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-                              }`}
-                            >
-                              {contract.taxProfile === "gst" ? "GST 18%" : "Non-GST"}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-6 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center text-[10px] font-bold font-tech">
-                              {contract.clientName.slice(0, 2).toUpperCase()}
-                            </div>
-                            <span className="font-sans">{contract.clientName}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-6 text-xs text-zinc-600 dark:text-zinc-400 font-tech min-w-[240px]">
-                          <div className="font-bold text-zinc-900 dark:text-zinc-100">
-                            {tenure.tenureLabel}
-                          </div>
-                          <div className="flex items-center justify-between gap-2 mt-0.5 mb-1">
-                            <span className="flex items-center gap-1 text-[11px] text-zinc-500">
-                              <Calendar className="w-3 h-3 text-zinc-400" />
-                              {tenure.dateRangeLabel}
-                            </span>
-                          </div>
-                          {!tenure.isOneTime && (
-                            <>
-                              <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden my-1">
-                                <div
-                                  className={`h-full rounded-full transition-[width] ${
-                                    isOverdueRenewal
-                                      ? "bg-red-500"
-                                      : isExpiringSoon
-                                      ? "bg-amber-500"
-                                      : "bg-blue-600 dark:bg-blue-500"
-                                  }`}
-                                  style={{ width: `${progressPct}%` }}
-                                />
-                              </div>
-                              <div className="flex items-center justify-between text-[11px] mt-1">
-                                <span className="text-zinc-400">{progressPct}% elapsed</span>
-                                {isOverdueRenewal ? (
-                                  <span className="px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 font-semibold">
-                                    Renewal Due ({Math.abs(daysRemaining)}d past)
-                                  </span>
-                                ) : isExpiringSoon ? (
-                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold">
-                                    {daysRemaining} days remaining
-                                  </span>
-                                ) : daysRemaining > 0 ? (
-                                  <span className="text-zinc-500">{daysRemaining} days remaining</span>
-                                ) : (
-                                  <span className="text-zinc-400">Ended</span>
-                                )}
-                              </div>
-                            </>
-                          )}
-                        </td>
-                        <td className="py-4 px-6">
-                          <div className="font-bold font-tech text-zinc-900 dark:text-zinc-100 tabular-nums">
-                            {formatCurrency(contract.amountMinor, contract.currency || "INR")}
-                          </div>
-                          <div className="text-xs text-zinc-500 capitalize font-sans">
-                            {tenure.isOneTime
-                              ? "One-Time Fixed Delivery"
-                              : `${getBillingCycleLabel(contract.billingCycle, contract.intervalCount)} (Day ${contract.anchorDay})`}
-                          </div>
-                          {!tenure.isOneTime && (
-                            <div className="text-[11px] text-blue-600 dark:text-blue-400 font-tech mt-0.5">
-                              TCV: {formatCurrency(tenure.totalContractValueMinor, contract.currency || "INR")} ({tenure.totalCycles} cycles)
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-4 px-6">
-                          <span
-                            className={`steel-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
-                              contract.status === "active"
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                                : contract.status === "draft"
-                                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                                : "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border border-zinc-500/20"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                contract.status === "active"
-                                  ? "bg-emerald-500"
-                                  : contract.status === "draft"
-                                  ? "bg-amber-500"
-                                  : "bg-zinc-400"
-                              }`}
-                            />
-                            {contract.status}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6 text-right" onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center justify-end gap-2">
-                            {!tenure.isOneTime && (isExpiringSoon || isOverdueRenewal) && (
-                              <button
-                                onClick={() => handleRollForwardRenewal(contract)}
-                                disabled={rollingForwardId === contract.id}
-                                className="inline-flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-500/30 transition font-tech cursor-pointer disabled:opacity-50"
-                                title="Roll forward tenure by full contract duration"
-                                data-testid={`roll-forward-contract-${contract.id}`}
-                              >
-                                <RefreshCw className={`w-3.5 h-3.5 ${rollingForwardId === contract.id ? "animate-spin" : ""}`} />
-                                <span>{rollingForwardId === contract.id ? "Rolling..." : "Roll-Forward Tenure"}</span>
-                              </button>
-                            )}
-                            <button
-                              onClick={() => openEditContractModal(contract)}
-                              className="inline-flex items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-700 transition font-tech cursor-pointer"
-                              title="Edit Tenure / Date Range"
-                            >
-                              <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                              <span>Edit Dates</span>
-                            </button>
-                            <button
-                              onClick={() => setSelectedContract(contract)}
-                              className="inline-flex items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-700 transition font-tech cursor-pointer"
-                              title="Inspect Contract & Schedule"
-                              data-testid={`inspect-contract-${contract.id}`}
-                            >
-                              <Eye className="w-3.5 h-3.5 text-blue-500" />
-                              <span>Inspect</span>
-                            </button>
-                            <a
-                              href={`/api/v1/billing/contracts/${contract.id}/pdf`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 dark:border-zinc-700 transition font-tech"
-                              title="Download Master Services Agreement PDF"
-                            >
-                              <FileText className="w-3.5 h-3.5 text-blue-500" />
-                              <span>Agreement PDF</span>
-                            </a>
-                            {contract.status === "draft" ? (
-                              <button
-                                onClick={() => handleActivateContract(contract.id, contract.title)}
-                                className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition cursor-pointer"
-                                data-testid={`activate-contract-${contract.id}`}
-                              >
-                                <Play className="w-3.5 h-3.5" />
-                                Activate
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => handleGenerateCycleInvoice(contract)}
-                                disabled={generatingInvoiceId === contract.id}
-                                className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-xs transition cursor-pointer font-tech"
-                                title="Generate Invoice for Current Cycle"
-                                data-testid={`generate-cycle-invoice-${contract.id}`}
-                              >
-                                <Receipt className="w-3.5 h-3.5" />
-                                <span>{generatingInvoiceId === contract.id ? "Billing..." : "Bill Cycle"}</span>
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </main>
-
-      {/* Interactive Contract Inspector Drawer */}
-      {selectedContract && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-end"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedContract(null);
-          }}
-        >
-          <div className="rsl-drawer-panel bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl w-full max-w-xl h-full overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe flex flex-col justify-between">
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="flex items-start justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-tech text-xs font-bold text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800">
-                      {selectedContract.code}
-                    </span>
-                    <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                      {selectedContract.status}
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-lg text-zinc-900 dark:text-white mt-1.5">
-                    {selectedContract.title}
-                  </h3>
-                  <p className="text-xs text-zinc-500">Client Tenant: {selectedContract.clientName}</p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {!getTenureMetrics(selectedContract).isOneTime && (
-                    <button
-                      onClick={() => handleRollForwardRenewal(selectedContract)}
-                      disabled={rollingForwardId === selectedContract.id}
-                      className="px-2.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold font-tech text-amber-700 dark:text-amber-300 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                      data-testid="drawer-roll-forward-btn"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${rollingForwardId === selectedContract.id ? "animate-spin" : ""}`} />
-                      <span>{rollingForwardId === selectedContract.id ? "Rolling..." : "Roll-Forward Tenure"}</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={() => openEditContractModal(selectedContract)}
-                    className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
-                  >
-                    Edit Tenure / Dates
-                  </button>
-                  <button
-                    onClick={() => setSelectedContract(null)}
-                    className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    <X className="w-5 h-5 text-zinc-400" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Commercial Valuation Summary */}
-              {(() => {
-                const tenure = getTenureMetrics(selectedContract);
-                return (
-                  <>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                        <span className="text-[11px] text-zinc-500 block">
-                          {tenure.isOneTime ? "One-Time Value" : "Cycle Retainer"}
-                        </span>
-                        <span className="text-sm font-bold font-tech text-zinc-900 dark:text-white mt-0.5 block">
-                          {formatCurrency(selectedContract.amountMinor, selectedContract.currency)}
-                        </span>
-                        <span className="text-[10px] text-zinc-400 capitalize">
-                          {tenure.isOneTime ? "Single Engagement" : `Per ${selectedContract.billingCycle.replace(/_/g, " ")}`}
-                        </span>
-                      </div>
-                      <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                        <span className="text-[11px] text-zinc-500 block">Calculated Tenure</span>
-                        <span className="text-sm font-bold font-tech text-blue-600 dark:text-blue-400 mt-0.5 block">
-                          {tenure.tenureLabel}
-                        </span>
-                        <span className="text-[10px] text-zinc-400">{tenure.dateRangeLabel}</span>
-                      </div>
-                      <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800">
-                        <span className="text-[11px] text-zinc-500 block">Total Contract Value (TCV)</span>
-                        <span className="text-sm font-bold font-tech text-emerald-600 dark:text-emerald-400 mt-0.5 block">
-                          {formatCurrency(tenure.totalContractValueMinor, selectedContract.currency)}
-                        </span>
-                        <span className="text-[10px] text-zinc-400">
-                          {selectedContract.taxProfile === "gst" ? "+ 18% GST applicable" : "Bill of Supply (0% Tax)"}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Tenure Progress Card */}
-                    <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-                          Contract Tenure &amp; Schedule ({tenure.shortTenureLabel})
-                        </span>
-                        <span
-                          className={`font-tech font-bold ${
-                            tenure.isOverdueRenewal
-                              ? "text-red-600"
-                              : tenure.isExpiringSoon
-                              ? "text-amber-600"
-                              : "text-blue-600 dark:text-blue-400"
-                          }`}
-                        >
-                          {tenure.remainingLabel}
-                        </span>
-                      </div>
-                      {!tenure.isOneTime && (
-                        <div className="w-full h-2.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              tenure.isOverdueRenewal ? "bg-red-500" : tenure.isExpiringSoon ? "bg-amber-500" : "bg-blue-600"
-                            }`}
-                            style={{ width: `${tenure.progressPct}%` }}
-                          />
-                        </div>
-                      )}
-                      <div className="flex justify-between text-[11px] text-zinc-500 font-tech">
-                        <span>Start: {formatDate(selectedContract.validFrom)}</span>
-                        <span>Next Billing: {tenure.nextBillingDateLabel}</span>
-                        <span>{tenure.isOneTime ? "One-Time" : `End: ${formatDate(selectedContract.validTo)}`}</span>
-                      </div>
-                    </div>
-                  </>
-                );
-              })()}
-
-              {/* Billing Schedule Table */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-zinc-500">
-                    Projected Billing Schedule (Anchor Day {selectedContract.anchorDay})
-                  </h4>
-                  <span className="text-[11px] font-tech text-zinc-400">
-                    Tax Mode: {selectedContract.taxProfile.toUpperCase()}
-                  </span>
-                </div>
-                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
-                      <tr>
-                        <th className="py-2.5 px-3">Cycle</th>
-                        <th className="py-2.5 px-3">Scheduled Date</th>
-                        <th className="py-2.5 px-3 text-right">Base</th>
-                        <th className="py-2.5 px-3 text-right">GST</th>
-                        <th className="py-2.5 px-3 text-right">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 font-tech">
-                      {getProjectedSchedule(selectedContract).map((row) => (
-                        <tr key={row.cycleIndex}>
-                          <td className="py-2 px-3 font-semibold text-zinc-700 dark:text-zinc-300">
-                            #{row.cycleIndex}
-                          </td>
-                          <td className="py-2 px-3 text-zinc-600 dark:text-zinc-400">{row.dateStr}</td>
-                          <td className="py-2 px-3 text-right">
-                            {formatCurrency(row.amountMinor, selectedContract.currency)}
-                          </td>
-                          <td className="py-2 px-3 text-right text-zinc-500">
-                            {formatCurrency(row.taxMinor, selectedContract.currency)}
-                          </td>
-                          <td className="py-2 px-3 text-right font-bold text-zinc-900 dark:text-white">
-                            {formatCurrency(row.totalMinor, selectedContract.currency)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer Actions */}
-            <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 mt-6">
-              <a
-                href={`/api/v1/billing/contracts/${selectedContract.id}/pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-100 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition font-tech"
-              >
-                <FileText className="w-4 h-4 text-blue-500" />
-                <span>Download MSA PDF</span>
-              </a>
-
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                {selectedContract.status === "draft" && (
-                  <button
-                    onClick={() => handleActivateContract(selectedContract.id, selectedContract.title)}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold transition cursor-pointer"
-                  >
-                    <Play className="w-4 h-4" />
-                    <span>Activate Contract</span>
-                  </button>
-                )}
-                <button
-                  onClick={() => handleGenerateCycleInvoice(selectedContract)}
-                  disabled={generatingInvoiceId === selectedContract.id}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2.5 rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer font-tech"
-                  data-testid="drawer-generate-invoice-btn"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {generatingInvoiceId === selectedContract.id
-                      ? "Generating Invoice..."
-                      : "Generate Invoice for Current Cycle"}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Create / Edit Contract & Tenure Modal */}
-      {showCreateModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !submitting) {
-              setShowCreateModal(false);
-              setEditingContractId(null);
             }
-          }}
-        >
-          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto scroll-contain p-5 sm:p-6 pb-safe">
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800 mb-4">
-              <div>
-                <h3 className="font-semibold text-lg">
-                  {editingContractId ? "Edit Contract & Tenure" : "Create New Contract"}
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Select whether this is a One-Time engagement or a Date Range contract to auto-calculate tenure.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close contract modal"
-                onClick={() => {
-                  setShowCreateModal(false);
-                  setEditingContractId(null);
-                }}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-              >
-                <X className="w-5 h-5 text-zinc-400" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateContract} className="space-y-4 text-sm">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                  Select Client *
-                </label>
-                <select
-                  required
-                  disabled={Boolean(editingContractId)}
-                  value={formData.clientId}
-                  onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-                  data-testid="contract-client-select"
-                >
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                  Contract Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Master Services Agreement & Cloud Retainer"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  data-testid="contract-title-input"
-                />
-              </div>
-
-              {/* One-Time vs Date Range Selector */}
-              <div className="space-y-2">
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Is this a One-Time Engagement or a Recurring Date-Range Contract? *
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormData({
-                        ...formData,
-                        isOneTime: true,
-                        billingCycle: "one_time",
-                      })
-                    }
-                    className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                      formData.isOneTime
-                        ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 ring-2 ring-blue-500/20"
-                        : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-900 dark:text-white">One-Time Engagement</span>
-                      <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${formData.isOneTime ? "border-blue-600 bg-blue-600" : "border-zinc-400"}`}>
-                        {formData.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 mt-1">
-                      Single fixed-fee delivery without recurring renewal dates.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormData({
-                        ...formData,
-                        isOneTime: false,
-                        billingCycle: formData.billingCycle === "one_time" ? "monthly" : formData.billingCycle,
-                        validTo:
-                          formData.validTo <= formData.validFrom
-                            ? addTenurePresetToDate(formData.validFrom, 12)
-                            : formData.validTo,
-                      })
-                    }
-                    className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                      !formData.isOneTime
-                        ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 ring-2 ring-blue-500/20"
-                        : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-zinc-900 dark:text-white">Recurring / Date Range</span>
-                      <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${!formData.isOneTime ? "border-blue-600 bg-blue-600" : "border-zinc-400"}`}>
-                        {!formData.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 mt-1">
-                      Select Start &amp; End dates — tenure &amp; total contract value are calculated automatically.
-                    </p>
-                  </button>
+            hint={`Across ${new Set(contracts.map((c) => c.clientId)).size} client tenant(s)`}
+            tone="success"
+          />
+          <MetricItem
+            label="Annualized Run-Rate (ARR)"
+            value={formatCurrency(telemetry.arrMinor, "INR")}
+            hint="Normalized annual contract value"
+            tone="accent"
+          />
+          <MetricItem
+            label="Normalized MRR"
+            value={formatCurrency(telemetry.mrrMinor, "INR")}
+            hint="Monthly recurring baseline"
+          />
+          <MetricItem
+            label="Expiring ≤ 60 Days"
+            value={telemetry.expiring60Count}
+            hint={telemetry.expiring60Count > 0 ? "Upcoming renewal pipeline" : "All tenures healthy"}
+            tone={telemetry.expiring60Count > 0 ? "warning" : "neutral"}
+          />
+          <MetricItem
+            label="GST vs Non-GST Split"
+            value={
+              <span className="text-base sm:text-lg">
+                {telemetry.gstCount} GST / {telemetry.nonGstCount} Non-GST
+              </span>
+            }
+            hint={
+              <div className="space-y-1.5 pt-0.5">
+                <div className="flex items-center justify-between text-[11px] font-mono tabular-nums">
+                  <span>{telemetry.gstPct}% taxed</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden flex">
+                  <div
+                    className="bg-[var(--accent-signal)] h-full transition-[width]"
+                    style={{ width: `${telemetry.gstPct}%` }}
+                  />
+                  <div
+                    className="bg-emerald-500/70 h-full transition-[width]"
+                    style={{ width: `${100 - telemetry.gstPct}%` }}
+                  />
                 </div>
               </div>
+            }
+          />
+        </MetricStrip>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    Currency *
-                  </label>
+        {/* Contracts Table & Filter Command Bar */}
+        <DataTableShell
+          isEmpty={filteredContracts.length === 0}
+          toolbar={
+            <div className="w-full space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="relative lg:col-span-2 min-w-0">
+                  <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by contract code, title, or client name..."
+                    className="w-full pl-9 pr-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="contracts-search-input"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 min-w-0">
+                  <Building2 className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
                   <select
-                    value={formData.currency}
-                    onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                    value={clientFilter}
+                    onChange={(e) => setClientFilter(e.target.value)}
+                    className="w-full px-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="contracts-client-filter"
                   >
-                    {SUPPORTED_CURRENCY_LIST.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.code} ({c.symbol})
+                    <option value="all">All Client Tenants</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
                       </option>
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    {formData.isOneTime ? `One-Time Amount (${formData.currency}) *` : `Cycle Amount (${formData.currency}) *`}
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    placeholder="25000"
-                    value={formData.amountMajor}
-                    onChange={(e) => setFormData({ ...formData, amountMajor: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
-                    data-testid="contract-amount-input"
-                  />
-                </div>
-                {!formData.isOneTime ? (
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Billing Cycle
-                    </label>
-                    <select
-                      value={formData.billingCycle}
-                      onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      data-testid="contract-cycle-select"
-                    >
-                      <option value="monthly">Monthly</option>
-                      <option value="quarterly">Quarterly</option>
-                      <option value="half_yearly">Half-Yearly</option>
-                      <option value="yearly">Yearly</option>
-                    </select>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Effective Date *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.validFrom}
-                      onChange={(e) => setFormData({ ...formData, validFrom: e.target.value, validTo: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                )}
-              </div>
 
-              {!formData.isOneTime && (
-                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                      Contract Date Range (Auto-Calculates Tenure)
-                    </span>
-                    <div className="flex items-center gap-1">
-                      {[
-                        { label: "+3M", months: 3 },
-                        { label: "+6M", months: 6 },
-                        { label: "+1Y", months: 12 },
-                        { label: "+2Y", months: 24 },
-                        { label: "+3Y", months: 36 },
-                      ].map((preset) => (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() =>
-                            setFormData({
-                              ...formData,
-                              validTo: addTenurePresetToDate(formData.validFrom, preset.months),
-                            })
-                          }
-                          className="px-2 py-0.5 rounded text-[10px] font-tech font-bold bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 transition cursor-pointer"
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                        Start Date (Valid From) *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={formData.validFrom}
-                        onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                        End Date (Valid To) *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={formData.validTo}
-                        onChange={(e) => setFormData({ ...formData, validTo: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Live Auto-Calculated Tenure Preview */}
-              <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-blue-700 dark:text-blue-300">
-                    Auto-Calculated Tenure &amp; Valuation Preview
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white">
-                    {formTenurePreview.tenureLabel}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
-                  <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-blue-100 dark:border-blue-900/40">
-                    <span className="text-[10px] text-zinc-500 block">Calculated Tenure</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">{formTenurePreview.shortTenureLabel}</span>
-                    <span className="text-[10px] text-zinc-400 block">{formTenurePreview.dateRangeLabel}</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-blue-100 dark:border-blue-900/40">
-                    <span className="text-[10px] text-zinc-500 block">Billing Cycles</span>
-                    <span className="font-bold text-zinc-900 dark:text-white">
-                      {formTenurePreview.isOneTime ? "1 (Single)" : `${formTenurePreview.totalCycles} Cycles`}
-                    </span>
-                    <span className="text-[10px] text-zinc-400 block">Next: {formTenurePreview.nextBillingDateLabel}</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 border border-blue-100 dark:border-blue-900/40">
-                    <span className="text-[10px] text-zinc-500 block">Total Contract Value</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                      {formatCurrency(formTenurePreview.totalContractValueMinor, formData.currency)}
-                    </span>
-                    <span className="text-[10px] text-zinc-400 block">
-                      {formTenurePreview.isOneTime
-                        ? "Fixed Total"
-                        : `MRR: ${formatCurrency(formTenurePreview.monthlyEquivalentMinor, formData.currency)}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {!formData.isOneTime && (
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Anchor Day (1-31)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="31"
-                      value={formData.anchorDay}
-                      onChange={(e) => setFormData({ ...formData, anchorDay: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                )}
-                <div className={formData.isOneTime ? "col-span-2" : ""}>
-                  <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                    Tax Profile
-                  </label>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Filter className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
                   <select
-                    value={formData.taxProfile}
-                    onChange={(e) => setFormData({ ...formData, taxProfile: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={cycleFilter}
+                    onChange={(e) => setCycleFilter(e.target.value)}
+                    className="w-full px-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="contracts-cycle-filter"
                   >
-                    <option value="non_gst">Non-GST</option>
-                    <option value="gst">GST (18%)</option>
+                    <option value="all">All Billing Cycles</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="half_yearly">Half-Yearly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="one_time">One-Time</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2 min-w-0">
+                  <ArrowUpDown className="w-4 h-4 text-[var(--ink-muted)] shrink-0" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="w-full px-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                    data-testid="contracts-sort-select"
+                  >
+                    <option value="newest">Sort: Newest Created</option>
+                    <option value="amount_desc">Sort: Value (High to Low)</option>
+                    <option value="expiry_asc">Sort: Renewal / Expiry Soonest</option>
+                    <option value="client_asc">Sort: Client Name (A to Z)</option>
                   </select>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCreateModal(false);
-                    setEditingContractId(null);
-                  }}
-                  className="px-4 py-2 rounded-lg text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              <div className="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-[var(--border-hairline)]">
+                <div
+                  role="tablist"
+                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer"
-                  data-testid="submit-create-contract"
-                >
-                  {submitting
-                    ? "Saving..."
-                    : editingContractId
-                    ? "Save Contract & Tenure"
-                    : "Create Agreement"}
-                </button>
+                  {[
+                    { key: "all", label: "All Agreements" },
+                    { key: "active", label: "Active" },
+                    { key: "expiring_soon", label: "Expiring Soon" },
+                    { key: "draft", label: "Draft" },
+                    { key: "expired", label: "Expired" },
+                    { key: "terminated", label: "Terminated" },
+                  ].map((st) => {
+                    const active = statusFilter === st.key;
+                    return (
+                      <button
+                        key={st.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setStatusFilter(st.key)}
+                        className={`inline-flex items-center px-3 min-h-7 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                          active
+                            ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs border border-[var(--border-hairline)]"
+                            : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+                        }`}
+                        data-testid={`contract-status-pill-${st.key}`}
+                      >
+                        {st.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="text-xs text-[var(--ink-muted)] font-mono tabular-nums">
+                  Showing {filteredContracts.length} of {contracts.length} contract(s)
+                </span>
               </div>
-            </form>
+            </div>
+          }
+          emptyState={
+            <div className="py-14 text-center space-y-2.5">
+              <div className="w-11 h-11 mx-auto rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-muted)]">
+                <FileText className="w-5 h-5" />
+              </div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                No contracts match these filters
+              </p>
+              <p className="text-xs text-[var(--ink-secondary)] max-w-sm mx-auto">
+                Adjust your search or status filter, or create a new client agreement.
+              </p>
+            </div>
+          }
+        >
+          <table className="w-full text-left border-collapse text-xs sm:text-sm" data-testid="contracts-table">
+            <thead>
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-xs text-[var(--ink-secondary)]">
+                <th className="py-3.5 px-5 font-medium whitespace-nowrap">Contract Code / Title</th>
+                <th className="py-3.5 px-5 font-medium whitespace-nowrap">Client</th>
+                <th className="py-3.5 px-5 font-medium whitespace-nowrap">Tenure &amp; Date Range</th>
+                <th className="py-3.5 px-5 font-medium whitespace-nowrap">Cycle / Total Value (TCV)</th>
+                <th className="py-3.5 px-5 font-medium whitespace-nowrap">Status</th>
+                <th className="py-3.5 px-5 font-medium text-right whitespace-nowrap">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-hairline)]">
+              {filteredContracts.map((contract) => {
+                const tenure = getTenureMetrics(contract);
+                const { progressPct, daysRemaining, isExpiringSoon, isOverdueRenewal } = tenure;
+                return (
+                  <tr
+                    key={contract.id}
+                    onClick={() => setSelectedContract(contract)}
+                    className="hover:bg-[var(--bg-subtle)]/45 transition-colors cursor-pointer"
+                    data-testid={`contract-row-${contract.id}`}
+                  >
+                    <td className="py-3.5 px-5 max-w-[260px]">
+                      <div
+                        className="font-semibold text-[var(--ink-primary)] truncate"
+                        title={contract.title}
+                      >
+                        {contract.title}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span className="text-xs text-[var(--accent-signal)] font-mono font-semibold tabular-nums">
+                          {contract.code}
+                        </span>
+                        <StatusPill tone={contract.taxProfile === "gst" ? "info" : "neutral"}>
+                          {contract.taxProfile === "gst" ? "GST 18%" : "Non-GST"}
+                        </StatusPill>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-5 text-sm font-medium text-[var(--ink-primary)] max-w-[200px]">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)] flex items-center justify-center text-[11px] font-bold font-mono shrink-0">
+                          {contract.clientName.slice(0, 2).toUpperCase()}
+                        </div>
+                        <span className="truncate" title={contract.clientName}>
+                          {contract.clientName}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-5 text-xs text-[var(--ink-secondary)] font-mono tabular-nums min-w-[230px]">
+                      <div className="font-semibold text-[var(--ink-primary)] font-sans">
+                        {tenure.tenureLabel}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)] mt-0.5">
+                        <Calendar className="w-3 h-3 shrink-0" />
+                        <span>{tenure.dateRangeLabel}</span>
+                      </div>
+                      {!tenure.isOneTime && (
+                        <>
+                          <div className="w-full h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden my-1.5">
+                            <div
+                              className={`h-full rounded-full transition-[width] ${
+                                isOverdueRenewal
+                                  ? "bg-rose-500"
+                                  : isExpiringSoon
+                                  ? "bg-amber-500"
+                                  : "bg-[var(--accent-signal)]"
+                              }`}
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-[var(--ink-muted)]">{progressPct}% elapsed</span>
+                            {isOverdueRenewal ? (
+                              <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                                Renewal Due ({Math.abs(daysRemaining)}d past)
+                              </span>
+                            ) : isExpiringSoon ? (
+                              <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                                {daysRemaining} days left
+                              </span>
+                            ) : daysRemaining > 0 ? (
+                              <span className="text-[var(--ink-secondary)]">{daysRemaining} days left</span>
+                            ) : (
+                              <span className="text-[var(--ink-muted)]">Ended</span>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-5 whitespace-nowrap">
+                      <div className="font-semibold font-mono text-[var(--ink-primary)] tabular-nums">
+                        {formatCurrency(contract.amountMinor, contract.currency || "INR")}
+                      </div>
+                      <div className="text-xs text-[var(--ink-secondary)] capitalize mt-0.5">
+                        {tenure.isOneTime
+                          ? "One-Time Fixed Delivery"
+                          : `${getBillingCycleLabel(contract.billingCycle, contract.intervalCount)} (Day ${contract.anchorDay})`}
+                      </div>
+                      {!tenure.isOneTime && (
+                        <div className="text-[11px] text-[var(--accent-signal)] font-mono tabular-nums mt-0.5">
+                          TCV: {formatCurrency(tenure.totalContractValueMinor, contract.currency || "INR")} ({tenure.totalCycles} cycles)
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-5 whitespace-nowrap">
+                      <StatusPill tone={getContractStatusTone(contract.status)}>
+                        {formatContractStatus(contract.status)}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1.5">
+                        {!tenure.isOneTime && (isExpiringSoon || isOverdueRenewal) && (
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleRollForwardRenewal(contract)}
+                            loading={rollingForwardId === contract.id}
+                            disabled={rollingForwardId === contract.id}
+                            title="Roll forward tenure by full contract duration"
+                            data-testid={`roll-forward-contract-${contract.id}`}
+                          >
+                            {rollingForwardId !== contract.id && <RefreshCw className="w-3.5 h-3.5" />}
+                            <span>{rollingForwardId === contract.id ? "Rolling..." : "Roll-Forward"}</span>
+                          </ActionButton>
+                        )}
+                        <ActionButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => openEditContractModal(contract)}
+                          title="Edit Tenure / Date Range"
+                        >
+                          <Calendar className="w-3.5 h-3.5" />
+                          <span>Edit Dates</span>
+                        </ActionButton>
+                        <ActionButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setSelectedContract(contract)}
+                          title="Inspect Contract & Schedule"
+                          data-testid={`inspect-contract-${contract.id}`}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Inspect</span>
+                        </ActionButton>
+                        <a
+                          href={`/api/v1/billing/contracts/${contract.id}/pdf`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 font-semibold transition-colors cursor-pointer whitespace-nowrap bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-hairline)] min-h-9 px-3 py-1.5 text-xs rounded-lg"
+                          title="Download Master Services Agreement PDF"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>PDF</span>
+                        </a>
+                        {contract.status === "draft" ? (
+                          <ActionButton
+                            variant="primary"
+                            size="sm"
+                            onClick={() => handleActivateContract(contract.id, contract.title)}
+                            data-testid={`activate-contract-${contract.id}`}
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Activate</span>
+                          </ActionButton>
+                        ) : (
+                          <ActionButton
+                            variant="primary"
+                            size="sm"
+                            onClick={() => handleGenerateCycleInvoice(contract)}
+                            loading={generatingInvoiceId === contract.id}
+                            disabled={generatingInvoiceId === contract.id}
+                            title="Generate Invoice for Current Cycle"
+                            data-testid={`generate-cycle-invoice-${contract.id}`}
+                          >
+                            {generatingInvoiceId !== contract.id && <Receipt className="w-3.5 h-3.5" />}
+                            <span>{generatingInvoiceId === contract.id ? "Billing..." : "Bill Cycle"}</span>
+                          </ActionButton>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </DataTableShell>
+      </main>
+
+      {/* Interactive Contract Inspector Drawer */}
+      <FluidDrawer
+        open={Boolean(selectedContract)}
+        onClose={() => setSelectedContract(null)}
+        title={selectedContract?.title}
+        subtitle={
+          selectedContract ? (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="font-mono font-semibold text-[var(--accent-signal)]">
+                {selectedContract.code}
+              </span>
+              <span>{selectedContract.clientName}</span>
+              <StatusPill tone={getContractStatusTone(selectedContract.status)}>
+                {formatContractStatus(selectedContract.status)}
+              </StatusPill>
+            </span>
+          ) : undefined
+        }
+        maxWidthClass="max-w-xl"
+        footer={
+          selectedContract ? (
+            <div className="w-full flex flex-wrap items-center justify-between gap-2">
+              <a
+                href={`/api/v1/billing/contracts/${selectedContract.id}/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer whitespace-nowrap bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-hairline)] min-h-9 px-3 py-1.5 text-xs rounded-lg"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Download MSA PDF</span>
+              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                {!getTenureMetrics(selectedContract).isOneTime && (
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleRollForwardRenewal(selectedContract)}
+                    loading={rollingForwardId === selectedContract.id}
+                    disabled={rollingForwardId === selectedContract.id}
+                    data-testid="drawer-roll-forward-btn"
+                  >
+                    {rollingForwardId !== selectedContract.id && <RefreshCw className="w-3.5 h-3.5" />}
+                    <span>{rollingForwardId === selectedContract.id ? "Rolling..." : "Roll-Forward Tenure"}</span>
+                  </ActionButton>
+                )}
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openEditContractModal(selectedContract)}
+                >
+                  Edit Dates
+                </ActionButton>
+                {selectedContract.status === "draft" && (
+                  <ActionButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleActivateContract(selectedContract.id, selectedContract.title)}
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Activate Contract</span>
+                  </ActionButton>
+                )}
+                <ActionButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => handleGenerateCycleInvoice(selectedContract)}
+                  loading={generatingInvoiceId === selectedContract.id}
+                  disabled={generatingInvoiceId === selectedContract.id}
+                  data-testid="drawer-generate-invoice-btn"
+                >
+                  {generatingInvoiceId !== selectedContract.id && <Sparkles className="w-3.5 h-3.5" />}
+                  <span>
+                    {generatingInvoiceId === selectedContract.id
+                      ? "Generating Invoice..."
+                      : "Generate Cycle Invoice"}
+                  </span>
+                </ActionButton>
+              </div>
+            </div>
+          ) : undefined
+        }
+      >
+        {selectedContract && (
+          <div className="space-y-6">
+            {(() => {
+              const tenure = getTenureMetrics(selectedContract);
+              return (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <span className="text-xs text-[var(--ink-secondary)] block">
+                        {tenure.isOneTime ? "One-Time Value" : "Cycle Retainer"}
+                      </span>
+                      <span className="text-sm font-bold font-mono tabular-nums text-[var(--ink-primary)] mt-1 block truncate">
+                        {formatCurrency(selectedContract.amountMinor, selectedContract.currency)}
+                      </span>
+                      <span className="text-[11px] text-[var(--ink-muted)] capitalize">
+                        {tenure.isOneTime ? "Single Engagement" : `Per ${selectedContract.billingCycle.replace(/_/g, " ")}`}
+                      </span>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <span className="text-xs text-[var(--ink-secondary)] block">Calculated Tenure</span>
+                      <span className="text-sm font-bold text-[var(--accent-signal)] mt-1 block truncate">
+                        {tenure.tenureLabel}
+                      </span>
+                      <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
+                        {tenure.dateRangeLabel}
+                      </span>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <span className="text-xs text-[var(--ink-secondary)] block">Total Contract Value</span>
+                      <span className="text-sm font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1 block truncate">
+                        {formatCurrency(tenure.totalContractValueMinor, selectedContract.currency)}
+                      </span>
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        {selectedContract.taxProfile === "gst" ? "+ 18% GST applicable" : "Bill of Supply (0% Tax)"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Tenure Progress Card */}
+                  <div className="p-4 rounded-xl border border-[var(--border-hairline)] space-y-2.5">
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-semibold text-[var(--ink-primary)]">
+                        Contract Tenure &amp; Schedule ({tenure.shortTenureLabel})
+                      </span>
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${
+                          tenure.isOverdueRenewal
+                            ? "text-rose-600 dark:text-rose-400"
+                            : tenure.isExpiringSoon
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-[var(--accent-signal)]"
+                        }`}
+                      >
+                        {tenure.remainingLabel}
+                      </span>
+                    </div>
+                    {!tenure.isOneTime && (
+                      <div className="w-full h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            tenure.isOverdueRenewal
+                              ? "bg-rose-500"
+                              : tenure.isExpiringSoon
+                              ? "bg-amber-500"
+                              : "bg-[var(--accent-signal)]"
+                          }`}
+                          style={{ width: `${tenure.progressPct}%` }}
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px] text-[var(--ink-secondary)] font-mono tabular-nums">
+                      <span>Start: {formatDate(selectedContract.validFrom)}</span>
+                      <span>Next Billing: {tenure.nextBillingDateLabel}</span>
+                      <span>{tenure.isOneTime ? "One-Time" : `End: ${formatDate(selectedContract.validTo)}`}</span>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+
+            {/* Billing Schedule Table */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-semibold text-[var(--ink-secondary)]">
+                  Projected Billing Schedule (Anchor Day {selectedContract.anchorDay})
+                </h4>
+                <span className="text-[11px] font-mono text-[var(--ink-muted)]">
+                  Tax: {selectedContract.taxProfile === "gst" ? "GST 18%" : "Non-GST"}
+                </span>
+              </div>
+              <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-[var(--bg-subtle)]/70 text-[var(--ink-secondary)] border-b border-[var(--border-hairline)]">
+                    <tr>
+                      <th className="py-2.5 px-3 font-medium">Cycle</th>
+                      <th className="py-2.5 px-3 font-medium">Scheduled Date</th>
+                      <th className="py-2.5 px-3 text-right font-medium">Base</th>
+                      <th className="py-2.5 px-3 text-right font-medium">GST</th>
+                      <th className="py-2.5 px-3 text-right font-medium">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)] font-mono tabular-nums">
+                    {getProjectedSchedule(selectedContract).map((row) => (
+                      <tr key={row.cycleIndex}>
+                        <td className="py-2.5 px-3 font-semibold text-[var(--ink-primary)]">
+                          #{row.cycleIndex}
+                        </td>
+                        <td className="py-2.5 px-3 text-[var(--ink-secondary)]">{row.dateStr}</td>
+                        <td className="py-2.5 px-3 text-right">
+                          {formatCurrency(row.amountMinor, selectedContract.currency)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right text-[var(--ink-muted)]">
+                          {formatCurrency(row.taxMinor, selectedContract.currency)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[var(--ink-primary)]">
+                          {formatCurrency(row.totalMinor, selectedContract.currency)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </FluidDrawer>
+
+      {/* Create / Edit Contract & Tenure Modal */}
+      <FluidModal
+        open={showCreateModal}
+        onClose={() => {
+          if (!submitting) {
+            setShowCreateModal(false);
+            setEditingContractId(null);
+          }
+        }}
+        title={editingContractId ? "Edit contract & tenure" : "Create new contract"}
+        subtitle="Select a One-Time engagement or a Date Range contract to auto-calculate tenure."
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleCreateContract} className="space-y-4 text-sm">
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+              Select Client *
+            </label>
+            <select
+              required
+              disabled={Boolean(editingContractId)}
+              value={formData.clientId}
+              onChange={(e) => setFormData({ ...formData, clientId: e.target.value })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] disabled:opacity-60 transition-colors"
+              data-testid="contract-client-select"
+            >
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+              Contract Title *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Master Services Agreement & Cloud Retainer"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              data-testid="contract-title-input"
+            />
+          </div>
+
+          {/* One-Time vs Date Range Selector */}
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[var(--ink-secondary)]">
+              Engagement Type *
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData({
+                    ...formData,
+                    isOneTime: true,
+                    billingCycle: "one_time",
+                  })
+                }
+                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                  formData.isOneTime
+                    ? "border-[var(--accent-signal)] bg-[var(--accent-signal-soft)]"
+                    : "border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[var(--ink-primary)]">One-Time Engagement</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      formData.isOneTime
+                        ? "border-[var(--accent-signal)] bg-[var(--accent-signal)]"
+                        : "border-[var(--border-strong)]"
+                    }`}
+                  >
+                    {formData.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--ink-secondary)] mt-1">
+                  Single fixed-fee delivery without recurring renewal dates.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData({
+                    ...formData,
+                    isOneTime: false,
+                    billingCycle: formData.billingCycle === "one_time" ? "monthly" : formData.billingCycle,
+                    validTo:
+                      formData.validTo <= formData.validFrom
+                        ? addTenurePresetToDate(formData.validFrom, 12)
+                        : formData.validTo,
+                  })
+                }
+                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                  !formData.isOneTime
+                    ? "border-[var(--accent-signal)] bg-[var(--accent-signal-soft)]"
+                    : "border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[var(--ink-primary)]">Recurring / Date Range</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      !formData.isOneTime
+                        ? "border-[var(--accent-signal)] bg-[var(--accent-signal)]"
+                        : "border-[var(--border-strong)]"
+                    }`}
+                  >
+                    {!formData.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--ink-secondary)] mt-1">
+                  Select Start &amp; End dates — tenure &amp; total value calculate automatically.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Currency *
+              </label>
+              <select
+                value={formData.currency}
+                onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              >
+                {SUPPORTED_CURRENCY_LIST.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                {formData.isOneTime ? `One-Time Amount (${formData.currency}) *` : `Cycle Amount (${formData.currency}) *`}
+              </label>
+              <input
+                type="number"
+                required
+                min="0"
+                placeholder="25000"
+                value={formData.amountMajor}
+                onChange={(e) => setFormData({ ...formData, amountMajor: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                data-testid="contract-amount-input"
+              />
+            </div>
+            {!formData.isOneTime ? (
+              <div>
+                <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                  Billing Cycle
+                </label>
+                <select
+                  value={formData.billingCycle}
+                  onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value })}
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                  data-testid="contract-cycle-select"
+                >
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="half_yearly">Half-Yearly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                  Effective Date *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.validFrom}
+                  onChange={(e) => setFormData({ ...formData, validFrom: e.target.value, validTo: e.target.value })}
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                />
+              </div>
+            )}
+          </div>
+
+          {!formData.isOneTime && (
+            <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="text-xs font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+                  Contract Date Range
+                </span>
+                <div className="flex items-center gap-1">
+                  {[
+                    { label: "+3M", months: 3 },
+                    { label: "+6M", months: 6 },
+                    { label: "+1Y", months: 12 },
+                    { label: "+2Y", months: 24 },
+                    { label: "+3Y", months: 36 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          validTo: addTenurePresetToDate(formData.validFrom, preset.months),
+                        })
+                      }
+                      className="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--accent-signal)] hover:bg-[var(--accent-signal-soft)] transition-colors cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                    Start Date (Valid From) *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.validFrom}
+                    onChange={(e) => setFormData({ ...formData, validFrom: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                    End Date (Valid To) *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.validTo}
+                    onChange={(e) => setFormData({ ...formData, validTo: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Live Auto-Calculated Tenure Preview */}
+          <div className="p-3.5 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                Auto-Calculated Tenure &amp; Valuation
+              </span>
+              <StatusPill tone="info">{formTenurePreview.tenureLabel}</StatusPill>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] min-w-0">
+                <span className="text-[11px] text-[var(--ink-muted)] block">Calculated Tenure</span>
+                <span className="font-bold text-[var(--ink-primary)] block truncate">{formTenurePreview.shortTenureLabel}</span>
+                <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)] block truncate">{formTenurePreview.dateRangeLabel}</span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] min-w-0">
+                <span className="text-[11px] text-[var(--ink-muted)] block">Billing Cycles</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--ink-primary)] block truncate">
+                  {formTenurePreview.isOneTime ? "1 (Single)" : `${formTenurePreview.totalCycles} Cycles`}
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)] block truncate">
+                  Next: {formTenurePreview.nextBillingDateLabel}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] min-w-0">
+                <span className="text-[11px] text-[var(--ink-muted)] block">Total Contract Value</span>
+                <span className="font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block truncate">
+                  {formatCurrency(formTenurePreview.totalContractValueMinor, formData.currency)}
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)] block truncate">
+                  {formTenurePreview.isOneTime
+                    ? "Fixed Total"
+                    : `MRR: ${formatCurrency(formTenurePreview.monthlyEquivalentMinor, formData.currency)}`}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {!formData.isOneTime && (
+              <div>
+                <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                  Anchor Day (1-31)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="31"
+                  value={formData.anchorDay}
+                  onChange={(e) => setFormData({ ...formData, anchorDay: e.target.value })}
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                />
+              </div>
+            )}
+            <div className={formData.isOneTime ? "col-span-2" : ""}>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Tax Profile
+              </label>
+              <select
+                value={formData.taxProfile}
+                onChange={(e) => setFormData({ ...formData, taxProfile: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              >
+                <option value="non_gst">Non-GST</option>
+                <option value="gst">GST (18%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setShowCreateModal(false);
+                setEditingContractId(null);
+              }}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+              data-testid="submit-create-contract"
+            >
+              {submitting
+                ? "Saving..."
+                : editingContractId
+                ? "Save Contract & Tenure"
+                : "Create Agreement"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
     </div>
   );
 }

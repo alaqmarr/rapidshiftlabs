@@ -72,25 +72,25 @@ export default function GlobalErrorBoundary({
         },
       ]}
     >
-      <div className="rounded-2xl bg-rose-500/5 border border-rose-500/20 overflow-hidden">
+      <div className="rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/80 overflow-hidden">
         <button
           type="button"
           onClick={() => setShowDetails((prev) => !prev)}
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
+          className="w-full px-4 py-3 flex items-center justify-between text-xs font-mono font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
         >
-          <span>Diagnostic Error Signature: {error?.name || "RuntimeError"}</span>
-          <span className="inline-flex items-center gap-1">
+          <span className="truncate">Diagnostic Error Signature: {error?.name || "RuntimeError"}</span>
+          <span className="inline-flex items-center gap-1 shrink-0">
             {showDetails ? "Hide Details" : "Inspect Trace"}
             {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </span>
         </button>
         {showDetails && (
-          <div className="px-4 pb-4 pt-1 border-t border-rose-500/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 space-y-1.5">
-            <div className="p-3 rounded-xl bg-white/80 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 break-words">
+          <div className="px-4 pb-4 pt-3 border-t border-rose-200 dark:border-rose-800/80 text-xs font-mono text-[var(--ink-primary)] space-y-1.5">
+            <div className="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] [overflow-wrap:anywhere]">
               {error?.message || "An unexpected client or server rendering error occurred."}
             </div>
             {error?.digest && (
-              <div className="text-[11px] text-zinc-400">Digest ID: {error.digest}</div>
+              <div className="text-[11px] text-[var(--ink-muted)] tabular-nums">Digest ID: {error.digest}</div>
             )}
           </div>
         )}

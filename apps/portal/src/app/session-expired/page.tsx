@@ -18,7 +18,7 @@ function SessionExpiredContent() {
       badgeLabel="Session Expired — Re-Authentication Required"
       tone="blue"
       title="Your Security Session Has Expired"
-      subtitle="For your organization's security, your encrypted JWT session token has expired or was invalidated after account switching. Please sign in again to continue."
+      subtitle="Your encrypted JWT session token has expired or was invalidated after account switching. Sign in again to continue."
       icon={KeyRound}
       metrics={[
         { label: "Target Realm", value: isAdmin ? "Admin Console" : "Client Portal", status: "neutral" },
@@ -48,7 +48,7 @@ function SessionExpiredContent() {
 
 export default function SessionExpiredPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[var(--bg-canvas)]" />}>
       <SessionExpiredContent />
     </Suspense>
   );

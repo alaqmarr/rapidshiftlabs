@@ -15,12 +15,17 @@ import {
   FileCode,
   Terminal,
   Clock,
-  CheckCircle2,
-  AlertTriangle,
   Globe,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import type { SerializedVaultCredential } from "./admin-vault-view";
+import {
+  PageHeader,
+  SurfacePanel,
+  SegmentedTabs,
+  StatusPill,
+  ActionButton,
+} from "@/components/ui/rsl-kit";
 
 interface PortalVaultViewProps {
   clientId: string;
@@ -141,7 +146,7 @@ export function PortalVaultView({
           "This decryption event has been recorded in the security audit trail with your timestamp and IP address. Plaintext auto-masks after 30 seconds.",
         details: [
           { label: "Secret Name", value: cred.name },
-          { label: "Decrypted Plaintext", value: plaintext },
+          { label: "Decrypted Plaintext", value: plaintext, isMonospace: true },
           { label: "Security Policy", value: "Audit-logged (30s auto-mask)" },
         ],
         primaryAction: {
@@ -155,8 +160,9 @@ export function PortalVaultView({
           label: "Dismiss",
         },
       });
-    } catch (err: any) {
-      showError("Reveal Failed", err.message || "Failed to reveal secret.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to reveal secret.";
+      showError("Reveal Failed", msg);
     } finally {
       setRevealingId(null);
     }
@@ -191,15 +197,14 @@ export function PortalVaultView({
     other: Globe,
   };
 
-  const categoryLabels: Record<SerializedVaultCredential["category"], string> =
-    {
-      database: "Database",
-      server_ssh: "SSH / Server",
-      api_key: "API Key / Token",
-      env_file: "Cloud / DNS (.env)",
-      smtp: "App Login / SMTP",
-      other: "Other Secret",
-    };
+  const categoryLabels: Record<SerializedVaultCredential["category"], string> = {
+    database: "Database",
+    server_ssh: "SSH / Server",
+    api_key: "API Key / Token",
+    env_file: "Cloud / DNS (.env)",
+    smtp: "App Login / SMTP",
+    other: "Other Secret",
+  };
 
   const categoryPills = [
     { id: "all", label: "All" },
@@ -212,125 +217,110 @@ export function PortalVaultView({
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="steel-pill inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Zero-Knowledge Shared Vault</span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-tech font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                <Lock className="w-3 h-3" />
-                AES-256-GCM Protected
-              </span>
-            </div>
-            <h1 className="text-fluid-title steel-heading text-zinc-900 dark:text-white">
-              Client Secret Vault / {clientName}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-3xl font-sans">
-              Access encrypted database connection strings, SSH keys, API tokens, and environment variables provisioned for {clientName}.
-            </p>
+      <PageHeader
+        title={
+          <span title={`Client Secret Vault — ${clientName}`}>
+            Client Secret Vault
+          </span>
+        }
+        meta={
+          <div className="flex items-center gap-2 flex-wrap">
+            <StatusPill tone="success">AES-256-GCM Protected</StatusPill>
+            <StatusPill tone="info">
+              <span className="font-mono tabular-nums">{credentials.length}</span> provisioned
+            </StatusPill>
           </div>
+        }
+        subtitle={
+          <span>
+            Encrypted database connection strings, SSH keys, API tokens, and environment variables for{" "}
+            <strong title={clientName} className="text-[var(--ink-primary)]">
+              {clientName}
+            </strong>
+            .
+          </span>
+        }
+      />
 
-          <div className="flex items-center gap-3 self-start md:self-center">
-            <div className="px-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-800 text-right">
-              <div className="text-[10px] font-tech text-zinc-400">
-                Provisioned Secrets
-              </div>
-              <div className="text-lg font-bold font-tech text-zinc-900 dark:text-white tabular-nums">
-                {credentials.length}
-              </div>
-            </div>
+      {/* Security & Audit Notice */}
+      <div className="p-4 rounded-2xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--accent-signal)] shrink-0">
+            <ShieldCheck className="w-4 h-4" />
+          </div>
+          <div className="text-xs text-[var(--ink-secondary)] leading-relaxed min-w-0">
+            <span className="font-semibold text-[var(--ink-primary)]">
+              Security &amp; Audit Governance:
+            </span>{" "}
+            Every credential decryption is cryptographically signed and recorded in the audit log for tenant{" "}
+            <code title={clientId} className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-primary)]">
+              {clientId}
+            </code>
+            . Revealed secrets automatically re-mask after 30 seconds.
           </div>
         </div>
 
-        {/* Security & Audit Notice Banner */}
-        <div className="p-4 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/80 dark:border-blue-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              <span className="font-bold text-zinc-900 dark:text-white">
-                Security &amp; Audit Governance Notice:
-              </span>{" "}
-              Every credential decryption is cryptographically signed and recorded in the tamper-evident security audit log for tenant{" "}
-              <code className="font-tech text-[11px] px-1.5 py-0.5 rounded bg-white dark:bg-zinc-900 border border-blue-200 dark:border-blue-800">
-                {clientId}
-              </code>
-              . Revealed secrets automatically re-mask after 30 seconds.
-            </div>
-          </div>
-
-          {revealedSecret && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-tech font-bold shrink-0">
-              <Clock className="w-3.5 h-3.5 animate-spin" />
-              <span>Auto-mask in {countdownSeconds}s</span>
-            </div>
-          )}
-        </div>
+        {revealedSecret && (
+          <StatusPill tone="warning" className="font-mono tabular-nums shrink-0">
+            <Clock className="w-3.5 h-3.5" />
+            <span>Auto-mask in {countdownSeconds}s</span>
+          </StatusPill>
+        )}
       </div>
 
-      {/* Filter and Search */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search secrets by label, username, or category..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech"
-            />
-          </div>
+      {/* Filter & Search */}
+      <SurfacePanel>
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search secrets by label, username, or category..."
+                className="w-full pl-10 pr-4 py-2 min-h-9 text-xs sm:text-sm rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)] font-mono"
+              />
+            </div>
 
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 w-full sm:w-auto font-tech"
-          >
-            <option value="all">Category: All</option>
-            <option value="database">Database</option>
-            <option value="server_ssh">SSH / Server</option>
-            <option value="api_key">API Key / Token</option>
-            <option value="cloud_dns">Cloud / DNS (.env)</option>
-            <option value="app_login">App Login / SMTP</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-1">
-          {categoryPills.map((pill) => (
-            <button
-              key={pill.id}
-              type="button"
-              onClick={() => setCategoryFilter(pill.id)}
-              className={`px-3 py-1 rounded-lg text-xs font-tech font-semibold whitespace-nowrap transition cursor-pointer ${
-                categoryFilter === pill.id
-                  ? "bg-blue-600 text-white shadow-xs"
-                  : "bg-zinc-100 dark:bg-zinc-800/70 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-              }`}
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="px-3 py-2 min-h-9 text-xs font-medium rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] w-full sm:w-auto font-mono"
             >
-              {pill.label}
-            </button>
-          ))}
+              <option value="all">Category: All</option>
+              <option value="database">Database</option>
+              <option value="server_ssh">SSH / Server</option>
+              <option value="api_key">API Key / Token</option>
+              <option value="cloud_dns">Cloud / DNS (.env)</option>
+              <option value="app_login">App Login / SMTP</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <SegmentedTabs
+            value={categoryFilter}
+            onChange={setCategoryFilter}
+            items={categoryPills}
+          />
         </div>
-      </div>
+      </SurfacePanel>
 
       {/* Secrets Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filtered.length === 0 ? (
-          <div className="col-span-full p-12 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-            <KeyRound className="w-8 h-8 text-zinc-400 mx-auto mb-2" />
-            <div className="text-base font-bold font-steel text-zinc-900 dark:text-white">
-              No Shared Credentials
-            </div>
-            <p className="text-xs text-zinc-500 mt-1 font-sans">
-              There are no encrypted secrets matching your filter criteria.
-            </p>
+          <div className="col-span-full">
+            <SurfacePanel>
+              <div className="py-12 text-center space-y-2">
+                <KeyRound className="w-8 h-8 text-[var(--ink-muted)] mx-auto opacity-50" />
+                <div className="text-sm font-bold text-[var(--ink-primary)]">
+                  No Shared Credentials
+                </div>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  There are no encrypted secrets matching your filter criteria.
+                </p>
+              </div>
+            </SurfacePanel>
           </div>
         ) : (
           filtered.map((cred) => {
@@ -338,135 +328,119 @@ export function PortalVaultView({
             const isRevealed = revealedSecret?.id === cred.id;
 
             return (
-              <div
-                key={cred.id}
-                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-4 hover:border-zinc-300 dark:hover:border-zinc-700 transition"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <div className="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                      <Icon className="w-4 h-4" />
+              <SurfacePanel key={cred.id} className="hover:border-[var(--border-strong)] transition-colors">
+                <div className="flex flex-col justify-between space-y-4 h-full">
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5 gap-2">
+                      <div className="p-2 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[var(--ink-primary)]">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <StatusPill tone="neutral">
+                        {categoryLabels[cred.category] || cred.category.replace("_", " ")}
+                      </StatusPill>
                     </div>
-                    <span className="steel-pill text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
-                      {categoryLabels[cred.category] ||
-                        cred.category.replace("_", " ")}
-                    </span>
-                  </div>
 
-                  <h3 className="text-sm font-bold font-steel text-zinc-900 dark:text-white truncate">
-                    {cred.name}
-                  </h3>
-                  <div className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                    {toEnvKeyName(cred.name)}
-                  </div>
-                  {cred.username && (
-                    <div className="text-xs text-zinc-500 mt-1 font-sans truncate">
-                      Username:{" "}
-                      <span className="font-tech text-zinc-700 dark:text-zinc-300">
-                        {cred.username}
-                      </span>
+                    <h3 title={cred.name} className="text-sm font-bold text-[var(--ink-primary)] truncate">
+                      {cred.name}
+                    </h3>
+                    <div title={toEnvKeyName(cred.name)} className="text-[11px] font-mono text-[var(--ink-muted)] mt-0.5 truncate">
+                      {toEnvKeyName(cred.name)}
                     </div>
-                  )}
-
-                  {/* Secret Display Box with 30-second countdown */}
-                  <div className="mt-3 p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/80 font-tech text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate select-all">
-                        {isRevealed
-                          ? revealedSecret.plaintext
-                          : "••••••••••••••••••••••••"}
-                      </span>
-                      {isRevealed && (
-                        <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 shrink-0 tabular-nums">
-                          {countdownSeconds}s
+                    {cred.username && (
+                      <div title={cred.username} className="text-xs text-[var(--ink-secondary)] mt-1 truncate">
+                        Username:{" "}
+                        <span className="font-mono text-[var(--ink-primary)]">
+                          {cred.username}
                         </span>
-                      )}
-                    </div>
-                    {isRevealed && (
-                      <div className="w-full h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                        <div
-                          className="h-full bg-blue-600 transition-[width] duration-300"
-                          style={{
-                            width: `${Math.min(100, (countdownSeconds / 30) * 100)}%`,
-                          }}
-                        />
                       </div>
                     )}
-                  </div>
 
-                  {/* Copy Secret & Copy .env Snippet Buttons */}
-                  <div className="mt-2.5 flex items-center gap-2">
-                    {isRevealed && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText(
-                            revealedSecret.plaintext
-                          );
-                          showSuccess(
-                            "Copied Secret",
-                            "Decrypted secret copied to clipboard."
-                          );
-                        }}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-tech font-semibold transition cursor-pointer"
-                      >
-                        <Copy className="w-3 h-3" />
-                        <span>Copy Secret</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleCopyEnvSnippet(
-                          cred,
-                          isRevealed ? revealedSecret.plaintext : undefined
-                        )
-                      }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 text-[11px] font-tech font-semibold transition cursor-pointer"
-                      title={`Copy as ${toEnvKeyName(cred.name)}="value"`}
-                    >
-                      <Terminal className="w-3 h-3 text-blue-500" />
-                      <span>Copy .env Snippet</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-zinc-400 font-sans">
-                    {isRevealed
-                      ? `Masks in ${countdownSeconds}s`
-                      : "Encrypted at rest"}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => handleReveal(cred)}
-                    disabled={revealingId === cred.id}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1 cursor-pointer font-tech ${
-                      isRevealed
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                        : "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100"
-                    }`}
-                  >
-                    {isRevealed ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" />
-                        <span>Hide Secret</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>
-                          {revealingId === cred.id
-                            ? "Decrypting..."
-                            : "Reveal Secret"}
+                    {/* Secret Display Box with 30-second countdown */}
+                    <div className="mt-3 p-2.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] font-mono text-xs text-[var(--ink-secondary)] space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate select-all text-[var(--ink-primary)]">
+                          {isRevealed
+                            ? revealedSecret.plaintext
+                            : "••••••••••••••••••••••••"}
                         </span>
-                      </>
-                    )}
-                  </button>
+                        {isRevealed && (
+                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 shrink-0 tabular-nums">
+                            {countdownSeconds}s
+                          </span>
+                        )}
+                      </div>
+                      {isRevealed && (
+                        <div className="w-full h-1 rounded-full bg-[var(--border-hairline)] overflow-hidden">
+                          <div
+                            className="h-full bg-[var(--accent-signal)] transition-[width] duration-300"
+                            style={{
+                              width: `${Math.min(100, (countdownSeconds / 30) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-2.5 flex items-center gap-2">
+                      {isRevealed && (
+                        <ActionButton
+                          variant="secondary"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => {
+                            navigator.clipboard.writeText(revealedSecret.plaintext);
+                            showSuccess("Copied Secret", "Decrypted secret copied to clipboard.");
+                          }}
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>Copy secret</span>
+                        </ActionButton>
+                      )}
+
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() =>
+                          handleCopyEnvSnippet(
+                            cred,
+                            isRevealed ? revealedSecret.plaintext : undefined
+                          )
+                        }
+                        title={`Copy as ${toEnvKeyName(cred.name)}="value"`}
+                      >
+                        <Terminal className="w-3 h-3 text-[var(--accent-signal)]" />
+                        <span>Copy .env</span>
+                      </ActionButton>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between text-xs gap-2">
+                    <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
+                      {isRevealed ? `Masks in ${countdownSeconds}s` : "Encrypted at rest"}
+                    </span>
+
+                    <ActionButton
+                      variant={isRevealed ? "secondary" : "primary"}
+                      size="sm"
+                      loading={revealingId === cred.id}
+                      onClick={() => handleReveal(cred)}
+                    >
+                      {isRevealed ? (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" />
+                          <span>Hide</span>
+                        </>
+                      ) : (
+                        <>
+                          {revealingId !== cred.id && <Eye className="w-3.5 h-3.5" />}
+                          <span>{revealingId === cred.id ? "Decrypting..." : "Reveal"}</span>
+                        </>
+                      )}
+                    </ActionButton>
+                  </div>
                 </div>
-              </div>
+              </SurfacePanel>
             );
           })
         )}

@@ -4,12 +4,10 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Globe,
   ShieldCheck,
-  ShieldAlert,
   Plus,
   RefreshCw,
   Trash2,
   CheckCircle2,
-  XCircle,
   Lock,
   ExternalLink,
   Code2,
@@ -19,7 +17,6 @@ import {
   Sparkles,
   Server,
   ArrowRight,
-  X,
   Copy,
   Check,
 } from "lucide-react";
@@ -27,6 +24,14 @@ import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
 import { ConfirmActionDialog } from "@/components/ui/motion-primitives";
 import type { SerializedProcess, ClientOption } from "./server-manager";
+import {
+  SurfacePanel,
+  StatusPill,
+  SegmentedTabs,
+  ActionButton,
+  FluidModal,
+  FluidDrawer,
+} from "@/components/ui/rsl-kit";
 
 interface NginxSite {
   filename: string;
@@ -176,7 +181,6 @@ export function NginxSslManager({
   const [actionSiteName, setActionSiteName] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Create / Link Domain Wizard Modal
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [primaryDomain, setPrimaryDomain] = useState("");
   const [includeWww, setIncludeWww] = useState(false);
@@ -201,17 +205,14 @@ export function NginxSslManager({
   const [rawOverrideText, setRawOverrideText] = useState("");
   const [isSavingSite, setIsSavingSite] = useState(false);
 
-  // Direct SSL Modal for an existing site
   const [sslTargetSite, setSslTargetSite] = useState<NginxSite | null>(null);
   const [isProvisioningSsl, setIsProvisioningSsl] = useState(false);
   const [sslOutputLog, setSslOutputLog] = useState<string | null>(null);
 
-  // Inspect Raw Site Config Modal
   const [inspectSite, setInspectSite] = useState<NginxSite | null>(null);
   const [inspectEditedRaw, setInspectEditedRaw] = useState("");
   const [isSavingRawEdit, setIsSavingRawEdit] = useState(false);
 
-  // Nginx Logs Drawer & Destructive Confirmation State
   const [logsDrawerOpen, setLogsDrawerOpen] = useState(false);
   const [logType, setLogType] = useState<"error" | "access">("error");
   const [logsText, setLogsText] = useState("");
@@ -537,145 +538,123 @@ export function NginxSslManager({
   }
 
   return (
-    <div className="bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl overflow-hidden shadow-xs">
-      {/* Header & Engine Telemetry Bar */}
-      <div className="p-4 sm:p-5 border-b border-zinc-200 dark:border-zinc-800 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h3 className="text-base font-bold steel-heading text-zinc-900 dark:text-white flex items-center gap-2">
-                <Globe className="w-4 h-4 text-blue-500" />
-                Nginx Reverse Proxy &amp; Direct SSL Manager
-              </h3>
-              {nginx && (
-                <>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-tech font-semibold border ${
-                      nginx.running
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
-                        : "bg-rose-500/10 text-rose-400 border-rose-500/25"
-                    }`}
-                  >
-                    {nginx.installed
-                      ? `nginx/${nginx.version || "active"} · ${nginx.running ? "Running" : "Stopped"}`
-                      : "Nginx Not Detected"}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-tech border ${
-                      nginx.certbotInstalled
-                        ? "bg-blue-500/10 text-blue-400 border-blue-500/25"
-                        : "bg-amber-500/10 text-amber-400 border-amber-500/25"
-                    }`}
-                  >
-                    {nginx.certbotInstalled ? "Certbot SSL Ready" : "Certbot Auto-Installable"}
-                  </span>
-                  {nginx.simulatedFallback && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-tech bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                      Sandbox Preview
-                    </span>
-                  )}
-                </>
-              )}
-            </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Visually link domains to PM2 apps or static builds without writing Nginx blocks — includes atomic{" "}
-              <code className="font-mono text-[11px] text-zinc-300">nginx -t</code> rollback &amp; 1-click Let&apos;s Encrypt SSL.
-            </p>
-          </div>
+    <SurfacePanel
+      padded={false}
+      title={
+        <div className="flex flex-wrap items-center gap-2">
+          <Globe className="w-4 h-4 text-[var(--accent-signal)]" />
+          <span>Nginx Reverse Proxy &amp; Direct SSL Manager</span>
+          {nginx && (
+            <>
+              <StatusPill tone={nginx.running ? "success" : "danger"}>
+                {nginx.installed
+                  ? `nginx/${nginx.version || "active"} (${nginx.running ? "Running" : "Stopped"})`
+                  : "Nginx Not Detected"}
+              </StatusPill>
+              <StatusPill tone={nginx.certbotInstalled ? "info" : "warning"}>
+                {nginx.certbotInstalled ? "Certbot SSL Ready" : "Certbot Auto-Installable"}
+              </StatusPill>
+              {nginx.simulatedFallback && <StatusPill tone="warning">Sandbox Preview</StatusPill>}
+            </>
+          )}
+        </div>
+      }
+      subtitle={
+        <>
+          Visually link domains to PM2 apps or static builds without writing Nginx blocks — includes atomic{" "}
+          <code className="font-mono text-[11px]">nginx -t</code> rollback &amp; 1-click Let&apos;s Encrypt SSL.
+        </>
+      }
+      headerActions={
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            onClick={() => fetchNginxLogs("error")}
+          >
+            <FileText className="w-3.5 h-3.5 text-amber-500" />
+            <span>Nginx Logs</span>
+          </ActionButton>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => fetchNginxLogs("error")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-200 transition cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              Nginx Logs
-            </button>
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            onClick={handleTestAndReload}
+            disabled={reloading || loading}
+            loading={reloading}
+          >
+            {!reloading && <RefreshCw className="w-3.5 h-3.5 text-emerald-500" />}
+            <span>Test &amp; Reload</span>
+          </ActionButton>
 
+          <ActionButton
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setRawOverrideEnabled(false);
+              setShowRawPreview(false);
+              setIsWizardOpen(true);
+            }}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Link Domain &amp; SSL</span>
+          </ActionButton>
+        </div>
+      }
+    >
+      {nginx && nginx.listeningPorts.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 py-2.5 bg-[var(--bg-subtle)]/50 border-b border-[var(--border-hairline)] text-xs font-mono">
+          <span className="text-[var(--ink-secondary)] font-semibold flex items-center gap-1.5 font-sans">
+            <Server className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+            Active App Ports on {serverName}:
+          </span>
+          {nginx.listeningPorts.map((lp) => (
             <button
-              type="button"
-              onClick={handleTestAndReload}
-              disabled={reloading || loading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-tech font-semibold text-zinc-700 dark:text-zinc-200 transition cursor-pointer disabled:opacity-50"
-            >
-              {reloading ? (
-                <IosSpinner size="xs" className="text-blue-400" />
-              ) : (
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-400" />
-              )}
-              Test &amp; Reload
-            </button>
-
-            <button
+              key={lp.port}
               type="button"
               onClick={() => {
-                setRawOverrideEnabled(false);
-                setShowRawPreview(false);
+                setMode("proxy");
+                setProxyPort(String(lp.port));
                 setIsWizardOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-tech font-bold shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent-signal-soft)] hover:opacity-85 text-[var(--accent-signal)] border border-[var(--accent-signal)]/25 transition-opacity cursor-pointer"
+              title={`Click to link a domain to port ${lp.port}`}
             >
-              <Plus className="w-3.5 h-3.5" />
-              Link Domain &amp; SSL
+              <span className="font-bold">:{lp.port}</span>
+              <span className="text-[var(--ink-secondary)]">({lp.process})</span>
             </button>
-          </div>
+          ))}
         </div>
+      )}
 
-        {/* Detected Active App Ports Bar */}
-        {nginx && nginx.listeningPorts.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 text-[11px] font-tech">
-            <span className="text-zinc-400 font-semibold flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-blue-400" />
-              Active App Ports on {serverName}:
-            </span>
-            {nginx.listeningPorts.map((lp) => (
-              <button
-                key={lp.port}
-                type="button"
-                onClick={() => {
-                  setMode("proxy");
-                  setProxyPort(String(lp.port));
-                  setIsWizardOpen(true);
-                }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 transition cursor-pointer"
-                title={`Click to link a domain to port ${lp.port}`}
-              >
-                <span className="font-bold">:{lp.port}</span>
-                <span className="text-zinc-400">({lp.process})</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Sites List */}
       {loading ? (
         <div className="p-12 text-center space-y-2">
-          <IosSpinner size="md" className="mx-auto text-blue-500" />
-          <p className="text-xs font-tech text-zinc-400">
+          <IosSpinner size="md" className="mx-auto text-[var(--accent-signal)]" />
+          <p className="text-xs font-mono text-[var(--ink-muted)]">
             Scanning /etc/nginx/sites-available, symlinks, and Let&apos;s Encrypt certificates...
           </p>
         </div>
       ) : !nginx || nginx.sites.length === 0 ? (
         <div className="p-12 text-center space-y-3">
-          <Globe className="w-9 h-9 mx-auto text-zinc-500 opacity-50" />
+          <Globe className="w-9 h-9 mx-auto text-[var(--ink-muted)] opacity-50" />
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-zinc-200">
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">
               No Nginx domain virtual hosts configured yet
             </p>
-            <p className="text-xs text-zinc-400 max-w-md mx-auto">
-              Point your domain&apos;s DNS A-record to <strong className="text-zinc-200">{serverHost}</strong>, then click{" "}
+            <p className="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">
+              Point your domain&apos;s DNS A-record to{" "}
+              <strong className="text-[var(--ink-primary)]">{serverHost}</strong>, then click{" "}
               <strong>Link Domain &amp; SSL</strong> to bind it to any PM2 port and issue HTTPS automatically.
             </p>
           </div>
-          <button
-            type="button"
+          <ActionButton
+            variant="primary"
+            size="sm"
             onClick={() => setIsWizardOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-tech font-bold transition cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" /> Create First Domain Block
-          </button>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create First Domain Block</span>
+          </ActionButton>
         </div>
       ) : (
         <div className="p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -685,10 +664,10 @@ export function NginxSslManager({
             return (
               <div
                 key={site.filename}
-                className={`rounded-xl border p-4 flex flex-col justify-between gap-3.5 transition ${
+                className={`rounded-xl border p-4 flex flex-col justify-between gap-3.5 transition-colors ${
                   site.enabled
-                    ? "bg-zinc-50/60 dark:bg-zinc-950/70 border-zinc-200 dark:border-zinc-800/90"
-                    : "bg-zinc-100/40 dark:bg-zinc-950/30 border-dashed border-zinc-300 dark:border-zinc-800 opacity-75"
+                    ? "bg-[var(--bg-subtle)]/40 border-[var(--border-hairline)]"
+                    : "bg-[var(--bg-subtle)]/20 border-dashed border-[var(--border-strong)] opacity-75"
                 }`}
               >
                 <div className="space-y-2.5">
@@ -699,59 +678,47 @@ export function NginxSslManager({
                           href={`${protocol}://${site.primaryDomain}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-steel font-bold text-sm text-zinc-900 dark:text-white hover:text-blue-400 inline-flex items-center gap-1 truncate"
+                          className="font-bold text-sm text-[var(--ink-primary)] hover:text-[var(--accent-signal)] inline-flex items-center gap-1 truncate"
                         >
                           {site.primaryDomain}
                           <ExternalLink className="w-3 h-3 opacity-60 shrink-0" />
                         </a>
                         {site.domains.length > 1 && (
-                          <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px] font-tech">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-secondary)] text-[10px] font-mono">
                             +{site.domains.length - 1} alias
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] font-tech text-zinc-400 mt-0.5">
+                      <p className="text-[11px] font-mono text-[var(--ink-muted)] mt-0.5">
                         /etc/nginx/sites-available/{site.filename}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       {site.sslEnabled ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-tech font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                          <Lock className="w-3 h-3" /> HTTPS SSL
-                        </span>
+                        <StatusPill tone="success">HTTPS SSL</StatusPill>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-tech font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                          <ShieldAlert className="w-3 h-3" /> HTTP Only
-                        </span>
+                        <StatusPill tone="warning">HTTP Only</StatusPill>
                       )}
-
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-tech font-semibold border ${
-                          site.enabled
-                            ? "bg-blue-500/10 text-blue-400 border-blue-500/25"
-                            : "bg-zinc-800 text-zinc-400 border-zinc-700"
-                        }`}
-                      >
+                      <StatusPill tone={site.enabled ? "info" : "neutral"}>
                         {site.enabled ? "Enabled" : "Disabled"}
-                      </span>
+                      </StatusPill>
                     </div>
                   </div>
 
-                  {/* Target Route Summary Box */}
-                  <div className="px-3 py-2 rounded-lg bg-white dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 text-xs font-tech flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-zinc-300">
-                      <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-bold">
+                  <div className="px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[var(--ink-primary)] min-w-0">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--ink-secondary)] font-semibold capitalize">
                         {site.mode}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-zinc-500" />
-                      <span className="font-semibold text-blue-400 truncate">
+                      <ArrowRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+                      <span className="font-semibold text-[var(--accent-signal)] truncate">
                         {site.proxyTarget || site.rootPath || site.redirectTarget || "Custom directives"}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-zinc-400">
+                    <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
                       {site.websocketsEnabled && (
-                        <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]">
                           WS/SSE
                         </span>
                       )}
@@ -760,24 +727,23 @@ export function NginxSslManager({
                   </div>
 
                   {site.sslExpiresAt && (
-                    <div className="text-[11px] font-tech text-emerald-400/90 flex items-center gap-1.5">
+                    <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Cert valid until: {site.sslExpiresAt}
                     </div>
                   )}
                 </div>
 
-                {/* Card Footer Actions */}
-                <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setSslTargetSite(site);
                       setSslOutputLog(null);
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-tech font-bold border transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                       site.sslEnabled
-                        ? "bg-zinc-900 hover:bg-zinc-800 text-emerald-400 border-emerald-500/30"
+                        ? "bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
                         : "bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow-xs"
                     }`}
                   >
@@ -786,33 +752,33 @@ export function NginxSslManager({
                   </button>
 
                   <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
                       onClick={() => {
                         setInspectSite(site);
                         setInspectEditedRaw(site.rawConfig);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-tech font-semibold border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
                     >
-                      <Code2 className="w-3.5 h-3.5 text-blue-400" />
-                      Config
-                    </button>
+                      <Code2 className="w-3.5 h-3.5 text-[var(--accent-signal)]" />
+                      <span>Config</span>
+                    </ActionButton>
 
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => handleToggleSite(site)}
-                      className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+                      className="p-2 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-hairline)] transition-colors cursor-pointer"
                       title={site.enabled ? "Disable site" : "Enable site"}
                     >
-                      {site.enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 text-emerald-400" />}
+                      {site.enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 text-emerald-500" />}
                     </button>
 
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => handleDeleteSite(site)}
-                      className="p-1.5 rounded-lg hover:bg-rose-500/15 text-zinc-400 hover:text-rose-400 border border-transparent hover:border-rose-500/30 transition cursor-pointer"
+                      className="p-2 rounded-lg hover:bg-rose-500/15 text-[var(--ink-muted)] hover:text-rose-500 border border-transparent hover:border-rose-500/30 transition-colors cursor-pointer"
                       title="Delete Nginx site"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -825,656 +791,555 @@ export function NginxSslManager({
         </div>
       )}
 
-      {/* =====================================================================
-          MODAL 1: ZERO-CODE DOMAIN & REVERSE PROXY LINKER + DIRECT SSL
-         ===================================================================== */}
-      {isWizardOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isSavingSite) setIsWizardOpen(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && !isSavingSite) setIsWizardOpen(false);
-          }}
-        >
-          <div className="rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-5 sm:p-6 pb-safe shadow-2xl space-y-5 sm:my-8 max-h-[90dvh] overflow-y-auto scroll-contain">
-            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3.5">
-              <div>
-                <h3 className="font-steel font-bold text-base text-zinc-900 dark:text-white flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-blue-500" />
-                  Link Domain &amp; Provision SSL on {serverName}
-                </h3>
-                <p className="text-xs text-zinc-400 font-tech mt-0.5">
-                  Point your DNS A-record to <strong className="text-zinc-200">{serverHost}</strong> — no Nginx config typing needed.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close Nginx wizard"
-                onClick={() => setIsWizardOpen(false)}
-                className="text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateAndLinkDomain} className="space-y-4 text-xs">
-              {/* Step 1: Domain & Tenant */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold mb-1 text-zinc-200">
-                    Primary Domain / Subdomain *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={primaryDomain}
-                    onChange={(e) => setPrimaryDomain(e.target.value)}
-                    placeholder="app.clientdomain.com"
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-tech focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <label className="inline-flex items-center gap-2 mt-2 text-[11px] text-zinc-400 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={includeWww}
-                      onChange={(e) => setIncludeWww(e.target.checked)}
-                      className="rounded border-zinc-700 text-blue-600"
-                    />
-                    Also link <code className="text-zinc-300">www.</code> subdomain alias
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block font-semibold mb-1 text-zinc-200">
-                    Link to Client &amp; Monitor (Optional)
-                  </label>
-                  <select
-                    value={linkClientId}
-                    onChange={(e) => setLinkClientId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-tech focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Internal / Do not add to Client Monitor</option>
-                    {clients.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} (Auto-monitor HTTPS, SSL &amp; DNS)
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    value={extraAliases}
-                    onChange={(e) => setExtraAliases(e.target.value)}
-                    placeholder="Extra aliases (comma-separated, optional)"
-                    className="w-full mt-2 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 font-tech text-[11px]"
-                  />
-                </div>
-              </div>
-
-              {/* Step 2: Visual Routing Mode */}
-              <div className="space-y-2">
-                <label className="block font-semibold text-zinc-200">Routing Mode</label>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(
-                    [
-                      {
-                        id: "proxy",
-                        title: "App / PM2 Proxy",
-                        desc: "Forward to localhost port",
-                      },
-                      {
-                        id: "static",
-                        title: "Static / SPA Build",
-                        desc: "Serve folder / index.html",
-                      },
-                      {
-                        id: "redirect",
-                        title: "301/302 Redirect",
-                        desc: "Forward to another URL",
-                      },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setMode(opt.id)}
-                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                        mode === opt.id
-                          ? "bg-blue-600/15 border-blue-500 text-white ring-1 ring-blue-500/30"
-                          : "bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-400 hover:border-zinc-700"
-                      }`}
-                    >
-                      <div className="font-bold text-xs">{opt.title}</div>
-                      <div className="text-[10px] opacity-75 mt-0.5">{opt.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mode-Specific Target Selector */}
-              {mode === "proxy" && (
-                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                  <div className="grid grid-cols-3 gap-3">
-                    <div>
-                      <label className="block font-semibold mb-1 text-zinc-300">Upstream Host</label>
-                      <input
-                        type="text"
-                        value={proxyHost}
-                        onChange={(e) => setProxyHost(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 font-tech"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="block font-semibold mb-1 text-zinc-300">
-                        Target App Port *
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={65535}
-                        required
-                        value={proxyPort}
-                        onChange={(e) => setProxyPort(e.target.value)}
-                        placeholder="3000"
-                        className="w-full px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 font-tech"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Quick Port Chips from Live Server Socket Scan + Presets */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] text-zinc-400 font-tech">Quick pick port:</span>
-                    {(nginx?.listeningPorts.length
-                      ? nginx.listeningPorts.map((lp) => ({
-                          port: String(lp.port),
-                          label: `:${lp.port} (${lp.process})`,
-                        }))
-                      : [
-                          { port: "3000", label: ":3000 (Next.js)" },
-                          { port: "3001", label: ":3001" },
-                          { port: "4000", label: ":4000 (API)" },
-                          { port: "5000", label: ":5000" },
-                          { port: "8080", label: ":8080" },
-                        ]
-                    ).map((chip) => (
-                      <button
-                        key={chip.port}
-                        type="button"
-                        onClick={() => setProxyPort(chip.port)}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-tech border transition cursor-pointer ${
-                          proxyPort === chip.port
-                            ? "bg-blue-600 text-white border-blue-500"
-                            : "bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-blue-500/40"
-                        }`}
-                      >
-                        {chip.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {processes.length > 0 && (
-                    <div className="text-[11px] text-zinc-400 font-tech">
-                      Running PM2 apps on this host:{" "}
-                      {processes.map((p) => `${p.name} (#${p.pm2Id})`).join(", ")}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {mode === "static" && (
-                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                  <div>
-                    <label className="block font-semibold mb-1 text-zinc-300">
-                      Server Build Directory Path *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={rootPath}
-                      onChange={(e) => setRootPath(e.target.value)}
-                      placeholder="/var/www/my-project/dist"
-                      className="w-full px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 font-tech"
-                    />
-                  </div>
-                  <label className="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={spaFallback}
-                      onChange={(e) => setSpaFallback(e.target.checked)}
-                      className="rounded border-zinc-700 text-blue-600"
-                    />
-                    Enable React / Vite SPA router fallback (<code className="text-blue-400">try_files $uri /index.html</code>)
-                  </label>
-                </div>
-              )}
-
-              {mode === "redirect" && (
-                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                  <div>
-                    <label className="block font-semibold mb-1 text-zinc-300">
-                      Destination URL *
-                    </label>
-                    <input
-                      type="url"
-                      required
-                      value={redirectTarget}
-                      onChange={(e) => setRedirectTarget(e.target.value)}
-                      placeholder="https://newdomain.com"
-                      className="w-full px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 font-tech"
-                    />
-                  </div>
-                  <label className="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={redirectPermanent}
-                      onChange={(e) => setRedirectPermanent(e.target.checked)}
-                      className="rounded border-zinc-700 text-blue-600"
-                    />
-                    Permanent SEO Redirect (HTTP 301)
-                  </label>
-                </div>
-              )}
-
-              {/* Step 3: Production Presets */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-zinc-950/60 border border-zinc-800 font-tech text-[11px]">
-                <label className="inline-flex items-center gap-2 text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableWebsockets}
-                    onChange={(e) => setEnableWebsockets(e.target.checked)}
-                    className="rounded border-zinc-700 text-blue-600"
-                  />
-                  WebSockets / SSE
-                </label>
-                <label className="inline-flex items-center gap-2 text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableGzip}
-                    onChange={(e) => setEnableGzip(e.target.checked)}
-                    className="rounded border-zinc-700 text-blue-600"
-                  />
-                  Gzip Compression
-                </label>
-                <label className="inline-flex items-center gap-2 text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={enableSecurityHeaders}
-                    onChange={(e) => setEnableSecurityHeaders(e.target.checked)}
-                    className="rounded border-zinc-700 text-blue-600"
-                  />
-                  Security Headers
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-zinc-400">Upload:</span>
-                  <select
-                    value={clientMaxBodySize}
-                    onChange={(e) => setClientMaxBodySize(e.target.value)}
-                    className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-200"
-                  >
-                    <option value="10M">10M</option>
-                    <option value="50M">50M</option>
-                    <option value="100M">100M</option>
-                    <option value="500M">500M</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Step 4: Direct Let's Encrypt SSL Provisioning */}
-              <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/25 space-y-3">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={autoProvisionSsl}
-                    onChange={(e) => setAutoProvisionSsl(e.target.checked)}
-                    className="mt-0.5 rounded border-emerald-600 text-emerald-600"
-                  />
-                  <div>
-                    <div className="font-bold text-emerald-400 flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5" />
-                      Generate Free Let&apos;s Encrypt SSL Certificate Directly
-                    </div>
-                    <p className="text-[11px] text-zinc-400 mt-0.5">
-                      Automatically runs Certbot after linking the domain and enables HTTP → HTTPS redirect.
-                    </p>
-                  </div>
-                </label>
-
-                {autoProvisionSsl && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                        Let&apos;s Encrypt Expiry Notice Email *
-                      </label>
-                      <input
-                        type="email"
-                        required={autoProvisionSsl}
-                        value={sslEmail}
-                        onChange={(e) => setSslEmail(e.target.value)}
-                        placeholder="ops@yourdomain.com"
-                        className="w-full px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-950 font-tech"
-                      />
-                    </div>
-                    <div className="flex items-end pb-1.5">
-                      <label className="inline-flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={autoInstallCertbot}
-                          onChange={(e) => setAutoInstallCertbot(e.target.checked)}
-                          className="rounded border-zinc-700 text-emerald-600"
-                        />
-                        Auto-install Certbot if not installed on server
-                      </label>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Optional Generated Config Preview */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowRawPreview(!showRawPreview);
-                    if (!rawOverrideText) setRawOverrideText(previewConfig);
-                  }}
-                  className="text-[11px] font-tech text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Code2 className="w-3.5 h-3.5" />
-                  {showRawPreview ? "Hide generated Nginx block" : "Preview generated Nginx server block"}
-                </button>
-
-                {showRawPreview && (
-                  <div className="mt-2 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="inline-flex items-center gap-2 text-[11px] text-zinc-400 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={rawOverrideEnabled}
-                          onChange={(e) => {
-                            setRawOverrideEnabled(e.target.checked);
-                            if (e.target.checked) setRawOverrideText(previewConfig);
-                          }}
-                          className="rounded border-zinc-700 text-blue-600"
-                        />
-                        Customize raw Nginx block manually
-                      </label>
-                    </div>
-                    <textarea
-                      rows={10}
-                      readOnly={!rawOverrideEnabled}
-                      value={rawOverrideEnabled ? rawOverrideText : previewConfig}
-                      onChange={(e) => setRawOverrideText(e.target.value)}
-                      className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsWizardOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 hover:bg-zinc-800 font-tech font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSavingSite}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-tech font-bold transition cursor-pointer disabled:opacity-50"
-                >
-                  {isSavingSite ? (
-                    <IosSpinner size="xs" className="text-white" />
-                  ) : (
-                    <CheckCircle2 className="w-4 h-4" />
-                  )}
-                  {isSavingSite
-                    ? autoProvisionSsl
-                      ? "Linking Domain & Issuing SSL..."
-                      : "Deploying Nginx Block..."
-                    : autoProvisionSsl
+      <FluidModal
+        open={isWizardOpen}
+        onClose={() => {
+          if (!isSavingSite) setIsWizardOpen(false);
+        }}
+        maxWidthClass="max-w-2xl"
+        title={`Link Domain & Provision SSL on ${serverName}`}
+        subtitle={`Point your DNS A-record to ${serverHost} — no Nginx config typing needed.`}
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsWizardOpen(false)}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              form="nginx-link-domain-form"
+              variant="primary"
+              size="sm"
+              loading={isSavingSite}
+            >
+              {!isSavingSite && <CheckCircle2 className="w-4 h-4" />}
+              <span>
+                {isSavingSite
+                  ? autoProvisionSsl
+                    ? "Linking Domain & Issuing SSL..."
+                    : "Deploying Nginx Block..."
+                  : autoProvisionSsl
                     ? "Deploy Domain & Issue SSL"
                     : "Deploy Nginx Block"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          MODAL 2: 1-CLICK DIRECT SSL GENERATOR FOR EXISTING SITE
-         ===================================================================== */}
-      {sslTargetSite && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-steel font-bold text-base text-white">
-                    Direct Let&apos;s Encrypt SSL Provisioning
-                  </h3>
-                  <p className="text-xs font-tech text-zinc-400">
-                    {sslTargetSite.domains.join(", ")}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSslTargetSite(null)}
-                className="text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleProvisionSslForSite} className="space-y-4 text-xs">
-              <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-tech text-zinc-300 space-y-1">
-                <div>
-                  1. Verify DNS <code className="text-blue-400">A</code> record for{" "}
-                  <strong>{sslTargetSite.domains.join(", ")}</strong> resolves to{" "}
-                  <strong className="text-emerald-400">{serverHost}</strong>.
-                </div>
-                <div>
-                  2. Certbot will obtain a TLS certificate, configure port 443 in Nginx, and enable auto-renewal.
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold mb-1 text-zinc-200">
-                  Administrator Email for Certificate Notices *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={sslEmail}
-                  onChange={(e) => setSslEmail(e.target.value)}
-                  placeholder="ops@yourdomain.com"
-                  className="w-full px-3 py-2 rounded-xl border border-zinc-700 bg-zinc-950 font-tech"
-                />
-              </div>
-
-              <label className="inline-flex items-center gap-2 text-zinc-300 cursor-pointer">
+              </span>
+            </ActionButton>
+          </>
+        }
+      >
+        <form id="nginx-link-domain-form" onSubmit={handleCreateAndLinkDomain} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                Primary Domain / Subdomain *
+              </label>
+              <input
+                type="text"
+                required
+                value={primaryDomain}
+                onChange={(e) => setPrimaryDomain(e.target.value)}
+                placeholder="app.clientdomain.com"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-mono focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              />
+              <label className="inline-flex items-center gap-2 mt-2 text-[11px] text-[var(--ink-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={autoInstallCertbot}
-                  onChange={(e) => setAutoInstallCertbot(e.target.checked)}
-                  className="rounded border-zinc-700 text-emerald-600"
+                  checked={includeWww}
+                  onChange={(e) => setIncludeWww(e.target.checked)}
+                  className="rounded text-[var(--accent-signal)]"
                 />
-                Automatically install <code className="text-emerald-400">certbot + python3-certbot-nginx</code> if missing
+                Also link <code className="font-mono">www.</code> subdomain alias
               </label>
+            </div>
 
-              {sslOutputLog && (
-                <pre className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-300 max-h-48 overflow-y-auto whitespace-pre-wrap">
-                  {sslOutputLog}
-                </pre>
-              )}
-
-              <div className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSslTargetSite(null)}
-                  className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 hover:bg-zinc-800 font-tech font-semibold cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  type="submit"
-                  disabled={isProvisioningSsl}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-bold transition cursor-pointer disabled:opacity-50"
-                >
-                  {isProvisioningSsl ? (
-                    <IosSpinner size="xs" className="text-white" />
-                  ) : (
-                    <Sparkles className="w-4 h-4" />
-                  )}
-                  {isProvisioningSsl ? "Running Certbot..." : "Issue & Deploy SSL Now"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                Link to Client &amp; Monitor (Optional)
+              </label>
+              <select
+                value={linkClientId}
+                onChange={(e) => setLinkClientId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              >
+                <option value="">Internal / Do not add to Client Monitor</option>
+                {clients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} (Auto-monitor HTTPS, SSL &amp; DNS)
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={extraAliases}
+                onChange={(e) => setExtraAliases(e.target.value)}
+                placeholder="Extra aliases (comma-separated, optional)"
+                className="w-full mt-2 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-mono text-[11px]"
+              />
+            </div>
           </div>
-        </div>
-      )}
 
-      {/* =====================================================================
-          MODAL 3: VIEW / EDIT NGINX CONFIG BLOCK
-         ===================================================================== */}
-      {inspectSite && (
-        <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isSavingRawEdit) setInspectSite(null);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && !isSavingRawEdit) setInspectSite(null);
-          }}
-        >
-          <div className="rsl-dialog-panel bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-5 sm:p-6 pb-safe shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto scroll-contain">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3 gap-3">
-              <div className="min-w-0">
-                <h3 className="font-steel font-bold text-base text-white truncate">
-                  /etc/nginx/sites-available/{inspectSite.filename}
-                </h3>
-                <p className="text-[11px] font-tech text-zinc-400">
-                  Protected by automatic backup &amp; <code className="text-emerald-400">nginx -t</code> syntax rollback · Press <kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono text-[10px]">Ctrl/⌘+Enter</kbd> to apply
+          <div className="space-y-2">
+            <label className="block font-semibold text-[var(--ink-secondary)]">Routing Mode</label>
+            <div className="grid grid-cols-3 gap-2.5">
+              {(
+                [
+                  {
+                    id: "proxy",
+                    title: "App / PM2 Proxy",
+                    desc: "Forward to localhost port",
+                  },
+                  {
+                    id: "static",
+                    title: "Static / SPA Build",
+                    desc: "Serve folder / index.html",
+                  },
+                  {
+                    id: "redirect",
+                    title: "301/302 Redirect",
+                    desc: "Forward to another URL",
+                  },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setMode(opt.id)}
+                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                    mode === opt.id
+                      ? "bg-[var(--accent-signal-soft)] border-[var(--accent-signal)] text-[var(--ink-primary)] ring-1 ring-[var(--accent-signal-ring)]"
+                      : "bg-[var(--bg-subtle)] border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <div className="font-bold text-xs">{opt.title}</div>
+                  <div className="text-[11px] opacity-80 mt-0.5">{opt.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {mode === "proxy" && (
+            <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">Upstream Host</label>
+                  <input
+                    type="text"
+                    value={proxyHost}
+                    onChange={(e) => setProxyHost(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                    Target App Port *
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={65535}
+                    required
+                    value={proxyPort}
+                    onChange={(e) => setProxyPort(e.target.value)}
+                    placeholder="3000"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[var(--ink-muted)]">Quick pick port:</span>
+                {(nginx?.listeningPorts.length
+                  ? nginx.listeningPorts.map((lp) => ({
+                      port: String(lp.port),
+                      label: `:${lp.port} (${lp.process})`,
+                    }))
+                  : [
+                      { port: "3000", label: ":3000 (Next.js)" },
+                      { port: "3001", label: ":3001" },
+                      { port: "4000", label: ":4000 (API)" },
+                      { port: "5000", label: ":5000" },
+                      { port: "8080", label: ":8080" },
+                    ]
+                ).map((chip) => (
+                  <button
+                    key={chip.port}
+                    type="button"
+                    onClick={() => setProxyPort(chip.port)}
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono border transition-colors cursor-pointer ${
+                      proxyPort === chip.port
+                        ? "bg-[var(--accent-signal)] text-white border-[var(--accent-signal)]"
+                        : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--border-hairline)] hover:border-[var(--accent-signal)]"
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              {processes.length > 0 && (
+                <div className="text-[11px] text-[var(--ink-muted)] font-mono">
+                  Running PM2 apps:{" "}
+                  {processes.map((p) => `${p.name} (#${p.pm2Id})`).join(", ")}
+                </div>
+              )}
+            </div>
+          )}
+
+          {mode === "static" && (
+            <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2.5">
+              <div>
+                <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                  Server Build Directory Path *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={rootPath}
+                  onChange={(e) => setRootPath(e.target.value)}
+                  placeholder="/var/www/my-project/dist"
+                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
+                />
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={spaFallback}
+                  onChange={(e) => setSpaFallback(e.target.checked)}
+                  className="rounded text-[var(--accent-signal)]"
+                />
+                Enable React / Vite SPA router fallback (<code className="font-mono text-[var(--accent-signal)]">try_files $uri /index.html</code>)
+              </label>
+            </div>
+          )}
+
+          {mode === "redirect" && (
+            <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2.5">
+              <div>
+                <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                  Destination URL *
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={redirectTarget}
+                  onChange={(e) => setRedirectTarget(e.target.value)}
+                  placeholder="https://newdomain.com"
+                  className="w-full px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
+                />
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={redirectPermanent}
+                  onChange={(e) => setRedirectPermanent(e.target.checked)}
+                  className="rounded text-[var(--accent-signal)]"
+                />
+                Permanent SEO Redirect (HTTP 301)
+              </label>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-xs">
+            <label className="inline-flex items-center gap-2 text-[var(--ink-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enableWebsockets}
+                onChange={(e) => setEnableWebsockets(e.target.checked)}
+                className="rounded text-[var(--accent-signal)]"
+              />
+              WebSockets / SSE
+            </label>
+            <label className="inline-flex items-center gap-2 text-[var(--ink-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enableGzip}
+                onChange={(e) => setEnableGzip(e.target.checked)}
+                className="rounded text-[var(--accent-signal)]"
+              />
+              Gzip Compression
+            </label>
+            <label className="inline-flex items-center gap-2 text-[var(--ink-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enableSecurityHeaders}
+                onChange={(e) => setEnableSecurityHeaders(e.target.checked)}
+                className="rounded text-[var(--accent-signal)]"
+              />
+              Security Headers
+            </label>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[var(--ink-muted)]">Upload:</span>
+              <select
+                value={clientMaxBodySize}
+                onChange={(e) => setClientMaxBodySize(e.target.value)}
+                className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--ink-primary)] font-mono"
+              >
+                <option value="10M">10M</option>
+                <option value="50M">50M</option>
+                <option value="100M">100M</option>
+                <option value="500M">500M</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoProvisionSsl}
+                onChange={(e) => setAutoProvisionSsl(e.target.checked)}
+                className="mt-0.5 rounded text-emerald-600"
+              />
+              <div>
+                <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5" />
+                  Generate Free Let&apos;s Encrypt SSL Certificate Directly
+                </div>
+                <p className="text-[11px] text-[var(--ink-secondary)] mt-0.5">
+                  Automatically runs Certbot after linking the domain and enables HTTP → HTTPS redirect.
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(inspectEditedRaw);
-                    setCopiedId("raw");
-                    setTimeout(() => setCopiedId(null), 1500);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-tech inline-flex items-center gap-1 cursor-pointer transition-colors"
-                >
-                  {copiedId === "raw" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedId === "raw" ? "Copied" : "Copy"}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Close Nginx config modal"
-                  onClick={() => setInspectSite(null)}
-                  className="text-zinc-400 hover:text-white cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+            </label>
+
+            {autoProvisionSsl && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">
+                    Let&apos;s Encrypt Expiry Notice Email *
+                  </label>
+                  <input
+                    type="email"
+                    required={autoProvisionSsl}
+                    value={sslEmail}
+                    onChange={(e) => setSslEmail(e.target.value)}
+                    placeholder="ops@yourdomain.com"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
+                  />
+                </div>
+                <div className="flex items-end pb-1.5">
+                  <label className="inline-flex items-center gap-2 text-[11px] text-[var(--ink-secondary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={autoInstallCertbot}
+                      onChange={(e) => setAutoInstallCertbot(e.target.checked)}
+                      className="rounded text-emerald-600"
+                    />
+                    Auto-install Certbot if not installed on server
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowRawPreview(!showRawPreview);
+                if (!rawOverrideText) setRawOverrideText(previewConfig);
+              }}
+              className="text-xs font-mono text-[var(--accent-signal)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              {showRawPreview ? "Hide generated Nginx block" : "Preview generated Nginx server block"}
+            </button>
+
+            {showRawPreview && (
+              <div className="mt-2 space-y-2">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={rawOverrideEnabled}
+                    onChange={(e) => {
+                      setRawOverrideEnabled(e.target.checked);
+                      if (e.target.checked) setRawOverrideText(previewConfig);
+                    }}
+                    className="rounded text-[var(--accent-signal)]"
+                  />
+                  Customize raw Nginx block manually
+                </label>
+                <textarea
+                  rows={10}
+                  readOnly={!rawOverrideEnabled}
+                  value={rawOverrideEnabled ? rawOverrideText : previewConfig}
+                  onChange={(e) => setRawOverrideText(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </div>
+            )}
+          </div>
+        </form>
+      </FluidModal>
+
+      <FluidModal
+        open={Boolean(sslTargetSite)}
+        onClose={() => setSslTargetSite(null)}
+        maxWidthClass="max-w-lg"
+        title="Direct Let's Encrypt SSL Provisioning"
+        subtitle={sslTargetSite ? sslTargetSite.domains.join(", ") : ""}
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              size="sm"
+              onClick={() => setSslTargetSite(null)}
+            >
+              Close
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              form="nginx-provision-ssl-form"
+              variant="primary"
+              size="sm"
+              className="!bg-emerald-600 hover:!bg-emerald-500"
+              loading={isProvisioningSsl}
+            >
+              {!isProvisioningSsl && <Sparkles className="w-4 h-4" />}
+              <span>{isProvisioningSsl ? "Running Certbot..." : "Issue & Deploy SSL Now"}</span>
+            </ActionButton>
+          </>
+        }
+      >
+        {sslTargetSite && (
+          <form id="nginx-provision-ssl-form" onSubmit={handleProvisionSslForSite} className="space-y-4 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-xs text-[var(--ink-secondary)] space-y-1">
+              <div>
+                1. Verify DNS <code className="font-mono text-[var(--accent-signal)]">A</code> record for{" "}
+                <strong className="text-[var(--ink-primary)]">{sslTargetSite.domains.join(", ")}</strong> resolves to{" "}
+                <strong className="text-emerald-600 dark:text-emerald-400">{serverHost}</strong>.
+              </div>
+              <div>
+                2. Certbot will obtain a TLS certificate, configure port 443 in Nginx, and enable auto-renewal.
               </div>
             </div>
 
-            <textarea
-              rows={16}
-              value={inspectEditedRaw}
-              onChange={(e) => setInspectEditedRaw(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) {
-                  e.preventDefault();
-                  if (!isSavingRawEdit) void handleSaveRawSiteEdit();
-                }
-              }}
-              className="w-full p-4 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 scroll-contain"
-            />
+            <div>
+              <label className="block font-semibold mb-1 text-[var(--ink-secondary)]">
+                Administrator Email for Certificate Notices *
+              </label>
+              <input
+                type="email"
+                required
+                value={sslEmail}
+                onChange={(e) => setSslEmail(e.target.value)}
+                placeholder="ops@yourdomain.com"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--ink-primary)] font-mono"
+              />
+            </div>
 
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
+            <label className="inline-flex items-center gap-2 text-[var(--ink-secondary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoInstallCertbot}
+                onChange={(e) => setAutoInstallCertbot(e.target.checked)}
+                className="rounded text-emerald-600"
+              />
+              Automatically install <code className="font-mono text-emerald-600 dark:text-emerald-400">certbot + python3-certbot-nginx</code> if missing
+            </label>
+
+            {sslOutputLog && (
+              <pre className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-300 max-h-48 overflow-y-auto whitespace-pre-wrap">
+                {sslOutputLog}
+              </pre>
+            )}
+          </form>
+        )}
+      </FluidModal>
+
+      <FluidModal
+        open={Boolean(inspectSite)}
+        onClose={() => {
+          if (!isSavingRawEdit) setInspectSite(null);
+        }}
+        maxWidthClass="max-w-2xl"
+        title={inspectSite ? `/etc/nginx/sites-available/${inspectSite.filename}` : ""}
+        subtitle="Protected by automatic backup & nginx -t syntax rollback. Press Ctrl/Cmd+Enter to apply."
+        footer={
+          inspectSite ? (
+            <>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  navigator.clipboard.writeText(inspectEditedRaw);
+                  setCopiedId("raw");
+                  setTimeout(() => setCopiedId(null), 1500);
+                }}
+              >
+                {copiedId === "raw" ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span>{copiedId === "raw" ? "Copied" : "Copy"}</span>
+              </ActionButton>
+              <ActionButton
+                variant="ghost"
+                size="sm"
                 onClick={() => setInspectSite(null)}
-                className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 text-xs font-tech font-semibold cursor-pointer hover:bg-zinc-800 transition-colors"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isSavingRawEdit}
+              </ActionButton>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                loading={isSavingRawEdit}
                 onClick={handleSaveRawSiteEdit}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-tech font-bold cursor-pointer disabled:opacity-50 transition-colors"
               >
-                {isSavingRawEdit ? <IosSpinner size="xs" className="text-white" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                Validate (`nginx -t`) &amp; Reload
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                {!isSavingRawEdit && <CheckCircle2 className="w-3.5 h-3.5" />}
+                <span>Validate (nginx -t) &amp; Reload</span>
+              </ActionButton>
+            </>
+          ) : undefined
+        }
+      >
+        {inspectSite && (
+          <textarea
+            rows={16}
+            value={inspectEditedRaw}
+            onChange={(e) => setInspectEditedRaw(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) {
+                e.preventDefault();
+                if (!isSavingRawEdit) void handleSaveRawSiteEdit();
+              }
+            }}
+            className="w-full p-4 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-blue-500 scroll-contain"
+          />
+        )}
+      </FluidModal>
 
-      {/* =====================================================================
-          DRAWER: NGINX ERROR / ACCESS LOGS
-         ===================================================================== */}
-      {logsDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-end">
-          <div className="scroll-contain pb-safe rsl-drawer-panel bg-zinc-950 border-l border-zinc-800 w-full max-w-2xl h-full flex flex-col shadow-2xl">
-            <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h3 className="font-steel font-bold text-white text-sm">
-                  Nginx Daemon Logs ({serverName})
-                </h3>
-                <div className="flex rounded-lg bg-zinc-900 p-0.5 border border-zinc-800 text-xs font-tech">
-                  <button
-                    type="button"
-                    onClick={() => fetchNginxLogs("error")}
-                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                      logType === "error" ? "bg-rose-500/20 text-rose-300 font-bold" : "text-zinc-400"
-                    }`}
-                  >
-                    error.log
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fetchNginxLogs("access")}
-                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                      logType === "access" ? "bg-blue-500/20 text-blue-300 font-bold" : "text-zinc-400"
-                    }`}
-                  >
-                    access.log
-                  </button>
-                </div>
+      <FluidDrawer
+        open={logsDrawerOpen}
+        onClose={() => setLogsDrawerOpen(false)}
+        maxWidthClass="max-w-2xl"
+        title={`Nginx Daemon Logs (${serverName})`}
+        subtitle="Tail of /var/log/nginx output"
+      >
+        <div className="space-y-4">
+          <SegmentedTabs
+            value={logType}
+            onChange={(kind) => void fetchNginxLogs(kind)}
+            items={[
+              { id: "error", label: "error.log" },
+              { id: "access", label: "access.log" },
+            ]}
+          />
+
+          <div className="rounded-xl bg-zinc-950 border border-zinc-800 p-4 font-mono text-[11px] text-zinc-300 whitespace-pre-wrap min-h-[420px] max-h-[70dvh] overflow-y-auto scroll-contain">
+            {loadingLogs ? (
+              <div className="py-16 text-center">
+                <IosSpinner size="md" className="mx-auto text-blue-500" />
               </div>
-              <button
-                type="button"
-                onClick={() => setLogsDrawerOpen(false)}
-                className="p-1.5 text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto scroll-contain p-4 font-mono text-[11px] text-zinc-300 whitespace-pre-wrap">
-              {loadingLogs ? (
-                <div className="py-12 text-center">
-                  <IosSpinner size="md" className="mx-auto text-blue-500" />
-                </div>
-              ) : (
-                logsText
-              )}
-            </div>
+            ) : (
+              logsText
+            )}
           </div>
         </div>
-      )}
+      </FluidDrawer>
 
-      {/* Non-blocking Hold-to-Confirm Site Deletion Dialog */}
       <ConfirmActionDialog
         open={Boolean(pendingDeleteSite)}
         title={pendingDeleteSite ? `Remove Virtual Host '${pendingDeleteSite.filename}'?` : "Remove Virtual Host?"}
@@ -1490,6 +1355,6 @@ export function NginxSslManager({
         onConfirm={executeDeleteSite}
         onCancel={() => setPendingDeleteSite(null)}
       />
-    </div>
+    </SurfacePanel>
   );
 }

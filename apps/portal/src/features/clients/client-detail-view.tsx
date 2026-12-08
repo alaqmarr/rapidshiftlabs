@@ -3,38 +3,37 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Users,
-  Building,
   Key,
   Mail,
-  FileText,
   Receipt,
-  CreditCard,
-  Server,
   Globe,
-  ArrowLeft,
   Plus,
-  Copy,
-  Check,
   ExternalLink,
   Shield,
-  ShieldCheck,
   AlertTriangle,
-  Clock,
   Sparkles,
   Eye,
   EyeOff,
   Edit2,
-  CheckCircle2,
-  X,
   RefreshCw,
-  Search,
-  Lock,
   GitBranch,
   Calendar,
+  FileText,
 } from "lucide-react";
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
+import {
+  PageHeader,
+  MetricStrip,
+  MetricItem,
+  SurfacePanel,
+  DataTableShell,
+  StatusPill,
+  SegmentedTabs,
+  ActionButton,
+  FluidModal,
+  type StatusTone,
+} from "@/components/ui/rsl-kit";
 import {
   INDIAN_STATES,
   SUPPORTED_COUNTRIES,
@@ -916,325 +915,256 @@ export function ClientDetailView({
     return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
   };
 
+  const getHealthTone = (score: number): StatusTone =>
+    score >= 85 ? "success" : score >= 70 ? "info" : score >= 50 ? "warning" : "danger";
+
+  const formatLabel = (raw: string) =>
+    raw
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ");
+
   return (
-    <div className="flex-1 bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col">
-      {/* Client Workspace Action Header */}
-      <div className="border-b border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 backdrop-blur">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin/clients"
-              className="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition"
-              title="Return to Clients Directory"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20 shadow-xs font-bold text-sm">
-                {client.name.slice(0, 2).toUpperCase()}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-lg font-bold leading-none text-zinc-900 dark:text-white">{client.name}</h1>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold  ${
-                      client.status === "active"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
-                        : "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800"
-                    }`}
-                  >
-                    {client.status}
-                  </span>
-                </div>
-                <p className="text-xs font-mono text-zinc-400 mt-1">Tenant ID: {client.slug}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Header Action Buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                setCredentialMode("direct");
-                setCredentialsForm({
-                  name: client.contacts[0]?.name || "",
-                  email: client.contacts[0]?.email || "",
-                  password: generateStrongPassword(),
-                  role: "client_admin",
-                });
-                setShowPassword(true);
-                setShowCredentialsModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-2.5 sm:px-3.5 py-2 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer"
-              title="Create Credentials Directly"
-              data-testid="client-page-create-credentials"
-            >
-              <Key className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Create Credentials</span>
-              <span className="sm:hidden">Credentials</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setCredentialMode("invite");
-                setCredentialsForm({
-                  name: client.contacts[0]?.name || "",
-                  email: client.contacts[0]?.email || "",
-                  password: "",
-                  role: "client_admin",
-                });
-                setShowCredentialsModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer"
-              title="Send Portal Invite"
-              data-testid="client-page-send-invite"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Send Invite</span>
-              <span className="sm:hidden">Invite</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowEditModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold transition cursor-pointer"
-              title="Edit Organization Profile"
-              data-testid="client-edit-btn"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Edit Client</span>
-              <span className="sm:hidden">Edit</span>
-            </button>
-
-            {client.slug && (
-              <Link
-                href={`/status/${client.slug}`}
-                target="_blank"
-                className="hidden md:inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 border border-zinc-200 dark:border-zinc-700 px-3 py-2 rounded-lg transition"
+    <div className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col">
+      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-6 flex-1">
+        <PageHeader
+          backHref="/admin/clients"
+          backLabel="Clients Directory"
+          title={client.name}
+          meta={
+            <StatusPill tone={client.status === "active" ? "success" : "warning"}>
+              {formatLabel(client.status)}
+            </StatusPill>
+          }
+          subtitle={<span className="font-mono text-xs">Tenant ID: {client.slug}</span>}
+          actions={
+            <>
+              <ActionButton
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setCredentialMode("direct");
+                  setCredentialsForm({
+                    name: client.contacts[0]?.name || "",
+                    email: client.contacts[0]?.email || "",
+                    password: generateStrongPassword(),
+                    role: "client_admin",
+                  });
+                  setShowPassword(true);
+                  setShowCredentialsModal(true);
+                }}
+                title="Create Credentials Directly"
+                data-testid="client-page-create-credentials"
               >
-                <Globe className="w-3.5 h-3.5" />
-                Status Page
-                <ExternalLink className="w-3 h-3 ml-0.5 opacity-60" />
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
+                <Key className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Create Credentials</span>
+                <span className="sm:hidden">Credentials</span>
+              </ActionButton>
 
-      {/* Main Container */}
-      <main className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 space-y-6 flex-1">
-        {/* KPI Cards Grid */}
-        <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Health Index (360°)</div>
-              <span
-                className={`text-[9px] px-1.5 py-0.5 rounded-md font-semibold  ${
-                  (healthReport?.overallScore ?? 100) >= 85
-                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/60"
-                    : (healthReport?.overallScore ?? 100) >= 70
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200/60"
-                    : (healthReport?.overallScore ?? 100) >= 50
-                    ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/60"
-                    : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 border border-red-200/60"
-                }`}
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setCredentialMode("invite");
+                  setCredentialsForm({
+                    name: client.contacts[0]?.name || "",
+                    email: client.contacts[0]?.email || "",
+                    password: "",
+                    role: "client_admin",
+                  });
+                  setShowCredentialsModal(true);
+                }}
+                title="Send Portal Invite"
+                data-testid="client-page-send-invite"
               >
-                {healthReport?.tier || "EXCELLENT"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-1">
-              <div
-                className={`w-2.5 h-2.5 rounded-full ${
-                  (healthReport?.overallScore ?? 100) >= 85
-                    ? "bg-emerald-500"
-                    : (healthReport?.overallScore ?? 100) >= 70
-                    ? "bg-blue-500"
-                    : (healthReport?.overallScore ?? 100) >= 50
-                    ? "bg-amber-500"
-                    : "bg-red-500"
-                }`}
-              />
-              <span className="text-xl font-bold text-zinc-900 dark:text-white font-mono">
-                {healthReport?.overallScore ?? 100}%
-              </span>
-            </div>
-            <div className="text-[11px] text-zinc-400 mt-1 truncate">
-              {healthReport?.summary || "Operations stable"}
-            </div>
-          </div>
+                <Mail className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Send Invite</span>
+                <span className="sm:hidden">Invite</span>
+              </ActionButton>
 
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-            <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Outstanding Dues</div>
-            <div className={`text-xl font-bold mt-1 ${currentSummary.outstandingMinor > 0 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}>
-              {formatCurrency(currentSummary.outstandingMinor)}
-            </div>
-            <div className="text-[11px] text-zinc-400 mt-1">
-              Billed: {formatCurrency(currentSummary.totalBilledMinor)}
-            </div>
-          </div>
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowEditModal(true)}
+                title="Edit Organization Profile"
+                data-testid="client-edit-btn"
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Edit Client</span>
+                <span className="sm:hidden">Edit</span>
+              </ActionButton>
 
-          <div
-            onClick={() => setActiveTab("contracts")}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 cursor-pointer transition"
-            title="View & manage client contract tenure"
-          >
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Contract &amp; Tenure</div>
-              {primaryClientTenure && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200/60">
-                  {primaryClientTenure.isOneTime ? "One-Time" : primaryClientTenure.cycleLabel}
-                </span>
+              {client.slug && (
+                <Link
+                  href={`/status/${client.slug}`}
+                  target="_blank"
+                  className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] border border-[var(--border-hairline)] min-h-9 px-3 rounded-lg transition-colors"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Status Page</span>
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </Link>
               )}
-            </div>
-            <div className="text-base font-bold mt-1 text-zinc-900 dark:text-white truncate">
-              {primaryClientTenure ? primaryClientTenure.shortTenureLabel : `${contractsList.length} Signed`}
-            </div>
-            <div className="text-[11px] text-zinc-400 mt-1 truncate">
-              {primaryClientTenure
+            </>
+          }
+        />
+
+        {/* KPI Metric Strip */}
+        <MetricStrip columns={5}>
+          <MetricItem
+            label="Health Index (360°)"
+            value={`${healthReport?.overallScore ?? 100}%`}
+            hint={healthReport?.summary || "Operations stable"}
+            tone={getHealthTone(healthReport?.overallScore ?? 100) === "danger" ? "danger" : getHealthTone(healthReport?.overallScore ?? 100) === "warning" ? "warning" : "success"}
+            action={
+              <StatusPill tone={getHealthTone(healthReport?.overallScore ?? 100)}>
+                {healthReport?.tier || "EXCELLENT"}
+              </StatusPill>
+            }
+          />
+          <MetricItem
+            label="Outstanding Dues"
+            value={formatCurrency(currentSummary.outstandingMinor)}
+            hint={`Billed: ${formatCurrency(currentSummary.totalBilledMinor)}`}
+            tone={currentSummary.outstandingMinor > 0 ? "warning" : "success"}
+          />
+          <MetricItem
+            label="Contract & Tenure"
+            value={
+              <button
+                type="button"
+                onClick={() => setActiveTab("contracts")}
+                className="text-left hover:text-[var(--accent-signal)] transition-colors cursor-pointer truncate max-w-full"
+                title="View & manage client contract tenure"
+              >
+                {primaryClientTenure ? primaryClientTenure.shortTenureLabel : `${contractsList.length} Signed`}
+              </button>
+            }
+            hint={
+              primaryClientTenure
                 ? `${primaryClientTenure.remainingLabel} — ${contractsList.length} total`
-                : "Click to configure tenure"}
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm">
-            <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Portal Accounts</div>
-            <div className="text-xl font-bold mt-1 text-blue-600 dark:text-blue-400">
-              {client.portalUsers.length}
-            </div>
-            <div className="text-[11px] text-zinc-400 mt-1">
-              {client.portalUsers.filter((u) => u.role === "client_admin").length} Admins, {client.portalUsers.filter((u) => u.role !== "client_admin").length} Members
-            </div>
-          </div>
-
-          <div
-            onClick={() => setShowOverrideModal(true)}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 shadow-sm hover:border-blue-400 dark:hover:border-blue-600 cursor-pointer transition"
-            title="Click to configure Access Gate override"
-          >
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Access Gate State</div>
-              <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold hover:underline">Override</span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-1">
-              <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  currentEntitlement?.allowed ? "bg-emerald-500" : "bg-red-500"
-                }`}
-              />
-              <span className="text-xl font-bold text-zinc-900 dark:text-white capitalize">
-                {currentEntitlement?.status || "Active"}
-              </span>
-            </div>
-            <div className="text-[11px] text-zinc-400 mt-1">
-              {currentEntitlement?.manualOverride ? `Override: ${currentEntitlement.manualOverride.mode}` : "Evaluated Realtime"}
-            </div>
-          </div>
-        </section>
+                : "Click to configure tenure"
+            }
+            action={
+              primaryClientTenure ? (
+                <StatusPill tone="info">
+                  {primaryClientTenure.isOneTime ? "One-Time" : primaryClientTenure.cycleLabel}
+                </StatusPill>
+              ) : undefined
+            }
+          />
+          <MetricItem
+            label="Portal Accounts"
+            value={client.portalUsers.length}
+            hint={`${client.portalUsers.filter((u) => u.role === "client_admin").length} Admins, ${client.portalUsers.filter((u) => u.role !== "client_admin").length} Members`}
+            tone="accent"
+          />
+          <MetricItem
+            label="Access Gate State"
+            value={
+              <span className="capitalize">{currentEntitlement?.status || "Active"}</span>
+            }
+            hint={
+              currentEntitlement?.manualOverride
+                ? `Override: ${currentEntitlement.manualOverride.mode}`
+                : "Evaluated realtime"
+            }
+            tone={currentEntitlement?.allowed ? "success" : "danger"}
+            action={
+              <button
+                type="button"
+                onClick={() => setShowOverrideModal(true)}
+                className="text-xs font-semibold text-[var(--accent-signal)] hover:underline cursor-pointer shrink-0"
+              >
+                Override
+              </button>
+            }
+          />
+        </MetricStrip>
 
         {/* Tab Navigation */}
-        <section className="border-b border-zinc-200 dark:border-zinc-800">
-          <nav className="flex space-x-2 overflow-x-auto pb-1" aria-label="Client Tabs">
-            {[
-              { id: "users", label: "Portal Accounts & Credentials", icon: Key, count: client.portalUsers.length },
-              { id: "overview", label: "Organization Info", icon: Building },
-              { id: "contracts", label: "Contracts", icon: FileText, count: contractsList.length },
-              { id: "invoices", label: "Invoices", icon: Receipt, count: invoicesList.length },
-              { id: "payments", label: "Remittances", icon: CreditCard, count: paymentsList.length },
-              { id: "apiKeys", label: "API Keys & Gate", icon: ShieldCheck, count: apiKeysList.length },
-              { id: "monitoring", label: "Domain Monitoring", icon: Globe, count: domainsList.length },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center gap-2 py-3 px-4 border-b-2 font-medium text-xs whitespace-nowrap transition cursor-pointer ${
-                    isActive
-                      ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                      : "border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:border-zinc-300"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                        isActive
-                          ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </section>
+        <div className="overflow-x-auto no-scrollbar">
+          <SegmentedTabs
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
+              { id: "users", label: "Portal Accounts", count: client.portalUsers.length },
+              { id: "overview", label: "Organization Info" },
+              { id: "contracts", label: "Contracts", count: contractsList.length },
+              { id: "invoices", label: "Invoices", count: invoicesList.length },
+              { id: "payments", label: "Remittances", count: paymentsList.length },
+              { id: "apiKeys", label: "API Keys & Gate", count: apiKeysList.length },
+              { id: "monitoring", label: "Domain Monitoring", count: domainsList.length },
+            ]}
+          />
+        </div>
 
         {/* TAB 1: USERS & CREDENTIALS */}
         {activeTab === "users" && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800">
-              <div>
-                <h3 className="font-bold text-sm text-zinc-900 dark:text-white">Portal Accounts &amp; Credentials</h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Manage login users for {client.name}. Provision direct passwords or send email setup invites.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    setCredentialMode("direct");
-                    setCredentialsForm({
-                      name: client.contacts[0]?.name || "",
-                      email: client.contacts[0]?.email || "",
-                      password: generateStrongPassword(),
-                      role: "client_admin",
-                    });
-                    setShowPassword(true);
-                    setShowCredentialsModal(true);
-                  }}
-                  className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer"
-                >
-                  <Key className="w-3.5 h-3.5" />
-                  Create Credentials Directly
-                </button>
-
-                <button
-                  onClick={() => {
-                    setCredentialMode("invite");
-                    setCredentialsForm({
-                      name: client.contacts[0]?.name || "",
-                      email: client.contacts[0]?.email || "",
-                      password: "",
-                      role: "client_admin",
-                    });
-                    setShowCredentialsModal(true);
-                  }}
-                  className="flex items-center gap-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  Send Email Invite
-                </button>
-              </div>
-            </div>
-
-            {/* Users Table */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {client.portalUsers.length === 0 ? (
-                <div className="p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 mx-auto flex items-center justify-center">
-                    <Key className="w-6 h-6" />
+            <DataTableShell
+              isEmpty={client.portalUsers.length === 0}
+              toolbar={
+                <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                      Portal Accounts &amp; Credentials
+                    </h3>
+                    <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                      Manage login users for {client.name}. Provision direct passwords or send email setup invites.
+                    </p>
                   </div>
-                  <h4 className="font-bold text-sm text-zinc-900 dark:text-white">No Portal Users Yet</h4>
-                  <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setCredentialMode("direct");
+                        setCredentialsForm({
+                          name: client.contacts[0]?.name || "",
+                          email: client.contacts[0]?.email || "",
+                          password: generateStrongPassword(),
+                          role: "client_admin",
+                        });
+                        setShowPassword(true);
+                        setShowCredentialsModal(true);
+                      }}
+                    >
+                      <Key className="w-3.5 h-3.5" />
+                      <span>Create Credentials</span>
+                    </ActionButton>
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setCredentialMode("invite");
+                        setCredentialsForm({
+                          name: client.contacts[0]?.name || "",
+                          email: client.contacts[0]?.email || "",
+                          password: "",
+                          role: "client_admin",
+                        });
+                        setShowCredentialsModal(true);
+                      }}
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Send Email Invite</span>
+                    </ActionButton>
+                  </div>
+                </div>
+              }
+              emptyState={
+                <div className="py-10 text-center space-y-3">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] text-[var(--accent-signal)] mx-auto flex items-center justify-center">
+                    <Key className="w-5 h-5" />
+                  </div>
+                  <h4 className="font-semibold text-sm text-[var(--ink-primary)]">No portal users yet</h4>
+                  <p className="text-xs text-[var(--ink-secondary)] max-w-sm mx-auto">
                     Create the first client portal user account with direct credentials or send an email invitation.
                   </p>
-                  <button
+                  <ActionButton
+                    variant="primary"
+                    size="sm"
                     onClick={() => {
                       setCredentialMode("direct");
                       setCredentialsForm({
@@ -1246,79 +1176,71 @@ export function ClientDetailView({
                       setShowPassword(true);
                       setShowCredentialsModal(true);
                     }}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer"
                   >
                     <Key className="w-3.5 h-3.5" />
-                    Create First User Credentials
-                  </button>
+                    <span>Create First User Credentials</span>
+                  </ActionButton>
                 </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 uppercase font-semibold">
-                      <tr>
-                        <th className="py-3 px-4">User</th>
-                        <th className="py-3 px-4">Email</th>
-                        <th className="py-3 px-4">Role</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Created Date</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                      {client.portalUsers.map((user) => (
-                        <tr key={user.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
-                          <td className="py-3 px-4 font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <Key className="w-3.5 h-3.5 text-blue-500" />
-                            {user.name}
-                          </td>
-                          <td className="py-3 px-4 font-mono text-zinc-600 dark:text-zinc-300">
-                            {user.email}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                                user.role === "client_admin"
-                                  ? "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800"
-                                  : "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800"
-                              }`}
-                            >
-                              {user.role === "client_admin" ? "Admin" : "Member"}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                              {user.status}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-zinc-500">
-                            {formatDate(user.createdAt)}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              onClick={() => {
-                                setCredentialMode("direct");
-                                setCredentialsForm({
-                                  name: user.name,
-                                  email: user.email,
-                                  password: generateStrongPassword(),
-                                  role: user.role as any,
-                                });
-                                setShowPassword(true);
-                                setShowCredentialsModal(true);
-                              }}
-                              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-                            >
-                              Reset / Re-create Password
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+              }
+            >
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                  <tr>
+                    <th className="py-3 px-4 font-medium">User</th>
+                    <th className="py-3 px-4 font-medium">Email</th>
+                    <th className="py-3 px-4 font-medium">Role</th>
+                    <th className="py-3 px-4 font-medium">Status</th>
+                    <th className="py-3 px-4 font-medium">Created Date</th>
+                    <th className="py-3 px-4 font-medium text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {client.portalUsers.map((user) => (
+                    <tr key={user.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                      <td className="py-3.5 px-4 font-semibold text-[var(--ink-primary)]">
+                        <div className="flex items-center gap-2">
+                          <Key className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+                          <span className="truncate" title={user.name}>{user.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
+                        {user.email}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusPill tone="info">
+                          {user.role === "client_admin" ? "Admin" : "Member"}
+                        </StatusPill>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusPill tone="success">{formatLabel(user.status)}</StatusPill>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                        {formatDate(user.createdAt)}
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCredentialMode("direct");
+                            setCredentialsForm({
+                              name: user.name,
+                              email: user.email,
+                              password: generateStrongPassword(),
+                              role: user.role as "client_admin" | "client_member",
+                            });
+                            setShowPassword(true);
+                            setShowCredentialsModal(true);
+                          }}
+                          className="text-[var(--accent-signal)] hover:underline font-medium cursor-pointer"
+                        >
+                          Reset / Re-create Password
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </DataTableShell>
           </div>
         )}
 
@@ -1326,250 +1248,289 @@ export function ClientDetailView({
         {activeTab === "overview" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Customer 360 Health & Autonomous Diagnostics Widget */}
-            <div className="md:col-span-2 bg-gradient-to-br from-white to-zinc-50/80 dark:from-zinc-900 dark:to-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="font-bold text-sm text-zinc-900 dark:text-white">Customer 360 &amp; Operational Health Intelligence</h3>
-                </div>
+            <SurfacePanel
+              className="md:col-span-2"
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[var(--accent-signal)]" />
+                  <span>Customer 360 &amp; Operational Health Intelligence</span>
+                </span>
+              }
+              headerActions={
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-zinc-400">Composite Score:</span>
-                  <span className="font-mono font-bold text-sm text-zinc-900 dark:text-white">{healthReport?.overallScore ?? 100}/100</span>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                    (healthReport?.overallScore ?? 100) >= 85
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200"
-                      : (healthReport?.overallScore ?? 100) >= 70
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200"
-                      : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200"
-                  }`}>
+                  <span className="text-xs text-[var(--ink-muted)]">Composite Score:</span>
+                  <span className="font-mono font-bold tabular-nums text-sm text-[var(--ink-primary)]">
+                    {healthReport?.overallScore ?? 100}/100
+                  </span>
+                  <StatusPill tone={getHealthTone(healthReport?.overallScore ?? 100)}>
                     {healthReport?.tier || "EXCELLENT"}
+                  </StatusPill>
+                </div>
+              }
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] space-y-2 min-w-0">
+                    <div className="flex justify-between items-center text-[var(--ink-secondary)]">
+                      <span className="font-medium truncate">Billing Stability (35%)</span>
+                      <span className="font-bold font-mono tabular-nums text-[var(--ink-primary)]">
+                        {healthReport?.factors?.billing?.score ?? 100}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent-signal)] rounded-full"
+                        style={{ width: `${healthReport?.factors?.billing?.score ?? 100}%` }}
+                      />
+                    </div>
+                    <div
+                      className="text-[11px] text-[var(--ink-muted)] truncate"
+                      title={healthReport?.factors?.billing?.details || "All dues clear"}
+                    >
+                      {healthReport?.factors?.billing?.details || "All dues clear"}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] space-y-2 min-w-0">
+                    <div className="flex justify-between items-center text-[var(--ink-secondary)]">
+                      <span className="font-medium truncate">Fleet &amp; PM2 (25%)</span>
+                      <span className="font-bold font-mono tabular-nums text-[var(--ink-primary)]">
+                        {healthReport?.factors?.fleet?.score ?? 100}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-600 rounded-full"
+                        style={{ width: `${healthReport?.factors?.fleet?.score ?? 100}%` }}
+                      />
+                    </div>
+                    <div
+                      className="text-[11px] text-[var(--ink-muted)] truncate"
+                      title={healthReport?.factors?.fleet?.details || "Processes healthy"}
+                    >
+                      {healthReport?.factors?.fleet?.details || "Processes healthy"}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] space-y-2 min-w-0">
+                    <div className="flex justify-between items-center text-[var(--ink-secondary)]">
+                      <span className="font-medium truncate">Domains &amp; SSL (20%)</span>
+                      <span className="font-bold font-mono tabular-nums text-[var(--ink-primary)]">
+                        {healthReport?.factors?.monitoring?.score ?? 100}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--accent-signal)] rounded-full transition-[width]"
+                        style={{ width: `${healthReport?.factors?.monitoring?.score ?? 100}%` }}
+                      />
+                    </div>
+                    <div
+                      className="text-[11px] text-[var(--ink-muted)] truncate"
+                      title={healthReport?.factors?.monitoring?.details || "Endpoints active"}
+                    >
+                      {healthReport?.factors?.monitoring?.details || "Endpoints active"}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] space-y-2 min-w-0">
+                    <div className="flex justify-between items-center text-[var(--ink-secondary)]">
+                      <span className="font-medium truncate">Support &amp; SLA (20%)</span>
+                      <span className="font-bold font-mono tabular-nums text-[var(--ink-primary)]">
+                        {healthReport?.factors?.support?.score ?? 100}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-sky-500 rounded-full transition-[width]"
+                        style={{ width: `${healthReport?.factors?.support?.score ?? 100}%` }}
+                      />
+                    </div>
+                    <div
+                      className="text-[11px] text-[var(--ink-muted)] truncate"
+                      title={healthReport?.factors?.support?.details || "SLA compliance active"}
+                    >
+                      {healthReport?.factors?.support?.details || "SLA compliance active"}
+                    </div>
+                  </div>
+                </div>
+
+                {healthReport?.recommendations && healthReport.recommendations.length > 0 && (
+                  <div className="pt-3 border-t border-[var(--border-hairline)] space-y-2">
+                    <span className="text-xs font-semibold text-[var(--ink-secondary)]">
+                      Recommendations:
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {healthReport.recommendations.map((rec, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1.5 text-xs bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/80 px-2.5 py-1 rounded-lg"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <span>{rec}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </SurfacePanel>
+
+            <SurfacePanel
+              title="Legal & Tax Information"
+              headerActions={
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowEditModal(true)}
+                  title="Edit Organization Profile"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Edit Profile</span>
+                </ActionButton>
+              }
+            >
+              <div className="divide-y divide-[var(--border-hairline)] text-xs">
+                <div className="flex justify-between gap-4 py-2 first:pt-0">
+                  <span className="text-[var(--ink-secondary)]">Legal Entity</span>
+                  <span className="font-semibold text-[var(--ink-primary)] text-right [overflow-wrap:anywhere]">
+                    {client.name}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <span className="text-[var(--ink-secondary)]">Billing Mode</span>
+                  <span className="font-semibold text-[var(--ink-primary)]">
+                    {client.billingMode === "gst" ? "GST" : "Non-GST"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <span className="text-[var(--ink-secondary)]">GSTIN</span>
+                  <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                    {client.gstin || "Not configured"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <span className="text-[var(--ink-secondary)]">PAN</span>
+                  <span className="font-mono font-semibold text-[var(--ink-primary)]">
+                    {client.pan || "Not configured"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <span className="text-[var(--ink-secondary)]">Currency</span>
+                  <span className="font-mono font-semibold text-[var(--ink-primary)]">{client.currency}</span>
+                </div>
+                <div className="flex justify-between gap-4 py-2">
+                  <span className="text-[var(--ink-secondary)]">State / Region</span>
+                  <span className="text-[var(--ink-primary)]">{client.state || "Not specified"}</span>
+                </div>
+                <div className="flex justify-between gap-4 py-2 last:pb-0">
+                  <span className="text-[var(--ink-secondary)]">City / Address</span>
+                  <span className="text-[var(--ink-primary)] text-right [overflow-wrap:anywhere]">
+                    {client.city ? `${client.city}${client.addressLine1 ? `, ${client.addressLine1}` : ""}` : "Not specified"}
                   </span>
                 </div>
               </div>
+            </SurfacePanel>
 
-              {/* 4 Factor Breakdown Bars */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                {/* Billing */}
-                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60 space-y-1.5">
-                  <div className="flex justify-between items-center text-zinc-500">
-                    <span className="font-medium">Billing Stability (35%)</span>
-                    <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.billing?.score ?? 100}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-600 rounded-full" style={{ width: `${healthReport?.factors?.billing?.score ?? 100}%` }} />
-                  </div>
-                  <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.billing?.details || "All dues clear"}</div>
-                </div>
-
-                {/* Fleet */}
-                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60 space-y-1.5">
-                  <div className="flex justify-between items-center text-zinc-500">
-                    <span className="font-medium">Fleet &amp; PM2 (25%)</span>
-                    <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.fleet?.score ?? 100}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${healthReport?.factors?.fleet?.score ?? 100}%` }} />
-                  </div>
-                  <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.fleet?.details || "Processes healthy"}</div>
-                </div>
-
-                {/* Domains */}
-                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60 space-y-1.5">
-                  <div className="flex justify-between items-center text-zinc-500">
-                    <span className="font-medium">Domains &amp; SSL (20%)</span>
-                    <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.monitoring?.score ?? 100}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-600 rounded-full transition-[width]" style={{ width: `${healthReport?.factors?.monitoring?.score ?? 100}%` }} />
-                  </div>
-                  <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.monitoring?.details || "Endpoints active"}</div>
-                </div>
-
-                {/* Support */}
-                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60 space-y-1.5">
-                  <div className="flex justify-between items-center text-zinc-500">
-                    <span className="font-medium">Support &amp; SLA (20%)</span>
-                    <span className="font-bold font-mono text-zinc-900 dark:text-white">{healthReport?.factors?.support?.score ?? 100}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div className="h-full bg-sky-500 rounded-full transition-[width]" style={{ width: `${healthReport?.factors?.support?.score ?? 100}%` }} />
-                  </div>
-                  <div className="text-[10px] text-zinc-400 truncate">{healthReport?.factors?.support?.details || "SLA compliance active"}</div>
-                </div>
-              </div>
-
-              {/* Recommendations list */}
-              {healthReport?.recommendations && healthReport.recommendations.length > 0 && (
-                <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/60 space-y-1.5">
-                  <span className="text-[11px] font-semibold text-zinc-500">Autonomous Insights &amp; Recommendations:</span>
-                  <div className="flex flex-wrap gap-2">
-                    {healthReport.recommendations.map((rec, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1.5 text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60 px-2.5 py-1 rounded-lg">
-                        <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
-                        <span>{rec}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
-                <h3 className="font-bold text-sm">
-                  Legal &amp; Tax Information
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200/60 dark:border-blue-800/60 transition cursor-pointer"
-                  title="Edit Organization Profile"
-                >
-                  <Edit2 className="w-3 h-3" />
-                  <span>Edit Profile</span>
-                </button>
-              </div>
-              <div className="space-y-3 text-xs">
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">Legal Entity:</span>
-                  <span className="font-semibold text-zinc-900 dark:text-white">{client.name}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">Billing Mode:</span>
-                  <span className="font-semibold uppercase">{client.billingMode}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">GSTIN:</span>
-                  <span className="font-mono font-semibold">{client.gstin || "Not configured"}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">PAN:</span>
-                  <span className="font-mono font-semibold">{client.pan || "Not configured"}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">Currency:</span>
-                  <span className="font-semibold">{client.currency}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-800">
-                  <span className="text-zinc-500">State / Region:</span>
-                  <span>{client.state || "Not specified"}</span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-zinc-500">City / Address:</span>
-                  <span>{client.city ? `${client.city}, ${client.addressLine1 || ""}` : "Not specified"}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-4">
-              <h3 className="font-bold text-sm border-b border-zinc-200 dark:border-zinc-800 pb-2">
-                Primary Contacts
-              </h3>
+            <SurfacePanel title="Primary Contacts">
               {client.contacts.length === 0 ? (
-                <p className="text-xs text-zinc-500">No primary contacts registered.</p>
+                <p className="text-xs text-[var(--ink-muted)]">No primary contacts registered.</p>
               ) : (
                 <div className="space-y-3">
                   {client.contacts.map((contact) => (
-                    <div key={contact.id} className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs space-y-1">
-                      <div className="flex items-center justify-between font-semibold text-zinc-900 dark:text-white">
-                        <span>{contact.name}</span>
-                        {contact.isPrimary && (
-                          <span className="bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 px-1.5 py-0.2 rounded text-[10px]">
-                            Primary
-                          </span>
-                        )}
+                    <div
+                      key={contact.id}
+                      className="p-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-xs space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-semibold text-[var(--ink-primary)]">
+                        <span className="truncate" title={contact.name}>{contact.name}</span>
+                        {contact.isPrimary && <StatusPill tone="info">Primary</StatusPill>}
                       </div>
-                      <div className="text-zinc-500 font-mono">{contact.email}</div>
-                      {contact.phone && <div className="text-zinc-400">{contact.phone}</div>}
+                      <div className="text-[var(--ink-secondary)] font-mono [overflow-wrap:anywhere]">
+                        {contact.email}
+                      </div>
+                      {contact.phone && (
+                        <div className="text-[var(--ink-muted)] font-mono tabular-nums">{contact.phone}</div>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-            {/* Active Engagement & Contract Tenure Intelligence Card */}
-            <div className="md:col-span-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 shadow-sm space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="font-bold text-sm text-zinc-900 dark:text-white">
-                    Active Engagement &amp; Calculated Contract Tenure
-                  </h3>
-                </div>
-                <div className="flex items-center gap-2">
-                  {primaryClientContract && (
-                    <button
-                      type="button"
-                      onClick={() => openEditContractModal(primaryClientContract)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                      <span>Edit Tenure / Dates</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={openNewContractModal}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition cursor-pointer"
-                  >
-                    <Plus className="w-3 h-3" />
-                    <span>New Contract</span>
-                  </button>
-                </div>
-              </div>
+            </SurfacePanel>
 
+            {/* Active Engagement & Contract Tenure Intelligence Card */}
+            <SurfacePanel
+              className="md:col-span-2"
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[var(--accent-signal)]" />
+                  <span>Active Engagement &amp; Calculated Contract Tenure</span>
+                </span>
+              }
+              headerActions={
+                <div className="flex flex-wrap items-center gap-2">
+                  {primaryClientContract && (
+                    <ActionButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openEditContractModal(primaryClientContract)}
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>Edit Tenure / Dates</span>
+                    </ActionButton>
+                  )}
+                  <ActionButton variant="primary" size="sm" onClick={openNewContractModal}>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Contract</span>
+                  </ActionButton>
+                </div>
+              }
+            >
               {primaryClientContract && primaryClientTenure ? (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold text-zinc-400">
-                        Engagement Type
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <div className="text-xs font-medium text-[var(--ink-secondary)]">Engagement Type</div>
+                      <div className="font-bold text-sm text-[var(--ink-primary)] mt-1 truncate">
+                        {primaryClientTenure.isOneTime
+                          ? "One-Time Engagement"
+                          : `Recurring (${primaryClientTenure.cycleLabel})`}
                       </div>
-                      <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1 flex items-center gap-1.5">
-                        <span>
-                          {primaryClientTenure.isOneTime
-                            ? "One-Time Engagement"
-                            : `Recurring (${primaryClientTenure.cycleLabel})`}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
-                        {primaryClientContract.code} — {primaryClientContract.status.toUpperCase()}
+                      <div className="text-[11px] font-mono text-[var(--ink-muted)] mt-0.5 truncate">
+                        {primaryClientContract.code} · {formatLabel(primaryClientContract.status)}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40">
-                      <div className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
-                        Calculated Tenure
-                      </div>
-                      <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1">
+                    <div className="p-3.5 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] min-w-0">
+                      <div className="text-xs font-medium text-[var(--accent-signal)]">Calculated Tenure</div>
+                      <div className="font-bold text-sm text-[var(--ink-primary)] mt-1 truncate">
                         {primaryClientTenure.tenureLabel}
                       </div>
-                      <div className="text-[11px] text-zinc-500 mt-0.5">
+                      <div className="text-[11px] font-mono tabular-nums text-[var(--ink-secondary)] mt-0.5 truncate">
                         {primaryClientTenure.dateRangeLabel}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold text-zinc-400">
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <div className="text-xs font-medium text-[var(--ink-secondary)]">
                         {primaryClientTenure.isOneTime ? "One-Time Value" : "Total Contract Value (TCV)"}
                       </div>
-                      <div className="font-bold text-sm text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
+                      <div className="font-bold text-sm text-emerald-600 dark:text-emerald-400 mt-1 font-mono tabular-nums truncate">
                         {formatCurrency(primaryClientTenure.totalContractValueMinor, primaryClientContract.currency)}
                       </div>
-                      <div className="text-[11px] text-zinc-500 mt-0.5">
+                      <div className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)] mt-0.5 truncate">
                         {primaryClientTenure.isOneTime
                           ? "Single milestone settlement"
                           : `${formatCurrency(primaryClientContract.amountMinor, primaryClientContract.currency)} / ${primaryClientTenure.cycleLabel.toLowerCase()} (${primaryClientTenure.totalCycles} cycles)`}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/60 dark:border-zinc-700/60">
-                      <div className="text-[10px] font-semibold text-zinc-400">
-                        Next Scheduled Billing
-                      </div>
-                      <div className="font-bold text-sm text-zinc-900 dark:text-white mt-1">
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/70 border border-[var(--border-hairline)] min-w-0">
+                      <div className="text-xs font-medium text-[var(--ink-secondary)]">Next Scheduled Billing</div>
+                      <div className="font-bold text-sm font-mono tabular-nums text-[var(--ink-primary)] mt-1 truncate">
                         {primaryClientTenure.nextBillingDateLabel}
                       </div>
-                      <div className="text-[11px] text-zinc-500 mt-0.5">
+                      <div className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)] mt-0.5 truncate">
                         {primaryClientTenure.remainingLabel}
                       </div>
                     </div>
@@ -1577,22 +1538,22 @@ export function ClientDetailView({
 
                   {!primaryClientTenure.isOneTime && (
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-zinc-500 font-medium">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="text-[var(--ink-secondary)] font-medium">
                           Tenure Progress ({primaryClientTenure.elapsedDays} of {primaryClientTenure.totalDays} days elapsed)
                         </span>
-                        <span className="font-mono font-bold text-zinc-900 dark:text-white">
+                        <span className="font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
                           {primaryClientTenure.progressPct}% — {primaryClientTenure.remainingLabel}
                         </span>
                       </div>
-                      <div className="w-full h-2 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-[width] ${
                             primaryClientTenure.isExpired
                               ? "bg-rose-500"
                               : primaryClientTenure.isExpiringSoon
                                 ? "bg-amber-500"
-                                : "bg-blue-600"
+                                : "bg-[var(--accent-signal)]"
                           }`}
                           style={{ width: `${primaryClientTenure.progressPct}%` }}
                         />
@@ -1601,1667 +1562,1692 @@ export function ClientDetailView({
                   )}
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-800/40 border border-dashed border-zinc-300 dark:border-zinc-700 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[var(--bg-subtle)]/50 border border-dashed border-[var(--border-strong)] text-xs">
                   <div>
-                    <div className="font-semibold text-zinc-900 dark:text-white">
-                      No Contract or Engagement Tenure Configured Yet
+                    <div className="font-semibold text-[var(--ink-primary)]">
+                      No contract tenure configured yet
                     </div>
-                    <div className="text-zinc-500 mt-0.5">
-                      Select whether {client.name} is a One-Time engagement or a Date-Range recurring contract to auto-calculate tenure across all services and embeds.
+                    <div className="text-[var(--ink-secondary)] mt-0.5">
+                      Choose a one-time engagement or a date-range recurring contract to calculate tenure across all services and embeds.
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={openNewContractModal}
-                    className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg font-semibold shrink-0 cursor-pointer"
-                  >
+                  <ActionButton variant="primary" size="sm" onClick={openNewContractModal}>
                     <Plus className="w-3.5 h-3.5" />
-                    Configure Contract Tenure
-                  </button>
+                    <span>Configure Contract Tenure</span>
+                  </ActionButton>
                 </div>
               )}
-            </div>
+            </SurfacePanel>
           </div>
         )}
 
         {/* TAB 3: CONTRACTS */}
         {activeTab === "contracts" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">Contracts &amp; Calculated Tenure</h3>
-                <p className="text-xs text-zinc-500">
-                  One-time engagements and date-range contracts with auto-calculated tenure, billing cycles, and total contract value.
-                </p>
-              </div>
-              <button
-                onClick={openNewContractModal}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                New Contract / Tenure
-              </button>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {contractsList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">No contracts registered for this client.</div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                      <tr>
-                        <th className="py-3 px-4">Contract</th>
-                        <th className="py-3 px-4">Engagement Type</th>
-                        <th className="py-3 px-4">Date Range &amp; Calculated Tenure</th>
-                        <th className="py-3 px-4">Cycle &amp; Total Value</th>
-                        <th className="py-3 px-4">Next Billing</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                      {contractsList.map((c) => {
-                        const t = calculateContractTenure({
-                          billingCycle: c.billingCycle,
-                          validFrom: c.validFrom,
-                          validTo: c.validTo,
-                          amountMinor: c.amountMinor,
-                          intervalCount: c.intervalCount,
-                          anchorDay: c.anchorDay,
-                          status: c.status,
-                        });
-                        return (
-                          <tr key={c.id} className="hover:bg-zinc-50/60 dark:hover:bg-zinc-800/40">
-                            <td className="py-3 px-4">
-                              <div className="font-mono font-semibold text-zinc-900 dark:text-white">{c.code}</div>
-                              {c.title && (
-                                <div className="text-[11px] text-zinc-500 truncate max-w-[200px]" title={c.title}>
-                                  {c.title}
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase whitespace-nowrap ${
-                                  t.isOneTime
-                                    ? "bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800"
-                                    : "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800"
-                                }`}
-                              >
-                                {t.isOneTime ? "One-Time" : t.cycleLabel}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="font-semibold text-zinc-900 dark:text-white">{t.tenureLabel}</div>
-                              <div className="text-[11px] text-zinc-500">{t.dateRangeLabel}</div>
-                              {!t.isOneTime && (
-                                <div className="mt-1 flex items-center gap-2">
-                                  <div className="w-24 h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                                    <div
-                                      className={`h-full rounded-full ${
-                                        t.isExpired ? "bg-rose-500" : t.isExpiringSoon ? "bg-amber-500" : "bg-blue-600"
-                                      }`}
-                                      style={{ width: `${t.progressPct}%` }}
-                                    />
-                                  </div>
-                                  <span className="text-[10px] font-mono text-zinc-400">{t.remainingLabel}</span>
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="font-semibold text-zinc-900 dark:text-white font-mono">
-                                {formatCurrency(c.amountMinor, c.currency)}
-                                {!t.isOneTime && (
-                                  <span className="text-[10px] font-normal text-zinc-400">
-                                    /{t.cycleLabel.toLowerCase()}
-                                  </span>
-                                )}
-                              </div>
-                              {!t.isOneTime && (
-                                <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                                  TCV: {formatCurrency(t.totalContractValueMinor, c.currency)} ({t.totalCycles} cycles)
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300">
-                              {t.nextBillingDateLabel}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                                  c.status === "active"
-                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800"
-                                    : c.status === "draft"
-                                      ? "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
-                                      : "bg-zinc-100 text-zinc-600 border border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700"
-                                }`}
-                              >
-                                {c.status}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-right">
-                              <div className="inline-flex items-center justify-end gap-1.5">
-                                {c.status === "draft" && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleActivateClientContract(c)}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 hover:bg-emerald-100 text-[11px] font-semibold transition cursor-pointer"
-                                  >
-                                    Activate
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => openEditContractModal(c)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-zinc-200 text-[11px] font-medium transition cursor-pointer"
-                                >
-                                  <Edit2 className="w-3 h-3" />
-                                  Edit
-                                </button>
-                                <a
-                                  href={`/api/v1/billing/contracts/${c.id}/pdf`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-[11px] font-medium transition"
-                                >
-                                  <FileText className="w-3 h-3" />
-                                  PDF
-                                </a>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+          <DataTableShell
+            isEmpty={contractsList.length === 0}
+            toolbar={
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                    Contracts &amp; Calculated Tenure
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                    One-time engagements and date-range contracts with auto-calculated tenure, billing cycles, and total value.
+                  </p>
                 </div>
-              )}
-            </div>
-          </div>
+                <ActionButton variant="primary" size="sm" onClick={openNewContractModal}>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Contract / Tenure</span>
+                </ActionButton>
+              </div>
+            }
+            emptyState={
+              <div className="py-10 text-center text-xs text-[var(--ink-secondary)]">
+                No contracts registered for this client.
+              </div>
+            }
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Contract</th>
+                  <th className="py-3 px-4 font-medium">Engagement Type</th>
+                  <th className="py-3 px-4 font-medium">Date Range &amp; Tenure</th>
+                  <th className="py-3 px-4 font-medium">Cycle &amp; Total Value</th>
+                  <th className="py-3 px-4 font-medium">Next Billing</th>
+                  <th className="py-3 px-4 font-medium">Status</th>
+                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {contractsList.map((c) => {
+                  const t = calculateContractTenure({
+                    billingCycle: c.billingCycle,
+                    validFrom: c.validFrom,
+                    validTo: c.validTo,
+                    amountMinor: c.amountMinor,
+                    intervalCount: c.intervalCount,
+                    anchorDay: c.anchorDay,
+                    status: c.status,
+                  });
+                  return (
+                    <tr key={c.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="font-mono font-semibold text-[var(--ink-primary)]">{c.code}</div>
+                        {c.title && (
+                          <div className="text-[11px] text-[var(--ink-secondary)] truncate max-w-[200px]" title={c.title}>
+                            {c.title}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <StatusPill tone="info">
+                          {t.isOneTime ? "One-Time" : t.cycleLabel}
+                        </StatusPill>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="font-semibold text-[var(--ink-primary)]">{t.tenureLabel}</div>
+                        <div className="text-[11px] font-mono tabular-nums text-[var(--ink-secondary)]">
+                          {t.dateRangeLabel}
+                        </div>
+                        {!t.isOneTime && (
+                          <div className="mt-1 flex items-center gap-2">
+                            <div className="w-24 h-1.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${
+                                  t.isExpired ? "bg-rose-500" : t.isExpiringSoon ? "bg-amber-500" : "bg-[var(--accent-signal)]"
+                                }`}
+                                style={{ width: `${t.progressPct}%` }}
+                              />
+                            </div>
+                            <span className="text-[11px] font-mono tabular-nums text-[var(--ink-muted)]">
+                              {t.remainingLabel}
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="font-semibold text-[var(--ink-primary)] font-mono tabular-nums">
+                          {formatCurrency(c.amountMinor, c.currency)}
+                          {!t.isOneTime && (
+                            <span className="text-[11px] font-normal text-[var(--ink-muted)]">
+                              /{t.cycleLabel.toLowerCase()}
+                            </span>
+                          )}
+                        </div>
+                        {!t.isOneTime && (
+                          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono tabular-nums mt-0.5">
+                            TCV: {formatCurrency(t.totalContractValueMinor, c.currency)} ({t.totalCycles} cycles)
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)] whitespace-nowrap">
+                        {t.nextBillingDateLabel}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <StatusPill tone={c.status === "active" ? "success" : c.status === "draft" ? "warning" : "neutral"}>
+                          {formatLabel(c.status)}
+                        </StatusPill>
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {c.status === "draft" && (
+                            <ActionButton
+                              variant="primary"
+                              size="sm"
+                              onClick={() => handleActivateClientContract(c)}
+                            >
+                              Activate
+                            </ActionButton>
+                          )}
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => openEditContractModal(c)}
+                          >
+                            <Edit2 className="w-3 h-3" />
+                            <span>Edit</span>
+                          </ActionButton>
+                          <a
+                            href={`/api/v1/billing/contracts/${c.id}/pdf`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer whitespace-nowrap bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-hairline)] min-h-9 px-2.5 text-xs rounded-lg"
+                          >
+                            <FileText className="w-3 h-3" />
+                            <span>PDF</span>
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
 
         {/* TAB 4: INVOICES */}
         {activeTab === "invoices" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">Issued &amp; Pending Invoices</h3>
-                <p className="text-xs text-zinc-500">Official tax invoices, payment countdowns, and balance tracking.</p>
+          <DataTableShell
+            isEmpty={invoicesList.length === 0}
+            toolbar={
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                    Issued &amp; Pending Invoices
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                    Official tax invoices, payment countdowns, and balance tracking.
+                  </p>
+                </div>
+                <ActionButton variant="primary" size="sm" onClick={() => setShowInvoiceModal(true)}>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Generate Invoice</span>
+                </ActionButton>
               </div>
-              <button
-                onClick={() => setShowInvoiceModal(true)}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Generate Invoice
-              </button>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {invoicesList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">No invoices issued yet.</div>
-              ) : (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                    <tr>
-                      <th className="py-3 px-4">Invoice #</th>
-                      <th className="py-3 px-4">Total Amount</th>
-                      <th className="py-3 px-4">Balance Due</th>
-                      <th className="py-3 px-4">Due Date</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">PDF</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {invoicesList.map((inv) => (
-                      <tr key={inv.id}>
-                        <td className="py-3 px-4 font-mono font-semibold text-zinc-900 dark:text-white">{inv.invoiceNumber}</td>
-                        <td className="py-3 px-4 font-semibold">{formatCurrency(inv.totalMinor)}</td>
-                        <td className={`py-3 px-4 font-semibold ${inv.balanceDueMinor > 0 ? "text-amber-600" : "text-emerald-600"}`}>
-                          {formatCurrency(inv.balanceDueMinor)}
-                        </td>
-                        <td className="py-3 px-4 text-zinc-500">{formatDate(inv.dueDate)}</td>
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <a
-                            href={`/api/v1/billing/invoices/${inv.id}/pdf`}
-                            target="_blank"
-                            className="text-blue-600 hover:underline font-medium"
-                          >
-                            Download PDF
-                          </a>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </div>
+            }
+            emptyState={
+              <div className="py-10 text-center text-xs text-[var(--ink-secondary)]">
+                No invoices issued yet.
+              </div>
+            }
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Invoice #</th>
+                  <th className="py-3 px-4 font-medium">Total Amount</th>
+                  <th className="py-3 px-4 font-medium">Balance Due</th>
+                  <th className="py-3 px-4 font-medium">Due Date</th>
+                  <th className="py-3 px-4 font-medium">Status</th>
+                  <th className="py-3 px-4 font-medium text-right">PDF</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {invoicesList.map((inv) => (
+                  <tr key={inv.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
+                      {inv.invoiceNumber}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-semibold tabular-nums">
+                      {formatCurrency(inv.totalMinor)}
+                    </td>
+                    <td
+                      className={`py-3.5 px-4 font-mono font-semibold tabular-nums ${
+                        inv.balanceDueMinor > 0
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      }`}
+                    >
+                      {formatCurrency(inv.balanceDueMinor)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                      {formatDate(inv.dueDate)}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill
+                        tone={
+                          inv.status === "paid"
+                            ? "success"
+                            : inv.status === "overdue"
+                              ? "danger"
+                              : inv.status === "issued" || inv.status === "partially_paid"
+                                ? "info"
+                                : "neutral"
+                        }
+                      >
+                        {formatLabel(inv.status)}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <a
+                        href={`/api/v1/billing/invoices/${inv.id}/pdf`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--accent-signal)] hover:underline font-medium"
+                      >
+                        Download PDF
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
 
         {/* TAB 5: REMITTANCES */}
         {activeTab === "payments" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">Payment Remittances Ledger</h3>
-                <p className="text-xs text-zinc-500">Historical recorded payments and bank settlements.</p>
+          <DataTableShell
+            isEmpty={paymentsList.length === 0}
+            toolbar={
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                    Payment Remittances Ledger
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                    Historical recorded payments and bank settlements.
+                  </p>
+                </div>
+                <Link
+                  href="/admin/payments"
+                  className="inline-flex items-center gap-1.5 bg-[var(--accent-signal)] hover:bg-[var(--accent-signal-hover)] text-white min-h-9 px-3 rounded-lg text-xs font-semibold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Record Payment</span>
+                </Link>
               </div>
-              <Link
-                href="/admin/payments"
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Record Payment
-              </Link>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {paymentsList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">No payment records logged.</div>
-              ) : (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                    <tr>
-                      <th className="py-3 px-4">Payment Date</th>
-                      <th className="py-3 px-4">Amount</th>
-                      <th className="py-3 px-4">Method</th>
-                      <th className="py-3 px-4">Reference / UTR</th>
-                      <th className="py-3 px-4">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {paymentsList.map((p) => (
-                      <tr key={p.id}>
-                        <td className="py-3 px-4 text-zinc-500">{formatDate(p.paymentDate)}</td>
-                        <td className="py-3 px-4 font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(p.amountMinor)}</td>
-                        <td className="py-3 px-4 uppercase font-semibold">{p.method}</td>
-                        <td className="py-3 px-4 font-mono">{p.reference || "N/A"}</td>
-                        <td className="py-3 px-4 text-zinc-500">{p.notes || "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </div>
+            }
+            emptyState={
+              <div className="py-10 text-center text-xs text-[var(--ink-secondary)]">
+                No payment records logged.
+              </div>
+            }
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Payment Date</th>
+                  <th className="py-3 px-4 font-medium">Amount</th>
+                  <th className="py-3 px-4 font-medium">Method</th>
+                  <th className="py-3 px-4 font-medium">Reference / UTR</th>
+                  <th className="py-3 px-4 font-medium">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {paymentsList.map((p) => (
+                  <tr key={p.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                    <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                      {formatDate(p.paymentDate)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {formatCurrency(p.amountMinor)}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill tone="info">{p.method.replace("_", " ").toUpperCase()}</StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-[var(--ink-primary)]">
+                      {p.reference || "N/A"}
+                    </td>
+                    <td className="py-3.5 px-4 text-[var(--ink-secondary)]">{p.notes || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
 
         {/* TAB 6: API KEYS */}
         {activeTab === "apiKeys" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">Gate Integration &amp; API Keys</h3>
-                <p className="text-xs text-zinc-500">Used by client application middleware for access gating.</p>
+          <DataTableShell
+            isEmpty={apiKeysList.length === 0}
+            toolbar={
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                    Gate Integration &amp; API Keys
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                    Used by client application middleware for access gating.
+                  </p>
+                </div>
+                <ActionButton variant="primary" size="sm" onClick={() => setShowApiKeyModal(true)}>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Generate API Key</span>
+                </ActionButton>
               </div>
-              <button
-                onClick={() => setShowApiKeyModal(true)}
-                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Generate API Key
-              </button>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {apiKeysList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">No API keys generated yet.</div>
-              ) : (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                    <tr>
-                      <th className="py-3 px-4">Key Prefix</th>
-                      <th className="py-3 px-4">Name</th>
-                      <th className="py-3 px-4">Scopes</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Created Date</th>
-                      <th className="py-3 px-4">Last Used</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {apiKeysList.map((k) => (
-                      <tr key={k.id}>
-                        <td className="py-3 px-4 font-mono font-bold">{k.keyPrefix}...</td>
-                        <td className="py-3 px-4">{k.name}</td>
-                        <td className="py-3 px-4">
-                          <span className="font-mono bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-[10px]">
-                            {k.scopes.join(", ")}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            {k.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-zinc-500">{formatDate(k.createdAt)}</td>
-                        <td className="py-3 px-4 text-zinc-500">{k.lastUsedAt ? formatDate(k.lastUsedAt) : "Never"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </div>
+            }
+            emptyState={
+              <div className="py-10 text-center text-xs text-[var(--ink-secondary)]">
+                No API keys generated yet.
+              </div>
+            }
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Key Prefix</th>
+                  <th className="py-3 px-4 font-medium">Name</th>
+                  <th className="py-3 px-4 font-medium">Scopes</th>
+                  <th className="py-3 px-4 font-medium">Status</th>
+                  <th className="py-3 px-4 font-medium">Created Date</th>
+                  <th className="py-3 px-4 font-medium">Last Used</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {apiKeysList.map((k) => (
+                  <tr key={k.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                    <td className="py-3.5 px-4 font-mono font-bold text-[var(--ink-primary)]">
+                      {k.keyPrefix}...
+                    </td>
+                    <td className="py-3.5 px-4 font-medium text-[var(--ink-primary)]">{k.name}</td>
+                    <td className="py-3.5 px-4">
+                      <span className="font-mono bg-[var(--bg-subtle)] border border-[var(--border-hairline)] px-2 py-0.5 rounded text-[11px] text-[var(--ink-secondary)]">
+                        {k.scopes.join(", ")}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill tone={k.status === "active" ? "success" : "neutral"}>
+                        {formatLabel(k.status)}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                      {formatDate(k.createdAt)}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                      {k.lastUsedAt ? formatDate(k.lastUsedAt) : "Never"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
 
         {/* TAB 7: MONITORING */}
         {activeTab === "monitoring" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">Monitored Domains</h3>
-                <p className="text-xs text-zinc-500">Live HTTP, SSL, and DNS checks for this client.</p>
+          <DataTableShell
+            isEmpty={domainsList.length === 0}
+            toolbar={
+              <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-[var(--ink-primary)]">
+                    Monitored Domains
+                  </h3>
+                  <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                    Live HTTP, SSL, and DNS checks for this client.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ActionButton variant="primary" size="sm" onClick={() => setShowDomainModal(true)}>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Domain</span>
+                  </ActionButton>
+                  {client.slug && (
+                    <Link
+                      href={`/status/${client.slug}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 text-xs text-[var(--accent-signal)] hover:underline font-semibold px-2 py-1"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Status Page</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowDomainModal(true)}
-                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add Domain
-                </button>
-                {client.slug && (
-                  <Link
-                    href={`/status/${client.slug}`}
-                    target="_blank"
-                    className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold"
-                  >
-                    <Globe className="w-3.5 h-3.5" />
-                    Status Page
-                    <ExternalLink className="w-3 h-3 ml-0.5" />
-                  </Link>
-                )}
+            }
+            emptyState={
+              <div className="py-10 text-center text-xs text-[var(--ink-secondary)]">
+                No domains registered for monitoring.
               </div>
-            </div>
-
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
-              {domainsList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500">No domains registered for monitoring.</div>
-              ) : (
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 uppercase font-semibold">
-                    <tr>
-                      <th className="steel-metric-label py-3 px-4">Hostname</th>
-                      <th className="steel-metric-label py-3 px-4">HTTP Status</th>
-                      <th className="steel-metric-label py-3 px-4">SSL Certificate</th>
-                      <th className="steel-metric-label py-3 px-4">DNS Resolution</th>
-                      <th className="steel-metric-label py-3 px-4">Last Check</th>
-                      <th className="steel-metric-label py-3 px-4 text-right">Diagnostics</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {domainsList.map((d) => (
-                      <tr key={d.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30">
-                        <td className="py-3 px-4">
-                          <div className="font-semibold font-tech text-zinc-900 dark:text-white flex items-center gap-1.5">
-                            <span>{d.hostname}</span>
-                            <a
-                              href={`https://${d.hostname}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-zinc-400 hover:text-blue-600 transition"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          {d.status === "up" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              <CheckCircle2 className="w-3 h-3" /> UP
-                            </span>
-                          ) : d.status === "degraded" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                              <AlertTriangle className="w-3 h-3" /> DEGRADED
-                            </span>
-                          ) : d.status === "down" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                              <X className="w-3 h-3" /> DOWN
-                            </span>
-                          ) : (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                              <Clock className="w-3 h-3" /> PENDING
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4">
-                          {d.sslStatus === "valid" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              <ShieldCheck className="w-3 h-3" /> VALID
-                            </span>
-                          ) : d.sslStatus === "expiring_soon" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                              <AlertTriangle className="w-3 h-3" /> EXPIRING
-                            </span>
-                          ) : d.sslStatus === "expired" || d.sslStatus === "invalid" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                              <X className="w-3 h-3" /> {d.sslStatus.toUpperCase()}
-                            </span>
-                          ) : (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                              <Clock className="w-3 h-3" /> PENDING
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4">
-                          {d.dnsStatus === "healthy" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              HEALTHY
-                            </span>
-                          ) : d.dnsStatus === "drift_detected" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                              DRIFT
-                            </span>
-                          ) : d.dnsStatus === "resolution_failed" ? (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                              FAILED
-                            </span>
-                          ) : (
-                            <span className="steel-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                              PENDING
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-zinc-500 font-tech">
-                          {d.lastCheckedAt ? formatDate(d.lastCheckedAt) : "Pending Check"}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            type="button"
-                            disabled={checkingDomainId === d.id}
-                            onClick={() => handleRunDomainCheck(d.id, d.hostname)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200/60 dark:border-blue-800/60 transition disabled:opacity-50 cursor-pointer"
-                          >
-                            {checkingDomainId === d.id ? (
-                              <IosSpinner size="xs" className="text-blue-600" />
-                            ) : (
-                              <RefreshCw className="w-3.5 h-3.5" />
-                            )}
-                            <span className="font-tech">{checkingDomainId === d.id ? "Probing..." : "Run Diagnostics"}</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-          </div>
+            }
+          >
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[var(--bg-subtle)]/60 border-b border-[var(--border-hairline)] text-[var(--ink-secondary)]">
+                <tr>
+                  <th className="py-3 px-4 font-medium">Hostname</th>
+                  <th className="py-3 px-4 font-medium">HTTP Status</th>
+                  <th className="py-3 px-4 font-medium">SSL Certificate</th>
+                  <th className="py-3 px-4 font-medium">DNS Resolution</th>
+                  <th className="py-3 px-4 font-medium">Last Check</th>
+                  <th className="py-3 px-4 font-medium text-right">Diagnostics</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {domainsList.map((d) => (
+                  <tr key={d.id} className="hover:bg-[var(--bg-subtle)]/45 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="font-semibold font-mono text-[var(--ink-primary)] flex items-center gap-1.5">
+                        <span className="truncate max-w-[220px]" title={d.hostname}>{d.hostname}</span>
+                        <a
+                          href={`https://${d.hostname}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[var(--ink-muted)] hover:text-[var(--accent-signal)] transition-colors shrink-0"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill
+                        tone={
+                          d.status === "up"
+                            ? "success"
+                            : d.status === "degraded"
+                              ? "warning"
+                              : d.status === "down"
+                                ? "danger"
+                                : "info"
+                        }
+                      >
+                        {d.status === "up"
+                          ? "Up"
+                          : d.status === "degraded"
+                            ? "Degraded"
+                            : d.status === "down"
+                              ? "Down"
+                              : "Pending"}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill
+                        tone={
+                          d.sslStatus === "valid"
+                            ? "success"
+                            : d.sslStatus === "expiring_soon"
+                              ? "warning"
+                              : d.sslStatus === "expired" || d.sslStatus === "invalid"
+                                ? "danger"
+                                : "neutral"
+                        }
+                      >
+                        {d.sslStatus === "valid"
+                          ? "Valid"
+                          : d.sslStatus === "expiring_soon"
+                            ? "Expiring"
+                            : d.sslStatus === "expired" || d.sslStatus === "invalid"
+                              ? formatLabel(d.sslStatus)
+                              : "Pending"}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <StatusPill
+                        tone={
+                          d.dnsStatus === "healthy"
+                            ? "success"
+                            : d.dnsStatus === "drift_detected"
+                              ? "warning"
+                              : d.dnsStatus === "resolution_failed"
+                                ? "danger"
+                                : "neutral"
+                        }
+                      >
+                        {d.dnsStatus === "healthy"
+                          ? "Healthy"
+                          : d.dnsStatus === "drift_detected"
+                            ? "Drift"
+                            : d.dnsStatus === "resolution_failed"
+                              ? "Failed"
+                              : "Pending"}
+                      </StatusPill>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono tabular-nums text-[var(--ink-secondary)]">
+                      {d.lastCheckedAt ? formatDate(d.lastCheckedAt) : "Pending Check"}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <ActionButton
+                        variant="secondary"
+                        size="sm"
+                        disabled={checkingDomainId === d.id}
+                        onClick={() => handleRunDomainCheck(d.id, d.hostname)}
+                      >
+                        {checkingDomainId === d.id ? (
+                          <IosSpinner size="xs" />
+                        ) : (
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        )}
+                        <span>{checkingDomainId === d.id ? "Probing..." : "Run Diagnostics"}</span>
+                      </ActionButton>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DataTableShell>
         )}
       </main>
 
       {/* Credentials Creation Modal */}
-      {showCredentialsModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
-              <div>
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Client Portal Credentials</h3>
-                <p className="text-xs text-zinc-500">Configure portal access for {client.name}</p>
-              </div>
-              <button
-                onClick={() => setShowCredentialsModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Mode Switcher Tabs */}
-            <div className="grid grid-cols-2 gap-2 mb-4 bg-zinc-100 dark:bg-zinc-800/80 p-1 rounded-xl">
-              <button
-                type="button"
-                onClick={() => {
-                  setCredentialMode("direct");
-                  if (!credentialsForm.password) {
-                    setCredentialsForm((prev) => ({ ...prev, password: generateStrongPassword() }));
-                    setShowPassword(true);
-                  }
-                }}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                  credentialMode === "direct"
-                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-                }`}
-              >
-                <Key className="w-3.5 h-3.5" />
-                Set Direct Password
-              </button>
-              <button
-                type="button"
-                onClick={() => setCredentialMode("invite")}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                  credentialMode === "invite"
-                    ? "bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5" />
-                Send Email Invite
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCredentials} className="space-y-4 text-sm">
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Rahul Sharma"
-                  value={credentialsForm.name}
-                  onChange={(e) => setCredentialsForm({ ...credentialsForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="e.g. rahul@client.com"
-                  value={credentialsForm.email}
-                  onChange={(e) => setCredentialsForm({ ...credentialsForm, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Portal Role</label>
-                <select
-                  value={credentialsForm.role}
-                  onChange={(e) => setCredentialsForm({ ...credentialsForm, role: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="client_admin">Client Admin (Billing, Invoices, Keys, Fleet)</option>
-                  <option value="client_member">Client Member (Viewer &amp; Support)</option>
-                </select>
-              </div>
-
-              {credentialMode === "direct" ? (
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Direct Password *</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCredentialsForm((prev) => ({ ...prev, password: generateStrongPassword() }));
-                        setShowPassword(true);
-                      }}
-                      className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      Generate Strong Password
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      value={credentialsForm.password}
-                      onChange={(e) => setCredentialsForm({ ...credentialsForm, password: e.target.value })}
-                      placeholder="e.g. RSL-8xK9!mQ2#vL"
-                      className="w-full pl-3 pr-10 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
-                    Password will be immediately available to copy and share upon creation.
-                  </p>
-                </div>
-              ) : (
-                <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-lg text-xs text-blue-700 dark:text-blue-300 flex items-start gap-2">
-                  <Mail className="w-4 h-4 mt-0.5 shrink-0" />
-                  <p>
-                    An invitation will be sent to <strong>{credentialsForm.email || "the client email"}</strong> with a one-time setup link and auto-generated temporary password.
-                  </p>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowCredentialsModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-xs text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer flex items-center gap-1.5"
-                >
-                  {submitting ? "Processing..." : credentialMode === "direct" ? "Create Credentials Directly" : "Send Email Invite"}
-                </button>
-              </div>
-            </form>
+      <FluidModal
+        open={showCredentialsModal}
+        onClose={() => {
+          if (!submitting) setShowCredentialsModal(false);
+        }}
+        title="Client portal credentials"
+        subtitle={`Configure portal access for ${client.name}`}
+        maxWidthClass="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <button
+              type="button"
+              onClick={() => {
+                setCredentialMode("direct");
+                if (!credentialsForm.password) {
+                  setCredentialsForm((prev) => ({ ...prev, password: generateStrongPassword() }));
+                  setShowPassword(true);
+                }
+              }}
+              className={`min-h-9 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                credentialMode === "direct"
+                  ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] shadow-2xs"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+              }`}
+            >
+              <Key className="w-3.5 h-3.5" />
+              <span>Set Direct Password</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCredentialMode("invite")}
+              className={`min-h-9 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                credentialMode === "invite"
+                  ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-hairline)] shadow-2xs"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-transparent"
+              }`}
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Send Email Invite</span>
+            </button>
           </div>
+
+          <form onSubmit={handleCreateCredentials} className="space-y-4 text-sm">
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Rahul Sharma"
+                value={credentialsForm.name}
+                onChange={(e) => setCredentialsForm({ ...credentialsForm, name: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="e.g. rahul@client.com"
+                value={credentialsForm.email}
+                onChange={(e) => setCredentialsForm({ ...credentialsForm, email: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[var(--ink-secondary)] mb-1.5">
+                Portal Role
+              </label>
+              <select
+                value={credentialsForm.role}
+                onChange={(e) => setCredentialsForm({ ...credentialsForm, role: e.target.value as "client_admin" | "client_member" })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+              >
+                <option value="client_admin">Client Admin (Billing, Invoices, Keys, Fleet)</option>
+                <option value="client_member">Client Member (Viewer &amp; Support)</option>
+              </select>
+            </div>
+
+            {credentialMode === "direct" ? (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--ink-secondary)]">
+                    Direct Password *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCredentialsForm((prev) => ({ ...prev, password: generateStrongPassword() }));
+                      setShowPassword(true);
+                    }}
+                    className="text-[11px] text-[var(--accent-signal)] hover:underline flex items-center gap-1 font-medium cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Generate Strong Password</span>
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={credentialsForm.password}
+                    onChange={(e) => setCredentialsForm({ ...credentialsForm, password: e.target.value })}
+                    placeholder="e.g. RSL-8xK9!mQ2#vL"
+                    className="w-full pl-3 pr-10 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-signal)] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                  Credentials will be immediately available to copy and share upon creation.
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] rounded-xl text-xs text-[var(--ink-primary)] flex items-start gap-2">
+                <Mail className="w-4 h-4 mt-0.5 shrink-0 text-[var(--accent-signal)]" />
+                <p>
+                  An invitation will be sent to <strong>{credentialsForm.email || "the client email"}</strong> with a one-time setup link and temporary password.
+                </p>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowCredentialsModal(false)}
+                disabled={submitting}
+              >
+                Cancel
+              </ActionButton>
+              <ActionButton
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={submitting}
+                disabled={submitting}
+              >
+                {submitting ? "Processing..." : credentialMode === "direct" ? "Create Credentials" : "Send Email Invite"}
+              </ActionButton>
+            </div>
+          </form>
         </div>
-      )}
+      </FluidModal>
 
       {/* Edit Client Organization Modal */}
-      {showEditModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 max-h-[90dvh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800 mb-4">
-              <div className="flex items-center gap-2">
-                <Building className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Edit Organization Profile</h3>
-              </div>
-              <button
-                onClick={() => setShowEditModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
+      <FluidModal
+        open={showEditModal}
+        onClose={() => {
+          if (!submitting) setShowEditModal(false);
+        }}
+        title="Edit organization profile"
+        subtitle={client.name}
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleUpdateClient} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Organization Name *</label>
+              <input
+                type="text"
+                required
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Status</label>
+              <select
+                value={editFormData.status}
+                onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value as "active" | "inactive" | "suspended" })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
               >
-                <X className="w-5 h-5" />
-              </button>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Country *</label>
+              <select
+                value={editFormData.country}
+                onChange={(e) => {
+                  const selectedCountry = e.target.value;
+                  const cMeta = SUPPORTED_COUNTRIES.find((c) => c.code === selectedCountry);
+                  setEditFormData((prev) => ({
+                    ...prev,
+                    country: selectedCountry,
+                    currency: cMeta?.currency || prev.currency,
+                    state: selectedCountry === "IN" ? "Karnataka" : "",
+                  }));
+                }}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none font-medium transition-colors"
+              >
+                {SUPPORTED_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name} ({c.code})
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <form onSubmit={handleUpdateClient} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Organization Name *</label>
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Settlement Currency *</label>
+              <select
+                value={editFormData.currency}
+                onChange={(e) => setEditFormData({ ...editFormData, currency: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none font-medium transition-colors"
+              >
+                {SUPPORTED_CURRENCY_LIST.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} ({c.symbol}) – {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Billing Mode</label>
+              <select
+                value={editFormData.billingMode}
+                onChange={(e) => setEditFormData({ ...editFormData, billingMode: e.target.value as "gst" | "non_gst" })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              >
+                <option value="non_gst">Non-GST</option>
+                <option value="gst">GST (18%)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Tax Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                GSTIN {editFormData.billingMode === "gst" ? "*" : "(Optional)"}
+              </label>
+              <input
+                type="text"
+                maxLength={15}
+                value={editFormData.gstin}
+                onChange={(e) => {
+                  const val = e.target.value.toUpperCase();
+                  setEditFormData({ ...editFormData, gstin: val });
+                  if (val.length === 15) {
+                    const res = validateGstin(val, editFormData.state);
+                    setEditFormErrors((prev) => ({ ...prev, gstin: res.valid ? undefined : res.error }));
+                  } else {
+                    setEditFormErrors((prev) => ({ ...prev, gstin: undefined }));
+                  }
+                }}
+                placeholder="e.g. 29AAAAA0000A1Z5"
+                className={`w-full px-3 min-h-10 rounded-lg border bg-[var(--bg-surface)] text-xs font-mono uppercase text-[var(--ink-primary)] focus:outline-none transition-colors ${
+                  editFormErrors.gstin
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-[var(--border-hairline)] focus:border-[var(--accent-signal)]"
+                }`}
+              />
+              {editFormErrors.gstin && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{editFormErrors.gstin}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">PAN (Optional)</label>
+              <input
+                type="text"
+                maxLength={10}
+                value={editFormData.pan}
+                onChange={(e) => {
+                  const val = e.target.value.toUpperCase();
+                  setEditFormData({ ...editFormData, pan: val });
+                  if (val.length === 10) {
+                    const res = validatePan(val, editFormData.gstin);
+                    setEditFormErrors((prev) => ({ ...prev, pan: res.valid ? undefined : res.error }));
+                  } else {
+                    setEditFormErrors((prev) => ({ ...prev, pan: undefined }));
+                  }
+                }}
+                placeholder="e.g. AAAAA0000A"
+                className={`w-full px-3 min-h-10 rounded-lg border bg-[var(--bg-surface)] text-xs font-mono uppercase text-[var(--ink-primary)] focus:outline-none transition-colors ${
+                  editFormErrors.pan
+                    ? "border-rose-500 focus:border-rose-500"
+                    : "border-[var(--border-hairline)] focus:border-[var(--accent-signal)]"
+                }`}
+              />
+              {editFormErrors.pan && (
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{editFormErrors.pan}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Address Section */}
+          <div className="space-y-3 pt-3 border-t border-[var(--border-hairline)]">
+            <h4 className="font-semibold text-[var(--ink-primary)]">Registered Address</h4>
+
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">Address Line 1</label>
+              <input
+                type="text"
+                value={editFormData.addressLine1}
+                onChange={(e) => setEditFormData({ ...editFormData, addressLine1: e.target.value })}
+                placeholder="Street address, building, suite"
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">Address Line 2 (Optional)</label>
+              <input
+                type="text"
+                value={editFormData.addressLine2}
+                onChange={(e) => setEditFormData({ ...editFormData, addressLine2: e.target.value })}
+                placeholder="Apartment, suite, unit, building, floor"
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">State / Province</label>
+                {editFormData.country === "IN" ? (
+                  <select
+                    value={editFormData.state}
+                    onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  >
+                    {INDIAN_STATES.map((s) => (
+                      <option key={s.code} value={s.name}>
+                        {s.name} ({s.code})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
                   <input
                     type="text"
+                    value={editFormData.state}
+                    onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
+                    placeholder="State or Region"
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">City</label>
+                <input
+                  type="text"
+                  value={editFormData.city}
+                  onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
+                  placeholder="e.g. Bengaluru"
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                  {editFormData.country === "IN" ? "PIN Code (6 digits)" : "Postal Code"}
+                </label>
+                <input
+                  type="text"
+                  maxLength={editFormData.country === "IN" ? 6 : 12}
+                  value={editFormData.postalCode}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setEditFormData({ ...editFormData, postalCode: val });
+                    if (val.trim()) {
+                      const res = validatePincode(val, editFormData.country);
+                      setEditFormErrors((prev) => ({ ...prev, postalCode: res.valid ? undefined : res.error }));
+                    } else {
+                      setEditFormErrors((prev) => ({ ...prev, postalCode: undefined }));
+                    }
+                  }}
+                  placeholder={editFormData.country === "IN" ? "560001" : "Zip / Postal"}
+                  className={`w-full px-3 min-h-10 rounded-lg border bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:outline-none transition-colors ${
+                    editFormErrors.postalCode
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-[var(--border-hairline)] focus:border-[var(--accent-signal)]"
+                  }`}
+                />
+                {editFormErrors.postalCode && (
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{editFormErrors.postalCode}</p>
+                )}
+              </div>
+            </div>
+
+            {/* GitHub Repository Mapping */}
+            <div className="pt-3 border-t border-[var(--border-hairline)] space-y-3">
+              <div className="flex items-center gap-2 text-[var(--ink-primary)] font-semibold text-xs">
+                <GitBranch className="w-4 h-4 text-[var(--accent-signal)]" />
+                <span>GitHub Repository &amp; Changelog Sync</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[var(--ink-secondary)] mb-1 font-medium text-[11px]">
+                    Repository (owner/repo)
+                  </label>
+                  <input
+                    type="text"
+                    value={editFormData.githubRepo}
+                    onChange={(e) => setEditFormData({ ...editFormData, githubRepo: e.target.value.trim() })}
+                    placeholder="rapidshift/client-dashboard or owner/repo"
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[var(--ink-secondary)] mb-1 font-medium text-[11px]">
+                    Default Branch
+                  </label>
+                  <input
+                    type="text"
+                    value={editFormData.githubBranch}
+                    onChange={(e) => setEditFormData({ ...editFormData, githubBranch: e.target.value.trim() })}
+                    placeholder="main"
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-[var(--ink-muted)]">
+                Uses the organization GitHub token configured in Admin Settings to sync releases and conventional commits for the client portal.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowEditModal(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+            >
+              {submitting ? "Saving..." : "Save Changes"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
+
+      {/* Contract Creation & Tenure Edit Modal */}
+      <FluidModal
+        open={showContractModal}
+        onClose={() => {
+          if (!submitting) {
+            setShowContractModal(false);
+            setEditingContractId(null);
+          }
+        }}
+        title={editingContractId ? "Edit client contract & tenure" : "Configure client contract & tenure"}
+        subtitle={`Choose One-Time or select a Date Range to calculate contract tenure for ${client.name}.`}
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleCreateContract} className="space-y-4 text-xs">
+          {/* Step 1: One-Time vs Recurring Date-Range Toggle */}
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              1. Engagement Type *
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setContractForm((prev) => ({ ...prev, isOneTime: false }))}
+                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                  !contractForm.isOneTime
+                    ? "border-[var(--accent-signal)] bg-[var(--accent-signal-soft)]"
+                    : "border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[var(--ink-primary)]">Recurring / Date Range</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      !contractForm.isOneTime
+                        ? "border-[var(--accent-signal)] bg-[var(--accent-signal)]"
+                        : "border-[var(--border-strong)]"
+                    }`}
+                  >
+                    {!contractForm.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--ink-secondary)] mt-1">
+                  Select a Start &amp; End Date range to calculate tenure and billing cycles.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setContractForm((prev) => ({ ...prev, isOneTime: true }))}
+                className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                  contractForm.isOneTime
+                    ? "border-[var(--accent-signal)] bg-[var(--accent-signal-soft)]"
+                    : "border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[var(--ink-primary)]">One-Time Engagement</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                      contractForm.isOneTime
+                        ? "border-[var(--accent-signal)] bg-[var(--accent-signal)]"
+                        : "border-[var(--border-strong)]"
+                    }`}
+                  >
+                    {contractForm.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--ink-secondary)] mt-1">
+                  Single project or milestone delivery with one-time settlement.
+                </p>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              Contract Title / Scope Description *
+            </label>
+            <input
+              type="text"
+              required
+              value={contractForm.title}
+              onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
+          </div>
+
+          {/* Step 2: Date Range or Effective Date */}
+          {contractForm.isOneTime ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                  One-Time Contract Value ({client.currency || "INR"}) *
+                </label>
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  value={contractForm.amountMajor}
+                  onChange={(e) => setContractForm({ ...contractForm, amountMajor: e.target.value })}
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                  Effective / Engagement Date *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={contractForm.validFrom}
+                  onChange={(e) =>
+                    setContractForm({
+                      ...contractForm,
+                      validFrom: e.target.value,
+                      validTo: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-[var(--ink-secondary)] font-semibold">
+                  2. Select Contract Date Range *
+                </label>
+                <div className="flex items-center gap-1">
+                  {[
+                    { label: "+3M", months: 3 },
+                    { label: "+6M", months: 6 },
+                    { label: "+1Y", months: 12 },
+                    { label: "+2Y", months: 24 },
+                    { label: "+3Y", months: 36 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        setContractForm((prev) => ({
+                          ...prev,
+                          validTo: addTenurePresetToDate(prev.validFrom, preset.months),
+                        }))
+                      }
+                      className="px-2 py-1 rounded-md bg-[var(--bg-subtle)] hover:bg-[var(--accent-signal-soft)] text-[11px] font-mono font-semibold text-[var(--accent-signal)] border border-[var(--border-hairline)] transition-colors cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                    Start Date (Valid From) *
+                  </label>
+                  <input
+                    type="date"
                     required
-                    value={editFormData.name}
-                    onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    value={contractForm.validFrom}
+                    onChange={(e) => {
+                      const newStart = e.target.value;
+                      const startDay = newStart ? new Date(newStart).getDate() : 1;
+                      setContractForm((prev) => ({
+                        ...prev,
+                        validFrom: newStart,
+                        anchorDay: startDay >= 1 && startDay <= 28 ? startDay : prev.anchorDay,
+                      }));
+                    }}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Status</label>
-                  <select
-                    value={editFormData.status}
-                    onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="suspended">Suspended</option>
-                  </select>
+                  <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                    End Date (Valid To) *
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={contractForm.validTo}
+                    min={contractForm.validFrom}
+                    onChange={(e) => setContractForm({ ...contractForm, validTo: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Country *</label>
-                  <select
-                    value={editFormData.country}
-                    onChange={(e) => {
-                      const selectedCountry = e.target.value;
-                      const cMeta = SUPPORTED_COUNTRIES.find((c) => c.code === selectedCountry);
-                      setEditFormData((prev) => ({
-                        ...prev,
-                        country: selectedCountry,
-                        currency: cMeta?.currency || prev.currency,
-                        state: selectedCountry === "IN" ? "Karnataka" : "",
-                      }));
-                    }}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium"
-                  >
-                    {SUPPORTED_COUNTRIES.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name} ({c.code})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Settlement Currency *</label>
-                  <select
-                    value={editFormData.currency}
-                    onChange={(e) => setEditFormData({ ...editFormData, currency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium"
-                  >
-                    {SUPPORTED_CURRENCY_LIST.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.code} ({c.symbol}) – {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Billing Mode</label>
-                  <select
-                    value={editFormData.billingMode}
-                    onChange={(e) => setEditFormData({ ...editFormData, billingMode: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="non_gst">Non-GST</option>
-                    <option value="gst">GST (18%)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Tax Details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                    GSTIN {editFormData.billingMode === "gst" ? "*" : "(Optional)"}
+                  <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                    Value per Cycle ({client.currency || "INR"}) *
                   </label>
-                  <input
-                    type="text"
-                    maxLength={15}
-                    value={editFormData.gstin}
-                    onChange={(e) => {
-                      const val = e.target.value.toUpperCase();
-                      setEditFormData({ ...editFormData, gstin: val });
-                      if (val.length === 15) {
-                        const res = validateGstin(val, editFormData.state);
-                        setEditFormErrors((prev) => ({ ...prev, gstin: res.valid ? undefined : res.error }));
-                      } else {
-                        setEditFormErrors((prev) => ({ ...prev, gstin: undefined }));
-                      }
-                    }}
-                    placeholder="e.g. 29AAAAA0000A1Z5"
-                    className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-zinc-800 text-xs font-mono uppercase focus:ring-2 focus:outline-none ${
-                      editFormErrors.gstin
-                        ? "border-red-500 focus:ring-red-500"
-                        : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
-                    }`}
-                  />
-                  {editFormErrors.gstin && (
-                    <p className="text-[11px] text-red-500 mt-1">{editFormErrors.gstin}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">PAN (Optional)</label>
-                  <input
-                    type="text"
-                    maxLength={10}
-                    value={editFormData.pan}
-                    onChange={(e) => {
-                      const val = e.target.value.toUpperCase();
-                      setEditFormData({ ...editFormData, pan: val });
-                      if (val.length === 10) {
-                        const res = validatePan(val, editFormData.gstin);
-                        setEditFormErrors((prev) => ({ ...prev, pan: res.valid ? undefined : res.error }));
-                      } else {
-                        setEditFormErrors((prev) => ({ ...prev, pan: undefined }));
-                      }
-                    }}
-                    placeholder="e.g. AAAAA0000A"
-                    className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-zinc-800 text-xs font-mono uppercase focus:ring-2 focus:outline-none ${
-                      editFormErrors.pan
-                        ? "border-red-500 focus:ring-red-500"
-                        : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
-                    }`}
-                  />
-                  {editFormErrors.pan && (
-                    <p className="text-[11px] text-red-500 mt-1">{editFormErrors.pan}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Address Section */}
-              <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                <h4 className="font-semibold text-zinc-900 dark:text-white">Registered Address</h4>
-
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Address Line 1</label>
-                  <input
-                    type="text"
-                    value={editFormData.addressLine1}
-                    onChange={(e) => setEditFormData({ ...editFormData, addressLine1: e.target.value })}
-                    placeholder="Street address, building, suite"
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Address Line 2 (Optional)</label>
-                  <input
-                    type="text"
-                    value={editFormData.addressLine2}
-                    onChange={(e) => setEditFormData({ ...editFormData, addressLine2: e.target.value })}
-                    placeholder="Apartment, suite, unit, building, floor"
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">State / Province</label>
-                    {editFormData.country === "IN" ? (
-                      <select
-                        value={editFormData.state}
-                        onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      >
-                        {INDIAN_STATES.map((s) => (
-                          <option key={s.code} value={s.name}>
-                            {s.name} ({s.code})
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        type="text"
-                        value={editFormData.state}
-                        onChange={(e) => setEditFormData({ ...editFormData, state: e.target.value })}
-                        placeholder="State or Region"
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">City</label>
-                    <input
-                      type="text"
-                      value={editFormData.city}
-                      onChange={(e) => setEditFormData({ ...editFormData, city: e.target.value })}
-                      placeholder="e.g. Bengaluru"
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                      {editFormData.country === "IN" ? "PIN Code (6 digits)" : "Postal Code"}
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={editFormData.country === "IN" ? 6 : 12}
-                      value={editFormData.postalCode}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setEditFormData({ ...editFormData, postalCode: val });
-                        if (val.trim()) {
-                          const res = validatePincode(val, editFormData.country);
-                          setEditFormErrors((prev) => ({ ...prev, postalCode: res.valid ? undefined : res.error }));
-                        } else {
-                          setEditFormErrors((prev) => ({ ...prev, postalCode: undefined }));
-                        }
-                      }}
-                      placeholder={editFormData.country === "IN" ? "560001" : "Zip / Postal"}
-                      className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:outline-none ${
-                        editFormErrors.postalCode
-                          ? "border-red-500 focus:ring-red-500"
-                          : "border-zinc-300 dark:border-zinc-700 focus:ring-blue-500"
-                      }`}
-                    />
-                    {editFormErrors.postalCode && (
-                      <p className="text-[11px] text-red-500 mt-1">{editFormErrors.postalCode}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* GitHub Repository Mapping */}
-                <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
-                  <div className="flex items-center gap-2 text-zinc-900 dark:text-white font-semibold text-xs">
-                    <GitBranch className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    <span>GitHub Repository &amp; Changelog Sync</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="sm:col-span-2">
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium text-[11px]">
-                        Repository (owner/repo)
-                      </label>
-                      <input
-                        type="text"
-                        value={editFormData.githubRepo}
-                        onChange={(e) => setEditFormData({ ...editFormData, githubRepo: e.target.value.trim() })}
-                        placeholder="rapidshift/client-dashboard or owner/repo"
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-tech focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium text-[11px]">
-                        Default Branch
-                      </label>
-                      <input
-                        type="text"
-                        value={editFormData.githubBranch}
-                        onChange={(e) => setEditFormData({ ...editFormData, githubBranch: e.target.value.trim() })}
-                        placeholder="main"
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-tech focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    Uses the organization GitHub token configured in Admin Settings. Releases, tags, and conventional commits sync into clean feature/fix summaries for the client portal.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-semibold transition inline-flex items-center gap-2 cursor-pointer"
-                >
-                  {submitting ? (
-                    <>
-                      <IosSpinner size="xs" className="text-white" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    "Save Changes"
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Contract Creation & Tenure Edit Modal */}
-      {showContractModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-xl w-full p-6 space-y-4 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
-                <div>
-                  <h3 className="font-bold text-base text-zinc-900 dark:text-white">
-                    {editingContractId ? "Edit Client Contract & Tenure" : "Configure Client Contract & Tenure"}
-                  </h3>
-                  <p className="text-[11px] text-zinc-500">
-                    Choose One-Time or select a Date Range to automatically calculate contract tenure for {client.name}.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  setShowContractModal(false);
-                  setEditingContractId(null);
-                }}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateContract} className="space-y-4 text-xs">
-              {/* Step 1: One-Time vs Recurring Date-Range Toggle */}
-              <div>
-                <label className="block text-zinc-700 dark:text-zinc-300 mb-1.5 font-semibold">
-                  1. Engagement Type (One-Time vs. Date-Range Contract) *
-                </label>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setContractForm((prev) => ({ ...prev, isOneTime: false }))}
-                    className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                      !contractForm.isOneTime
-                        ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500/40"
-                        : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-zinc-900 dark:text-white">Recurring / Date Range</span>
-                      <span
-                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                          !contractForm.isOneTime ? "border-blue-600 bg-blue-600" : "border-zinc-400"
-                        }`}
-                      >
-                        {!contractForm.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 mt-1">
-                      Select a Start &amp; End Date range to auto-calculate tenure &amp; billing cycles.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setContractForm((prev) => ({ ...prev, isOneTime: true }))}
-                    className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                      contractForm.isOneTime
-                        ? "border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 ring-1 ring-blue-500/40"
-                        : "border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-zinc-900 dark:text-white">One-Time Engagement</span>
-                      <span
-                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                          contractForm.isOneTime ? "border-blue-600 bg-blue-600" : "border-zinc-400"
-                        }`}
-                      >
-                        {contractForm.isOneTime && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 mt-1">
-                      Single project or milestone delivery with one-time settlement.
-                    </p>
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                  Contract Title / Scope Description *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={contractForm.title}
-                  onChange={(e) => setContractForm({ ...contractForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              {/* Step 2: Date Range (if not One-Time) or Effective Date (if One-Time) */}
-              {contractForm.isOneTime ? (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                      One-Time Contract Value ({client.currency || "INR"}) *
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="1"
-                      value={contractForm.amountMajor}
-                      onChange={(e) => setContractForm({ ...contractForm, amountMajor: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none font-semibold"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                      Effective / Engagement Date *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={contractForm.validFrom}
-                      onChange={(e) =>
-                        setContractForm({
-                          ...contractForm,
-                          validFrom: e.target.value,
-                          validTo: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="block text-zinc-700 dark:text-zinc-300 font-semibold">
-                      2. Select Contract Date Range (Auto-Calculates Tenure) *
-                    </label>
-                    <div className="flex items-center gap-1">
-                      {[
-                        { label: "+3M", months: 3 },
-                        { label: "+6M", months: 6 },
-                        { label: "+1Y", months: 12 },
-                        { label: "+2Y", months: 24 },
-                        { label: "+3Y", months: 36 },
-                      ].map((preset) => (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() =>
-                            setContractForm((prev) => ({
-                              ...prev,
-                              validTo: addTenurePresetToDate(prev.validFrom, preset.months),
-                            }))
-                          }
-                          className="px-2 py-0.5 rounded bg-zinc-100 hover:bg-blue-50 hover:text-blue-600 dark:bg-zinc-800 dark:hover:bg-blue-950/50 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                        Start Date (Valid From) *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={contractForm.validFrom}
-                        onChange={(e) => {
-                          const newStart = e.target.value;
-                          const startDay = newStart ? new Date(newStart).getDate() : 1;
-                          setContractForm((prev) => ({
-                            ...prev,
-                            validFrom: newStart,
-                            anchorDay: startDay >= 1 && startDay <= 28 ? startDay : prev.anchorDay,
-                          }));
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                        End Date (Valid To) *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={contractForm.validTo}
-                        min={contractForm.validFrom}
-                        onChange={(e) => setContractForm({ ...contractForm, validTo: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                        Value per Cycle ({client.currency || "INR"}) *
-                      </label>
-                      <input
-                        type="number"
-                        required
-                        min="1"
-                        value={contractForm.amountMajor}
-                        onChange={(e) => setContractForm({ ...contractForm, amountMajor: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none font-semibold"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                        Billing Frequency
-                      </label>
-                      <select
-                        value={contractForm.billingCycle}
-                        onChange={(e) => setContractForm({ ...contractForm, billingCycle: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      >
-                        <option value="monthly">Monthly</option>
-                        <option value="quarterly">Quarterly</option>
-                        <option value="half_yearly">Half-Yearly</option>
-                        <option value="yearly">Annual (Yearly)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">
-                        Billing Anchor Day
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="31"
-                        value={contractForm.anchorDay}
-                        onChange={(e) =>
-                          setContractForm({ ...contractForm, anchorDay: Number(e.target.value || 1) })
-                        }
-                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Live Auto-Calculated Tenure & Valuation Summary Box */}
-              <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">
-                    Auto-Calculated Tenure &amp; Valuation Preview
-                  </span>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-blue-600 text-white">
-                    {liveModalTenure.tenureLabel}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
-                  <div>
-                    <div className="text-zinc-500">Effective Window</div>
-                    <div className="font-semibold text-zinc-900 dark:text-white">
-                      {liveModalTenure.dateRangeLabel}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-zinc-500">
-                      {contractForm.isOneTime ? "Settlement Mode" : "Billing Cycles in Tenure"}
-                    </div>
-                    <div className="font-semibold text-zinc-900 dark:text-white">
-                      {contractForm.isOneTime
-                        ? "Single Milestone (1x)"
-                        : `${liveModalTenure.totalCycles} ${liveModalTenure.cycleLabel} Cycles`}
-                    </div>
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <div className="text-zinc-500">Total Contract Value (TCV)</div>
-                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {formatCurrency(liveModalTenure.totalContractValueMinor)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-1">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={contractForm.activateImmediately}
-                    onChange={(e) =>
-                      setContractForm({ ...contractForm, activateImmediately: e.target.checked })
-                    }
-                    className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
-                  />
-                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                    Set as Active Contract immediately (syncs across all dashboards &amp; embeds)
-                  </span>
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowContractModal(false);
-                    setEditingContractId(null);
-                  }}
-                  className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition cursor-pointer"
-                >
-                  {submitting
-                    ? "Saving..."
-                    : editingContractId
-                      ? "Save Contract & Tenure"
-                      : "Create Contract"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Invoice Generation Modal */}
-      {showInvoiceModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Generate Client Invoice</h3>
-              </div>
-              <button
-                onClick={() => setShowInvoiceModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateInvoice} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Service Line Description *</label>
-                <input
-                  type="text"
-                  required
-                  value={invoiceForm.description}
-                  onChange={(e) => setInvoiceForm({ ...invoiceForm, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Invoice Amount ({client.currency || "INR"}) *</label>
                   <input
                     type="number"
                     required
                     min="1"
-                    value={invoiceForm.amountMajor}
-                    onChange={(e) => setInvoiceForm({ ...invoiceForm, amountMajor: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none font-semibold"
+                    value={contractForm.amountMajor}
+                    onChange={(e) => setContractForm({ ...contractForm, amountMajor: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
                   />
                 </div>
                 <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Payment Due Date *</label>
-                  <input
-                    type="date"
-                    required
-                    value={invoiceForm.dueDate}
-                    onChange={(e) => setInvoiceForm({ ...invoiceForm, dueDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Tax Mode</label>
+                  <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                    Billing Frequency
+                  </label>
                   <select
-                    value={invoiceForm.billingMode}
-                    onChange={(e) => setInvoiceForm({ ...invoiceForm, billingMode: e.target.value as any })}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    value={contractForm.billingCycle}
+                    onChange={(e) => setContractForm({ ...contractForm, billingCycle: e.target.value })}
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
                   >
-                    <option value="non_gst">Non-GST</option>
-                    <option value="gst">GST (18%)</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="half_yearly">Half-Yearly</option>
+                    <option value="yearly">Annual (Yearly)</option>
                   </select>
                 </div>
-                <div className="flex items-center pt-5">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={invoiceForm.issueImmediately}
-                      onChange={(e) => setInvoiceForm({ ...invoiceForm, issueImmediately: e.target.checked })}
-                      className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="font-medium text-zinc-700 dark:text-zinc-300">Issue immediately to client</span>
+                <div>
+                  <label className="block text-[var(--ink-secondary)] mb-1.5 font-medium">
+                    Billing Anchor Day
                   </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    value={contractForm.anchorDay}
+                    onChange={(e) =>
+                      setContractForm({ ...contractForm, anchorDay: Number(e.target.value || 1) })
+                    }
+                    className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+                  />
                 </div>
               </div>
+            </div>
+          )}
 
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowInvoiceModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition"
-                >
-                  {submitting ? "Generating..." : "Generate Invoice"}
-                </button>
+          {/* Live Auto-Calculated Tenure & Valuation Summary Box */}
+          <div className="p-3.5 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--border-hairline)] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                Auto-Calculated Tenure &amp; Valuation
+              </span>
+              <StatusPill tone="info">{liveModalTenure.tenureLabel}</StatusPill>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+              <div>
+                <div className="text-[var(--ink-muted)]">Effective Window</div>
+                <div className="font-mono tabular-nums font-semibold text-[var(--ink-primary)]">
+                  {liveModalTenure.dateRangeLabel}
+                </div>
               </div>
-            </form>
+              <div>
+                <div className="text-[var(--ink-muted)]">
+                  {contractForm.isOneTime ? "Settlement Mode" : "Billing Cycles"}
+                </div>
+                <div className="font-semibold text-[var(--ink-primary)]">
+                  {contractForm.isOneTime
+                    ? "Single Milestone (1x)"
+                    : `${liveModalTenure.totalCycles} ${liveModalTenure.cycleLabel} Cycles`}
+                </div>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <div className="text-[var(--ink-muted)]">Total Contract Value</div>
+                <div className="font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  {formatCurrency(liveModalTenure.totalContractValueMinor)}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div className="flex items-center justify-between pt-1">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={contractForm.activateImmediately}
+                onChange={(e) =>
+                  setContractForm({ ...contractForm, activateImmediately: e.target.checked })
+                }
+                className="rounded border-[var(--border-strong)] text-[var(--accent-signal)]"
+              />
+              <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                Set as Active Contract immediately (syncs across dashboards &amp; embeds)
+              </span>
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setShowContractModal(false);
+                setEditingContractId(null);
+              }}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+            >
+              {submitting
+                ? "Saving..."
+                : editingContractId
+                  ? "Save Contract & Tenure"
+                  : "Create Contract"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
+
+      {/* Invoice Generation Modal */}
+      <FluidModal
+        open={showInvoiceModal}
+        onClose={() => {
+          if (!submitting) setShowInvoiceModal(false);
+        }}
+        title="Generate client invoice"
+        subtitle={client.name}
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleCreateInvoice} className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              Service Line Description *
+            </label>
+            <input
+              type="text"
+              required
+              value={invoiceForm.description}
+              onChange={(e) => setInvoiceForm({ ...invoiceForm, description: e.target.value })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                Invoice Amount ({client.currency || "INR"}) *
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={invoiceForm.amountMajor}
+                onChange={(e) => setInvoiceForm({ ...invoiceForm, amountMajor: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums font-semibold text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                Payment Due Date *
+              </label>
+              <input
+                type="date"
+                required
+                value={invoiceForm.dueDate}
+                onChange={(e) => setInvoiceForm({ ...invoiceForm, dueDate: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Tax Mode</label>
+              <select
+                value={invoiceForm.billingMode}
+                onChange={(e) => setInvoiceForm({ ...invoiceForm, billingMode: e.target.value as "gst" | "non_gst" })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              >
+                <option value="non_gst">Non-GST</option>
+                <option value="gst">GST (18%)</option>
+              </select>
+            </div>
+            <div className="flex items-center sm:pt-5">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={invoiceForm.issueImmediately}
+                  onChange={(e) => setInvoiceForm({ ...invoiceForm, issueImmediately: e.target.checked })}
+                  className="rounded border-[var(--border-strong)] text-[var(--accent-signal)]"
+                />
+                <span className="font-medium text-[var(--ink-secondary)]">Issue immediately to client</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowInvoiceModal(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+            >
+              {submitting ? "Generating..." : "Generate Invoice"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
 
       {/* API Key Modal */}
-      {showApiKeyModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Generate Client API Key</h3>
-              </div>
-              <button
-                onClick={() => setShowApiKeyModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleGenerateApiKey} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Key Description / Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={apiKeyForm.name}
-                  onChange={(e) => setApiKeyForm({ ...apiKeyForm, name: e.target.value })}
-                  placeholder="e.g. Next.js Edge Middleware"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Key Type</label>
-                <select
-                  value={apiKeyForm.type}
-                  onChange={(e) => setApiKeyForm({ ...apiKeyForm, type: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                >
-                  <option value="secret">Secret Key (rsk_live_...) — Backend / Proxy only</option>
-                  <option value="publishable">Publishable Key (rpk_live_...) — Browser embed</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1.5 font-medium">Scopes</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {["access:read", "billing:read", "contracts:read", "fleet:read", "monitoring:read", "support:read", "analytics:read"].map((scope) => (
-                    <label key={scope} className="flex items-center gap-2 p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={apiKeyForm.scopes.includes(scope)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setApiKeyForm({ ...apiKeyForm, scopes: [...apiKeyForm.scopes, scope] });
-                          } else {
-                            setApiKeyForm({ ...apiKeyForm, scopes: apiKeyForm.scopes.filter((s) => s !== scope) });
-                          }
-                        }}
-                        className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      <span className="font-mono text-[11px]">{scope}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowApiKeyModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition"
-                >
-                  {submitting ? "Generating..." : "Generate Key"}
-                </button>
-              </div>
-            </form>
+      <FluidModal
+        open={showApiKeyModal}
+        onClose={() => {
+          if (!submitting) setShowApiKeyModal(false);
+        }}
+        title="Generate client API key"
+        subtitle={client.name}
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleGenerateApiKey} className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              Key Description / Name *
+            </label>
+            <input
+              type="text"
+              required
+              value={apiKeyForm.name}
+              onChange={(e) => setApiKeyForm({ ...apiKeyForm, name: e.target.value })}
+              placeholder="e.g. Next.js Edge Middleware"
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Key Type</label>
+            <select
+              value={apiKeyForm.type}
+              onChange={(e) => setApiKeyForm({ ...apiKeyForm, type: e.target.value as "secret" | "publishable" })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            >
+              <option value="secret">Secret Key (rsk_live_...) — Backend / Proxy only</option>
+              <option value="publishable">Publishable Key (rpk_live_...) — Browser embed</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Scopes</label>
+            <div className="grid grid-cols-2 gap-2">
+              {["access:read", "billing:read", "contracts:read", "fleet:read", "monitoring:read", "support:read", "analytics:read"].map((scope) => (
+                <label
+                  key={scope}
+                  className="flex items-center gap-2 p-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={apiKeyForm.scopes.includes(scope)}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setApiKeyForm({ ...apiKeyForm, scopes: [...apiKeyForm.scopes, scope] });
+                      } else {
+                        setApiKeyForm({ ...apiKeyForm, scopes: apiKeyForm.scopes.filter((s) => s !== scope) });
+                      }
+                    }}
+                    className="rounded border-[var(--border-strong)] text-[var(--accent-signal)]"
+                  />
+                  <span className="font-mono text-[11px] text-[var(--ink-primary)]">{scope}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowApiKeyModal(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+            >
+              {submitting ? "Generating..." : "Generate Key"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
 
       {/* Domain Monitoring Modal */}
-      {showDomainModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Enroll Monitored Domain</h3>
-              </div>
-              <button
-                onClick={() => setShowDomainModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateDomain} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Service / App Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={domainForm.name}
-                  onChange={(e) => setDomainForm({ ...domainForm, name: e.target.value })}
-                  placeholder="e.g. Production Web App"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Hostname (FQDN) *</label>
-                <input
-                  type="text"
-                  required
-                  value={domainForm.hostname}
-                  onChange={(e) => setDomainForm({ ...domainForm, hostname: e.target.value })}
-                  placeholder="e.g. app.clientdomain.com"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Port</label>
-                <input
-                  type="number"
-                  value={domainForm.port}
-                  onChange={(e) => setDomainForm({ ...domainForm, port: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowDomainModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition"
-                >
-                  {submitting ? "Enrolling..." : "Enroll Domain"}
-                </button>
-              </div>
-            </form>
+      <FluidModal
+        open={showDomainModal}
+        onClose={() => {
+          if (!submitting) setShowDomainModal(false);
+        }}
+        title="Enroll monitored domain"
+        subtitle={client.name}
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleCreateDomain} className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              Service / App Name *
+            </label>
+            <input
+              type="text"
+              required
+              value={domainForm.name}
+              onChange={(e) => setDomainForm({ ...domainForm, name: e.target.value })}
+              placeholder="e.g. Production Web App"
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+              Hostname (FQDN) *
+            </label>
+            <input
+              type="text"
+              required
+              value={domainForm.hostname}
+              onChange={(e) => setDomainForm({ ...domainForm, hostname: e.target.value })}
+              placeholder="e.g. app.clientdomain.com"
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">Port</label>
+            <input
+              type="number"
+              value={domainForm.port}
+              onChange={(e) => setDomainForm({ ...domainForm, port: e.target.value })}
+              className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--border-hairline)]">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={() => setShowDomainModal(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </ActionButton>
+            <ActionButton
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={submitting}
+              disabled={submitting}
+            >
+              {submitting ? "Enrolling..." : "Enroll Domain"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
 
       {/* Access Gate Override Modal */}
-      {showOverrideModal && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">Configure Access Gate</h3>
-              </div>
-              <button
-                onClick={() => setShowOverrideModal(false)}
-                className="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      <FluidModal
+        open={showOverrideModal}
+        onClose={() => {
+          if (!submitting) setShowOverrideModal(false);
+        }}
+        title="Configure access gate"
+        subtitle={client.name}
+        maxWidthClass="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="p-3.5 bg-[var(--bg-subtle)]/70 rounded-xl border border-[var(--border-hairline)] space-y-2 text-xs">
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-[var(--ink-secondary)]">Current Evaluated State</span>
+              <StatusPill tone={currentEntitlement?.allowed ? "success" : "danger"}>
+                {formatLabel(currentEntitlement?.status || "Active")}
+              </StatusPill>
             </div>
-
-            <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl border border-zinc-200 dark:border-zinc-700/60 space-y-2 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-zinc-500">Current Evaluated State:</span>
-                <span className="font-bold capitalize">{currentEntitlement?.status || "Active"}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-zinc-500">Access Permitted:</span>
-                <span className={`font-semibold ${currentEntitlement?.allowed ? "text-emerald-600" : "text-red-600"}`}>
-                  {currentEntitlement?.allowed ? "Allowed (Pass Issued)" : "Blocked (Redirects to payment-due)"}
+            <div className="flex justify-between items-center gap-2">
+              <span className="text-[var(--ink-secondary)]">Access Permitted</span>
+              <span className={`font-semibold ${currentEntitlement?.allowed ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                {currentEntitlement?.allowed ? "Allowed (Pass Issued)" : "Blocked (Redirects to payment-due)"}
+              </span>
+            </div>
+            {currentEntitlement?.manualOverride && (
+              <div className="flex justify-between items-center pt-2 border-t border-[var(--border-hairline)]">
+                <span className="text-[var(--accent-signal)] font-semibold">Active Manual Override</span>
+                <span className="font-mono text-[var(--accent-signal)] font-bold">
+                  {currentEntitlement.manualOverride.mode.toUpperCase()}
                 </span>
               </div>
-              {currentEntitlement?.manualOverride && (
-                <div className="flex justify-between items-center pt-1 border-t border-zinc-200 dark:border-zinc-700">
-                  <span className="text-blue-600 font-semibold">Active Manual Override:</span>
-                  <span className="font-mono text-blue-600 font-bold uppercase">{currentEntitlement.manualOverride.mode}</span>
-                </div>
-              )}
+            )}
+          </div>
+
+          <form onSubmit={handleSetOverride} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                Override Mode *
+              </label>
+              <select
+                value={overrideForm.mode}
+                onChange={(e) => setOverrideForm({ ...overrideForm, mode: e.target.value as "allow" | "block" | "maintenance" })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              >
+                <option value="allow">ALLOW — Force pass (grace period / VIP client)</option>
+                <option value="block">BLOCK — Force block immediate access</option>
+                <option value="maintenance">MAINTENANCE — Display maintenance notice</option>
+              </select>
             </div>
 
-            <form onSubmit={handleSetOverride} className="space-y-3.5 text-xs">
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Override Mode *</label>
-                <select
-                  value={overrideForm.mode}
-                  onChange={(e) => setOverrideForm({ ...overrideForm, mode: e.target.value as any })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                Override Note / Reason
+              </label>
+              <input
+                type="text"
+                value={overrideForm.note}
+                onChange={(e) => setOverrideForm({ ...overrideForm, note: e.target.value })}
+                placeholder="e.g. Extended payment terms approved until Friday"
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[var(--ink-secondary)] mb-1.5 font-semibold">
+                Valid Until (Optional)
+              </label>
+              <input
+                type="datetime-local"
+                value={overrideForm.validUntil}
+                onChange={(e) => setOverrideForm({ ...overrideForm, validUntil: e.target.value })}
+                className="w-full px-3 min-h-10 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-mono tabular-nums text-[var(--ink-primary)] focus:border-[var(--accent-signal)] focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[var(--border-hairline)]">
+              {currentEntitlement?.manualOverride ? (
+                <ActionButton
+                  variant="danger"
+                  size="sm"
+                  onClick={handleClearOverride}
+                  disabled={submitting}
                 >
-                  <option value="allow">ALLOW — Force pass (grace period / VIP client)</option>
-                  <option value="block">BLOCK — Force block immediate access</option>
-                  <option value="maintenance">MAINTENANCE — Display maintenance notice</option>
-                </select>
-              </div>
+                  Clear Override
+                </ActionButton>
+              ) : (
+                <div />
+              )}
 
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Override Note / Reason</label>
-                <input
-                  type="text"
-                  value={overrideForm.note}
-                  onChange={(e) => setOverrideForm({ ...overrideForm, note: e.target.value })}
-                  placeholder="e.g. Extended payment terms approved until Friday"
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowOverrideModal(false)}
+                  disabled={submitting}
+                >
+                  Cancel
+                </ActionButton>
+                <ActionButton
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  loading={submitting}
+                  disabled={submitting}
+                >
+                  {submitting ? "Saving..." : "Apply Override"}
+                </ActionButton>
               </div>
-
-              <div>
-                <label className="block text-zinc-600 dark:text-zinc-400 mb-1 font-medium">Valid Until (Optional)</label>
-                <input
-                  type="datetime-local"
-                  value={overrideForm.validUntil}
-                  onChange={(e) => setOverrideForm({ ...overrideForm, validUntil: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                {currentEntitlement?.manualOverride ? (
-                  <button
-                    type="button"
-                    onClick={handleClearOverride}
-                    disabled={submitting}
-                    className="text-red-600 hover:text-red-700 text-xs font-semibold cursor-pointer"
-                  >
-                    Clear Override
-                  </button>
-                ) : (
-                  <div />
-                )}
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowOverrideModal(false)}
-                    className="px-3.5 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition"
-                  >
-                    {submitting ? "Saving..." : "Apply Override"}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
-      )}
+      </FluidModal>
     </div>
   );
 }

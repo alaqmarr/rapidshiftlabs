@@ -9,8 +9,6 @@ import {
   CheckCircle2,
   RefreshCw,
   LifeBuoy,
-  Receipt,
-  Building2,
   Clock,
   ArrowRight,
 } from "lucide-react";
@@ -69,8 +67,8 @@ function PaymentRequiredContent() {
       }
       subtitle={
         isRestrictedOnly
-          ? `Public customer-facing routes for ${clientName} remain 100% online, but administrative routes (/admin) are restricted until overdue receivables are cleared.`
-          : `Access to ${clientName} is currently gated by the RapidShift Entitlement Engine due to an overdue invoice balance (${daysOverdue}+ days past due).`
+          ? `Public customer-facing routes for ${clientName} remain online, while administrative routes (/admin) are restricted until overdue receivables are cleared.`
+          : `Access to ${clientName} is paused by the RapidShift Entitlement Engine due to an overdue invoice (${daysOverdue}+ days past due).`
       }
       icon={isRestrictedOnly ? ShieldAlert : Lock}
       metrics={[
@@ -117,87 +115,84 @@ function PaymentRequiredContent() {
       ]}
     >
       <div className="space-y-4">
-        {/* 3-Stage Tiered Access Gate Progression Visual */}
-        <div className="p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-mono text-zinc-400 dark:text-zinc-500">
-              RapidShift 3-Stage Tiered Entitlement Policy
+        {/* 3-Stage Tiered Access Gate Progression */}
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-mono text-[var(--ink-secondary)]">
+              3-Stage Tiered Entitlement Policy
             </span>
             <span className="font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Instant Unlock (&lt;5s) on Settlement
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>Instant unlock (&lt;5s) on settlement</span>
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl border bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800">
-              <div className="font-mono text-[10px] text-blue-500 font-bold">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] text-xs">
+            <div className="p-3.5 bg-[var(--bg-surface)] min-w-0">
+              <div className="font-mono text-[11px] text-[var(--accent-signal)] font-semibold">
                 Stage 1 — Days 1–3
               </div>
-              <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
+              <div className="font-semibold text-[var(--ink-primary)] mt-0.5">
                 Grace Period Banner
               </div>
-              <div className="text-[11px] text-zinc-500 mt-0.5">
-                100% app &amp; admin access allowed with subtle settlement notice.
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1 leading-relaxed">
+                Full app and admin access allowed with a settlement notice.
               </div>
             </div>
 
             <div
-              className={`p-3 rounded-xl border ${
-                isRestrictedOnly
-                  ? "bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/30"
-                  : "bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800"
+              className={`p-3.5 min-w-0 ${
+                isRestrictedOnly ? "bg-amber-50/70 dark:bg-amber-950/30" : "bg-[var(--bg-surface)]"
               }`}
             >
-              <div className="font-mono text-[10px] text-amber-500 font-bold">
+              <div className="font-mono text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
                 Stage 2 — Days 4–7
               </div>
-              <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
+              <div className="font-semibold text-[var(--ink-primary)] mt-0.5">
                 Admin Restricted Mode
               </div>
-              <div className="text-[11px] text-zinc-500 mt-0.5">
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1 leading-relaxed">
                 Public traffic stays live; `/admin` routes redirect to settlement.
               </div>
             </div>
 
             <div
-              className={`p-3 rounded-xl border ${
-                !isRestrictedOnly
-                  ? "bg-rose-500/10 border-rose-500/40 ring-1 ring-rose-500/30"
-                  : "bg-white/70 dark:bg-zinc-900/60 border-zinc-200/70 dark:border-zinc-800"
+              className={`p-3.5 min-w-0 ${
+                !isRestrictedOnly ? "bg-rose-50/70 dark:bg-rose-950/30" : "bg-[var(--bg-surface)]"
               }`}
             >
-              <div className="font-mono text-[10px] text-rose-500 font-bold">
+              <div className="font-mono text-[11px] text-rose-600 dark:text-rose-400 font-semibold">
                 Stage 3 — Day 8+
               </div>
-              <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
+              <div className="font-semibold text-[var(--ink-primary)] mt-0.5">
                 Strict Access Gate Lock
               </div>
-              <div className="text-[11px] text-zinc-500 mt-0.5">
-                All application routes paused until overdue invoice is cleared.
+              <div className="text-[11px] text-[var(--ink-muted)] mt-1 leading-relaxed">
+                Application routes paused until the overdue invoice is settled.
               </div>
             </div>
           </div>
         </div>
 
         {/* Fast Restoration Steps */}
-        <div className="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="space-y-1">
-            <div className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-500" />
-              <span>How to restore full access immediately:</span>
+        <div className="p-4 rounded-xl bg-[var(--accent-signal-soft)] border border-[var(--accent-signal)]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="space-y-1 min-w-0">
+            <div className="font-semibold text-[var(--ink-primary)] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+              <span>Restore full access immediately</span>
             </div>
-            <p className="text-zinc-600 dark:text-zinc-400">
+            <p className="text-[var(--ink-secondary)] leading-relaxed">
               Sign in to the{" "}
-              <a href="/portal/billing" className="text-blue-600 dark:text-blue-400 font-semibold underline">
+              <a href="/portal/billing" className="text-[var(--accent-signal)] font-semibold underline">
                 Client Billing Portal
               </a>{" "}
-              to download your GST/Commercial invoice PDF and submit your UPI/NEFT/RTGS/Wire reference.
+              to download your invoice PDF and submit your UPI, NEFT, RTGS, or wire reference.
             </p>
           </div>
           {returnUrl && returnUrl !== "/portal" && (
             <a
               href={returnUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 font-semibold text-zinc-800 dark:text-zinc-200 hover:border-blue-500/40 shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 min-h-9 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] font-semibold text-[var(--ink-primary)] hover:border-[var(--accent-signal)] transition-colors shrink-0"
             >
               <span>Return to App</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -206,7 +201,7 @@ function PaymentRequiredContent() {
         </div>
 
         {verifyMessage && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             {verifyMessage}
           </div>
         )}
@@ -217,7 +212,7 @@ function PaymentRequiredContent() {
 
 export default function PaymentRequiredPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-zinc-950" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[var(--bg-canvas)]" />}>
       <PaymentRequiredContent />
     </Suspense>
   );

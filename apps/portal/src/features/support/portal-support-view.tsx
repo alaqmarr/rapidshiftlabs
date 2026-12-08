@@ -2,18 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import {
-  LifeBuoy,
-  Clock,
   Send,
   AlertTriangle,
   CheckCircle2,
   Flame,
   PlusCircle,
-  Headphones,
   MessageSquare,
   Star,
-  ShieldCheck,
-  X,
   Search,
   User,
   Terminal,
@@ -22,6 +17,12 @@ import {
 import { useAlert } from "@/components/ui/alert-popup";
 import { IosSpinner } from "@/components/ui/ios-spinner";
 import type { SerializedTicket } from "./admin-support-view";
+import {
+  PageHeader,
+  StatusPill,
+  ActionButton,
+  FluidModal,
+} from "@/components/ui/rsl-kit";
 
 export interface IncidentItem {
   id: string;
@@ -92,7 +93,6 @@ export function PortalSupportView({
   clientId,
   clientName,
   userEmail,
-  userRole,
   initialTickets = [],
   incidents = [],
 }: PortalSupportViewProps) {
@@ -105,7 +105,6 @@ export function PortalSupportView({
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Split-pane active ticket
   const [activeTicket, setActiveTicket] = useState<SerializedTicket | null>(
     () => initialTickets[0] ?? null
   );
@@ -114,12 +113,10 @@ export function PortalSupportView({
   const [replyText, setReplyText] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
 
-  // Self-service escalation modal with reason prompt
   const [showEscalateModal, setShowEscalateModal] = useState(false);
   const [escalationReason, setEscalationReason] = useState("");
   const [escalating, setEscalating] = useState(false);
 
-  // CSAT state
   const [csatRating, setCsatRating] = useState<number>(5);
   const [csatFeedback, setCsatFeedback] = useState<string>("");
   const [submittingCsat, setSubmittingCsat] = useState(false);
@@ -198,7 +195,7 @@ export function PortalSupportView({
                   (payload.authorType === "admin"
                     ? "staff"
                     : payload.authorType) ||
-                  "client") as any,
+                  "client") as TicketMessageItem["senderType"],
                 body: payload.body,
                 isInternal: Boolean(payload.isInternal),
                 createdAt: payload.createdAt || Date.now(),
@@ -230,7 +227,6 @@ export function PortalSupportView({
 
   const activeTicketId = activeTicket?.id;
 
-  // Fetch messages when activeTicket changes
   useEffect(() => {
     if (!activeTicketId) {
       const clearId = setTimeout(() => setMessages([]), 0);
@@ -262,7 +258,7 @@ export function PortalSupportView({
                 (m.authorType === "admin" ? "RapidShift Support" : userEmail),
               senderType: (m.senderType ||
                 (m.authorType === "admin" ? "staff" : m.authorType) ||
-                "client") as any,
+                "client") as TicketMessageItem["senderType"],
               body: m.body,
               isInternal: Boolean(m.isInternal),
               createdAt: m.createdAt || Date.now(),
@@ -338,11 +334,9 @@ export function PortalSupportView({
         "Message Sent",
         "Your response has been added to the live ticket thread."
       );
-    } catch (err: any) {
-      showError(
-        "Reply Failed",
-        err.message || "Could not deliver your reply."
-      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not deliver your reply.";
+      showError("Reply Failed", msg);
     } finally {
       setSendingReply(false);
     }
@@ -369,8 +363,8 @@ export function PortalSupportView({
       const nextTier = activeTicket.level === "L1" ? "L2" : "L3";
       const updated = {
         ...activeTicket,
-        level: nextTier as any,
-        status: "escalated" as any,
+        level: nextTier as SerializedTicket["level"],
+        status: "escalated" as SerializedTicket["status"],
       };
       setTickets((prev) =>
         prev.map((t) => (t.id === activeTicket.id ? updated : t))
@@ -380,15 +374,11 @@ export function PortalSupportView({
       setEscalationReason("");
       showSuccess(
         `Escalated to ${nextTier}`,
-        `Ticket ${activeTicket.number} escalated to Tier ${nextTier.slice(
-          1
-        )} engineering lead.`
+        `Ticket ${activeTicket.number} escalated to Tier ${nextTier.slice(1)} engineering lead.`
       );
-    } catch (err: any) {
-      showError(
-        "Escalation Failed",
-        err.message || "Failed to escalate ticket."
-      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to escalate ticket.";
+      showError("Escalation Failed", msg);
     } finally {
       setEscalating(false);
     }
@@ -422,11 +412,9 @@ export function PortalSupportView({
         "Feedback Recorded",
         "Thank you for rating our support engineering team!"
       );
-    } catch (err: any) {
-      showError(
-        "Submission Failed",
-        err.message || "Could not record feedback."
-      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not record feedback.";
+      showError("Submission Failed", msg);
     } finally {
       setSubmittingCsat(false);
     }
@@ -499,7 +487,7 @@ export function PortalSupportView({
         "Support Ticket Raised",
         `Ticket ${created.number} has been logged. Our 24×7 operations team is on it.`,
         [
-          { label: "Ticket Number", value: created.number },
+          { label: "Ticket Number", value: created.number, isMonospace: true },
           { label: "Priority", value: created.priority },
           {
             label: "SLA Target",
@@ -507,104 +495,85 @@ export function PortalSupportView({
           },
         ]
       );
-    } catch (err: any) {
-      showError(
-        "Ticket Submission Failed",
-        err.message || "Failed to submit ticket."
-      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to submit ticket.";
+      showError("Ticket Submission Failed", msg);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const getPriorityBadge = (p: string) => {
+  const getPriorityTone = (p: string) => {
     switch (p) {
       case "P1":
-        return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800";
+        return "danger" as const;
       case "P2":
-        return "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800";
+        return "warning" as const;
       case "P3":
-        return "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800";
+        return "info" as const;
       default:
-        return "bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700";
+        return "neutral" as const;
     }
   };
 
   return (
-    <div className="space-y-4">
-      {/* Compact Header & SLA Guarantee Banner */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="steel-pill inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800">
-                <Headphones className="w-3.5 h-3.5" />
-                <span>24×7 Dedicated Technical SLA Desk</span>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-tech font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400">
-                <ShieldCheck className="w-3 h-3" />
-                99.9% SLA Response Guarantee
-              </span>
+    <div className="space-y-5">
+      <PageHeader
+        title={
+          <span title={`Technical Support & SLA — ${clientName}`}>
+            Technical Support &amp; SLA
+          </span>
+        }
+        meta={<StatusPill tone="success">99.9% SLA Guarantee</StatusPill>}
+        subtitle={
+          <span>
+            24×7 dedicated engineering desk for{" "}
+            <strong title={clientName} className="text-[var(--ink-primary)]">
+              {clientName}
+            </strong>
+            .
+          </span>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-mono tabular-nums">
+              <StatusPill tone="danger">P1: 15m</StatusPill>
+              <StatusPill tone="warning">P2: 1h</StatusPill>
+              <StatusPill tone="info">P3: 4h</StatusPill>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold font-steel text-zinc-900 dark:text-white">
-              Technical Support &amp; SLA Command Center / {clientName}
-            </h1>
+            <ActionButton variant="primary" size="sm" onClick={() => setShowCreateModal(true)}>
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Raise support ticket</span>
+            </ActionButton>
           </div>
+        }
+      />
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* SLA Response Time Indicator Pills */}
-            <div className="hidden xl:flex items-center gap-2 text-[11px] font-tech">
-              <span className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold">
-                P1 Critical: 15m
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold">
-                P2 High: 1h
-              </span>
-              <span className="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold">
-                P3 Normal: 4h
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span className="font-tech font-bold">Raise Support Ticket</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Active Automated Incidents Alert if any */}
-        {incidents.length > 0 && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-rose-800 dark:text-rose-300 font-medium">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>
-                <strong>Active Monitor Alert:</strong> {incidents[0].summary}
-              </span>
-            </div>
-            <span className="font-tech text-[11px] text-rose-600">
-              {incidents[0].status}
+      {incidents.length > 0 && (
+        <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-rose-800 dark:text-rose-300 font-medium min-w-0">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span className="truncate">
+              <strong>Active monitor alert:</strong> {incidents[0].summary}
             </span>
           </div>
-        )}
-      </section>
+          <StatusPill tone="danger">{incidents[0].status}</StatusPill>
+        </div>
+      )}
 
-      {/* True Independent-Scroll Split-Pane Workspace */}
+      {/* Split-Pane Workspace */}
       <div className="lg:h-[calc(100dvh-14.5rem)] lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* LEFT PANE: Independent-Scroll Ticket List & Priority/Status Filters */}
-        <div className="lg:col-span-5 xl:col-span-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col h-full overflow-hidden scroll-contain">
-          <div className="p-3.5 border-b border-zinc-200 dark:border-zinc-800 space-y-2.5 shrink-0 bg-zinc-50/50 dark:bg-zinc-900">
+        {/* Left Pane: Ticket List & Filters */}
+        <div className="lg:col-span-5 xl:col-span-4 rsl-surface-card flex flex-col h-full overflow-hidden scroll-contain">
+          <div className="p-3.5 border-b border-[var(--border-hairline)] space-y-2.5 shrink-0 bg-[var(--bg-subtle)]/40">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tickets by #number or subject..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-tech"
+                className="w-full pl-8 pr-3 py-1.5 min-h-9 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)] font-mono"
               />
             </div>
 
@@ -612,7 +581,7 @@ export function PortalSupportView({
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 font-tech"
+                className="px-2.5 min-h-8 text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
               >
                 <option value="all">Priority: All</option>
                 <option value="P1">P1 Critical (15m)</option>
@@ -624,7 +593,7 @@ export function PortalSupportView({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 font-tech"
+                className="px-2.5 min-h-8 text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] font-mono"
               >
                 <option value="all">Status: All</option>
                 <option value="open">Open</option>
@@ -635,14 +604,14 @@ export function PortalSupportView({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800/80">
+          <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-hairline)]">
             {filteredTickets.length === 0 ? (
               <div className="p-10 text-center space-y-2.5">
                 <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
-                <div className="text-xs font-bold text-zinc-900 dark:text-white">
+                <div className="text-xs font-bold text-[var(--ink-primary)]">
                   No Tickets Found
                 </div>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-xs text-[var(--ink-secondary)]">
                   No support tickets match your filter criteria.
                 </p>
               </div>
@@ -653,48 +622,42 @@ export function PortalSupportView({
                   <div
                     key={t.id}
                     onClick={() => setActiveTicket(t)}
-                    className={`p-3.5 transition cursor-pointer border-l-4 ${
+                    className={`p-3.5 transition-colors cursor-pointer border-l-4 ${
                       isSelected
-                        ? "bg-blue-50/70 dark:bg-blue-950/30 border-l-blue-600"
-                        : "border-l-transparent hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                        ? "bg-[var(--accent-signal-soft)] border-l-[var(--accent-signal)]"
+                        : "border-l-transparent hover:bg-[var(--bg-subtle)]/50"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-tech text-xs font-bold text-blue-600 dark:text-blue-400">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-mono text-xs font-bold text-[var(--accent-signal)]">
                           {t.number}
                         </span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${getPriorityBadge(
-                            t.priority
-                          )}`}
-                        >
-                          {t.priority}
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-tech font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                        <StatusPill tone={getPriorityTone(t.priority)}>{t.priority}</StatusPill>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[var(--bg-subtle)] text-[var(--ink-secondary)] border border-[var(--border-hairline)]">
                           Tier {t.level}
                         </span>
                       </div>
 
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                      <StatusPill
+                        tone={
                           t.status === "resolved"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                            ? "success"
                             : t.status === "escalated"
-                            ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
-                            : "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400"
-                        }`}
+                              ? "danger"
+                              : "info"
+                        }
                       >
                         {t.status.replace(/_/g, " ")}
-                      </span>
+                      </StatusPill>
                     </div>
 
-                    <div className="text-xs font-bold text-zinc-900 dark:text-white line-clamp-1">
+                    <div title={t.subject} className="text-xs font-semibold text-[var(--ink-primary)] truncate">
                       {t.subject}
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 text-[11px] text-zinc-400 font-tech">
-                      <span className="capitalize">{t.category}</span>
+                    <div className="flex items-center justify-between mt-2 text-[11px] text-[var(--ink-muted)] font-mono tabular-nums">
+                      <span className="capitalize font-sans">{t.category}</span>
                       <span>{formatDateTime(t.createdAt)}</span>
                     </div>
                   </div>
@@ -704,93 +667,83 @@ export function PortalSupportView({
           </div>
         </div>
 
-        {/* RIGHT PANE: Independent-Scroll Conversation Thread & Self-Service Escalation */}
-        <div className="lg:col-span-7 xl:col-span-8 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm flex flex-col h-full overflow-hidden">
+        {/* Right Pane: Conversation Thread & Self-Service Escalation */}
+        <div className="lg:col-span-7 xl:col-span-8 rsl-surface-card flex flex-col h-full overflow-hidden">
           {!activeTicket ? (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--ink-muted)]">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <div className="text-base font-bold text-zinc-900 dark:text-white">
+              <div className="text-base font-bold text-[var(--ink-primary)]">
                 Select or Raise a Support Ticket
               </div>
-              <p className="text-xs text-zinc-500 max-w-sm">
+              <p className="text-xs text-[var(--ink-secondary)] max-w-sm">
                 Select a ticket on the left to view live updates from RapidShift Systems Engineering or raise a new support request.
               </p>
             </div>
           ) : (
             <>
-              {/* Inspector Header */}
-              <div className="p-4 sm:p-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-zinc-50/40 dark:bg-zinc-900">
+              <div className="p-4 sm:p-5 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 bg-[var(--bg-subtle)]/40">
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded">
+                    <span className="font-mono text-xs font-bold text-[var(--accent-signal)] bg-[var(--accent-signal-soft)] px-2 py-0.5 rounded border border-[var(--border-hairline)]">
                       {activeTicket.number}
                     </span>
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${getPriorityBadge(
-                        activeTicket.priority
-                      )}`}
-                    >
+                    <StatusPill tone={getPriorityTone(activeTicket.priority)}>
                       {activeTicket.priority}
-                    </span>
-                    <span className="text-xs font-semibold uppercase text-zinc-500">
+                    </StatusPill>
+                    <span className="text-xs font-medium text-[var(--ink-secondary)]">
                       Tier {activeTicket.level} Engineering
                     </span>
-                    <span className="text-xs text-zinc-400 font-tech"> / Resolution Due:{" "}
-                      {formatTime(activeTicket.resolutionDueAt)}
+                    <span className="text-xs text-[var(--ink-muted)] font-mono tabular-nums">
+                      / Resolution due: {formatTime(activeTicket.resolutionDueAt)}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-zinc-900 dark:text-white truncate">
+                  <h3 title={activeTicket.subject} className="text-base font-bold text-[var(--ink-primary)] truncate">
                     {activeTicket.subject}
                   </h3>
                 </div>
 
-                {/* Self-Service Escalation Control */}
                 <div className="flex items-center gap-2 shrink-0">
-                  {activeTicket.status !== "resolved" &&
-                    activeTicket.level !== "L3" && (
-                      <button
-                        type="button"
-                        onClick={() => setShowEscalateModal(true)}
-                        className="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800 px-3 py-1.5 rounded-xl text-xs font-tech font-semibold transition cursor-pointer"
-                      >
-                        <Flame className="w-3.5 h-3.5" />
-                        <span>
-                          Escalate to{" "}
-                          {activeTicket.level === "L1" ? "L2 Lead" : "L3 Exec"}
-                        </span>
-                      </button>
-                    )}
+                  {activeTicket.status !== "resolved" && activeTicket.level !== "L3" && (
+                    <ActionButton
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setShowEscalateModal(true)}
+                    >
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>
+                        Escalate to {activeTicket.level === "L1" ? "L2 Lead" : "L3 Exec"}
+                      </span>
+                    </ActionButton>
+                  )}
                 </div>
               </div>
 
-              {/* Independent-Scroll Conversation Messages */}
               <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4">
-                {/* Original Ticket Summary */}
-                <div className="p-3.5 rounded-xl bg-zinc-100/70 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/60">
-                  <div className="flex items-center justify-between text-xs text-zinc-500 mb-1">
+                <div className="p-3.5 rounded-xl bg-[var(--bg-subtle)]/60 border border-[var(--border-hairline)]">
+                  <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)] mb-1">
                     <span className="font-semibold flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" />
                       Logged by {clientName}
                     </span>
-                    <span className="font-mono text-[11px]">
+                    <span className="font-mono tabular-nums text-[11px]">
                       {formatDateTime(activeTicket.createdAt)}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-zinc-900 dark:text-white">
+                  <div className="text-xs font-semibold text-[var(--ink-primary)]">
                     {activeTicket.subject}
                   </div>
                 </div>
 
                 {loadingMessages ? (
-                  <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-zinc-400">
-                    <IosSpinner size="md" className="text-blue-500" />
+                  <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <IosSpinner size="md" className="text-[var(--accent-signal)]" />
                     <span>Loading messages...</span>
                   </div>
                 ) : messages.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
-                    Ticket is in the active engineering queue. Post additional logs or screenshots below at any time.
+                  <div className="text-center py-8 text-xs text-[var(--ink-muted)] border border-dashed border-[var(--border-strong)] rounded-xl">
+                    Ticket is in the active engineering queue. Post additional logs or notes below at any time.
                   </div>
                 ) : (
                   messages.map((m) => {
@@ -812,14 +765,14 @@ export function PortalSupportView({
                       return (
                         <div
                           key={m.id}
-                          className="rounded-2xl border border-emerald-500/30 dark:border-emerald-700/50 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/50 dark:from-emerald-950/25 dark:via-zinc-900 dark:to-blue-950/25 p-4 shadow-xs space-y-2.5"
+                          className="rounded-2xl border border-emerald-500/30 dark:border-emerald-700/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 space-y-2.5"
                         >
                           <div className="flex items-center justify-between gap-2 border-b border-emerald-200/70 dark:border-emerald-800/50 pb-2">
-                            <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                               <Terminal className="w-3.5 h-3.5 text-emerald-500" />
                               Live System Telemetry Snapshot
                             </span>
-                            <span className="font-mono text-[11px] text-zinc-400">
+                            <span className="font-mono tabular-nums text-[11px] text-[var(--ink-muted)]">
                               {formatDateTime(m.createdAt)}
                             </span>
                           </div>
@@ -827,12 +780,12 @@ export function PortalSupportView({
                             {rows.map((r, idx) => (
                               <div
                                 key={idx}
-                                className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-zinc-200/70 dark:border-zinc-800 text-xs"
+                                className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs"
                               >
-                                <div className="text-[10px] font-tech font-bold text-blue-600 dark:text-blue-400">
+                                <div className="text-[11px] font-mono font-semibold text-[var(--accent-signal)]">
                                   {r.label}
                                 </div>
-                                <div className="text-zinc-800 dark:text-zinc-200 font-medium mt-0.5 leading-snug">
+                                <div className="text-[var(--ink-primary)] font-medium mt-0.5 leading-snug">
                                   {r.value}
                                 </div>
                               </div>
@@ -851,19 +804,19 @@ export function PortalSupportView({
                           isStaff ? "items-start" : "items-end"
                         }`}
                       >
-                        <div className="flex items-center gap-2 text-[11px] text-zinc-400 mb-1">
-                          <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                        <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] mb-1">
+                          <span className="font-semibold text-[var(--ink-secondary)]">
                             {isStaff ? "RapidShift Support" : m.senderName}
                           </span>
-                          <span className="font-mono">
+                          <span className="font-mono tabular-nums">
                             {formatTime(m.createdAt)}
                           </span>
                         </div>
                         <div
                           className={`p-3.5 rounded-2xl max-w-lg text-xs leading-relaxed whitespace-pre-wrap ${
                             isStaff
-                              ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white rounded-tl-sm border border-zinc-200/60 dark:border-zinc-700/60"
-                              : "bg-blue-600 text-white rounded-tr-sm"
+                              ? "bg-[var(--bg-subtle)] text-[var(--ink-primary)] rounded-tl-sm border border-[var(--border-hairline)]"
+                              : "bg-[var(--accent-signal)] text-white rounded-tr-sm"
                           }`}
                         >
                           {m.body}
@@ -873,7 +826,6 @@ export function PortalSupportView({
                   })
                 )}
 
-                {/* CSAT Form if resolved */}
                 {activeTicket.status === "resolved" && (
                   <div className="mt-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:border-emerald-950/60 dark:bg-emerald-950/20 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-400">
@@ -881,17 +833,12 @@ export function PortalSupportView({
                       <span>Ticket Resolved / Rate Support Experience</span>
                     </div>
                     {activeTicket.csatRating ? (
-                      <div className="text-xs text-zinc-600 dark:text-zinc-400 flex items-center gap-1.5">
-                        <span>Your Rating:</span>
+                      <div className="text-xs text-[var(--ink-secondary)] flex items-center gap-1.5">
+                        <span>Your rating:</span>
                         <div className="flex text-amber-500">
-                          {Array.from({ length: activeTicket.csatRating }).map(
-                            (_, i) => (
-                              <Star
-                                key={i}
-                                className="w-3.5 h-3.5 fill-current"
-                              />
-                            )
-                          )}
+                          {Array.from({ length: activeTicket.csatRating }).map((_, i) => (
+                            <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                          ))}
                         </div>
                       </div>
                     ) : (
@@ -902,13 +849,13 @@ export function PortalSupportView({
                               type="button"
                               key={star}
                               onClick={() => setCsatRating(star)}
-                              className="p-1 hover:scale-110 transition cursor-pointer"
+                              className="p-1 hover:scale-110 transition-transform cursor-pointer"
                             >
                               <Star
                                 className={`w-5 h-5 ${
                                   star <= csatRating
                                     ? "fill-amber-400 text-amber-400"
-                                    : "text-zinc-300"
+                                    : "text-[var(--ink-muted)]"
                                 }`}
                               />
                             </button>
@@ -919,45 +866,40 @@ export function PortalSupportView({
                           placeholder="Optional feedback comment..."
                           value={csatFeedback}
                           onChange={(e) => setCsatFeedback(e.target.value)}
-                          className="w-full px-3 py-1.5 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+                          className="w-full px-3 py-1.5 text-xs rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
                         />
-                        <button
-                          type="submit"
-                          disabled={submittingCsat}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-                        >
-                          {submittingCsat
-                            ? "Saving..."
-                            : "Submit CSAT Feedback"}
-                        </button>
+                        <ActionButton type="submit" variant="primary" size="sm" loading={submittingCsat}>
+                          {submittingCsat ? "Saving..." : "Submit CSAT feedback"}
+                        </ActionButton>
                       </form>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Fixed Bottom Reply Input Box */}
               {activeTicket.status !== "resolved" &&
                 activeTicket.status !== "closed" && (
                   <form
                     onSubmit={handleSendReply}
-                    className="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 flex items-center gap-2 shrink-0"
+                    className="p-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 flex items-center gap-2 shrink-0"
                   >
                     <input
                       type="text"
                       placeholder="Type your reply to the support engineering team..."
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="flex-1 px-3.5 py-2 min-h-10 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
                     />
-                    <button
+                    <ActionButton
                       type="submit"
-                      disabled={sendingReply || !replyText.trim()}
-                      className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50 transition cursor-pointer"
+                      variant="primary"
+                      size="md"
+                      loading={sendingReply}
+                      disabled={!replyText.trim()}
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      {!sendingReply && <Send className="w-3.5 h-3.5" />}
                       <span>Send</span>
-                    </button>
+                    </ActionButton>
                   </form>
                 )}
             </>
@@ -965,227 +907,181 @@ export function PortalSupportView({
         </div>
       </div>
 
-      {/* Self-Service Escalation Modal with Reason Prompt */}
-      {showEscalateModal && activeTicket && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <div className="flex items-center gap-2">
-                <Flame className="w-5 h-5 text-rose-600" />
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">
-                  Escalate {activeTicket.number} to{" "}
-                  {activeTicket.level === "L1" ? "Tier 2" : "Tier 3"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowEscalateModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmEscalate} className="space-y-4">
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                Escalating this ticket notifies the on-call RapidShift technical duty lead and upgrades its SLA response priority.
-              </p>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Escalation Reason / Business Impact *
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Describe business impact or urgency reason for escalating..."
-                  value={escalationReason}
-                  onChange={(e) => setEscalationReason(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowEscalateModal(false)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-400"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={escalating}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  {escalating ? "Escalating..." : "Confirm Escalation"}
-                </button>
-              </div>
-            </form>
+      {/* Self-Service Escalation Modal */}
+      <FluidModal
+        open={Boolean(showEscalateModal && activeTicket)}
+        onClose={() => setShowEscalateModal(false)}
+        title={
+          activeTicket
+            ? `Escalate ${activeTicket.number} to ${activeTicket.level === "L1" ? "Tier 2" : "Tier 3"}`
+            : ""
+        }
+        subtitle="Notifies the on-call RapidShift duty lead and upgrades SLA response priority."
+        maxWidthClass="max-w-md"
+      >
+        <form onSubmit={handleConfirmEscalate} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              Escalation reason / business impact *
+            </label>
+            <textarea
+              rows={3}
+              required
+              placeholder="Describe business impact or urgency reason for escalating..."
+              value={escalationReason}
+              onChange={(e) => setEscalationReason(e.target.value)}
+              className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-hairline)]">
+            <ActionButton variant="ghost" size="sm" onClick={() => setShowEscalateModal(false)}>
+              Cancel
+            </ActionButton>
+            <ActionButton type="submit" variant="danger" size="sm" loading={escalating}>
+              {escalating ? "Escalating..." : "Confirm escalation"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
 
       {/* Raise Support Ticket Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/60 backdrop-blur-sm">
-          <div className="max-h-[90dvh] overflow-y-auto scroll-contain pb-safe rsl-dialog-panel bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-lg shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <div>
-                <h3 className="font-bold text-base text-zinc-900 dark:text-white">
-                  Raise 24×7 Support Ticket
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Route your request directly to our systems engineering queue.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="text-zinc-400 hover:text-zinc-600 text-lg leading-none"
+      <FluidModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Raise 24×7 Support Ticket"
+        subtitle="Route your request directly to our systems engineering queue."
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleCreateTicket} className="space-y-3.5">
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              Subject / Summary *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Memory spike on PM2 worker after background sync"
+              value={ticketForm.subject}
+              onChange={(e) =>
+                setTicketForm({ ...ticketForm, subject: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                Category
+              </label>
+              <select
+                value={ticketForm.category}
+                onChange={(e) =>
+                  setTicketForm({
+                    ...ticketForm,
+                    category: e.target.value as typeof ticketForm.category,
+                  })
+                }
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
               >
-                &times;
-              </button>
+                <option value="bug">Software Defect / Bug</option>
+                <option value="outage">Service Outage / Downtime</option>
+                <option value="change-request">Change Request</option>
+                <option value="billing">Billing Inquiry</option>
+                <option value="access">Access &amp; Keys</option>
+                <option value="question">General Question</option>
+              </select>
             </div>
 
-            <form onSubmit={handleCreateTicket} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Subject / Summary *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Memory spike on PM2 worker after background sync"
-                  value={ticketForm.subject}
-                  onChange={(e) =>
-                    setTicketForm({ ...ticketForm, subject: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={ticketForm.category}
-                    onChange={(e) =>
-                      setTicketForm({
-                        ...ticketForm,
-                        category: e.target.value as any,
-                      })
-                    }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="bug">Software Defect / Bug</option>
-                    <option value="outage">Service Outage / Downtime</option>
-                    <option value="change-request">Change Request</option>
-                    <option value="billing">Billing Inquiry</option>
-                    <option value="access">Access &amp; Keys</option>
-                    <option value="question">General Question</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Priority / SLA
-                  </label>
-                  <select
-                    value={ticketForm.priority}
-                    onChange={(e) =>
-                      setTicketForm({
-                        ...ticketForm,
-                        priority: e.target.value as any,
-                      })
-                    }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  >
-                    <option value="P1">P1 Critical Outage (15m SLA)</option>
-                    <option value="P2">P2 High Degraded (1h SLA)</option>
-                    <option value="P3">P3 Normal Priority (4h SLA)</option>
-                    <option value="P4">P4 Low Inquiry (24h SLA)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Detailed Description *
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="Provide context, reproduction steps, affected endpoints, or error stack traces..."
-                  value={ticketForm.message}
-                  onChange={(e) =>
-                    setTicketForm({ ...ticketForm, message: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
-              </div>
-
-              {(() => {
-                const combinedText = `${ticketForm.subject} ${ticketForm.message}`.toLowerCase();
-                const criticalKeywords = [
-                  "502",
-                  "500",
-                  "down",
-                  "outage",
-                  "crash",
-                  "ssl expired",
-                  "payment failed",
-                ];
-                const matchedKeyword = criticalKeywords.find((kw) =>
-                  combinedText.includes(kw)
-                );
-                return (
-                  <div
-                    className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
-                      matchedKeyword
-                        ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"
-                        : "bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200"
-                    }`}
-                  >
-                    <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <div className="font-tech font-bold text-[11px] flex items-center gap-2">
-                        <span>Smart Context-Aware Triage</span>
-                        {matchedKeyword && (
-                          <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">
-                            Urgent Signal: &ldquo;{matchedKeyword}&rdquo;
-                          </span>
-                        )}
-                      </div>
-                      <p className="leading-relaxed">
-                        Smart Auto-Triage Active: Live PM2, Domain SSL, and Contract Tenure telemetry will be automatically attached to this ticket.
-                      </p>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-50 cursor-pointer"
-                >
-                  {submitting ? "Submitting..." : "Submit Support Ticket"}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+                Priority / SLA
+              </label>
+              <select
+                value={ticketForm.priority}
+                onChange={(e) =>
+                  setTicketForm({
+                    ...ticketForm,
+                    priority: e.target.value as typeof ticketForm.priority,
+                  })
+                }
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+              >
+                <option value="P1">P1 Critical Outage (15m SLA)</option>
+                <option value="P2">P2 High Degraded (1h SLA)</option>
+                <option value="P3">P3 Normal Priority (4h SLA)</option>
+                <option value="P4">P4 Low Inquiry (24h SLA)</option>
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+              Detailed description *
+            </label>
+            <textarea
+              rows={4}
+              required
+              placeholder="Provide context, reproduction steps, affected endpoints, or error stack traces..."
+              value={ticketForm.message}
+              onChange={(e) =>
+                setTicketForm({ ...ticketForm, message: e.target.value })
+              }
+              className="w-full px-3.5 py-2 text-xs rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--ink-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-signal)]"
+            />
+          </div>
+
+          {(() => {
+            const combinedText = `${ticketForm.subject} ${ticketForm.message}`.toLowerCase();
+            const criticalKeywords = [
+              "502",
+              "500",
+              "down",
+              "outage",
+              "crash",
+              "ssl expired",
+              "payment failed",
+            ];
+            const matchedKeyword = criticalKeywords.find((kw) =>
+              combinedText.includes(kw)
+            );
+            return (
+              <div
+                className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                  matchedKeyword
+                    ? "bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"
+                    : "bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200"
+                }`}
+              >
+                <Sparkles className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold flex items-center gap-2 flex-wrap">
+                    <span>Smart Context-Aware Triage</span>
+                    {matchedKeyword && (
+                      <StatusPill tone="danger">
+                        Urgent signal: &ldquo;{matchedKeyword}&rdquo;
+                      </StatusPill>
+                    )}
+                  </div>
+                  <p className="leading-relaxed">
+                    Live PM2, Domain SSL, and Contract Tenure telemetry will be automatically attached to this ticket.
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-hairline)]">
+            <ActionButton variant="ghost" size="sm" onClick={() => setShowCreateModal(false)}>
+              Cancel
+            </ActionButton>
+            <ActionButton type="submit" variant="primary" size="sm" loading={submitting}>
+              {submitting ? "Submitting..." : "Submit support ticket"}
+            </ActionButton>
+          </div>
+        </form>
+      </FluidModal>
     </div>
   );
 }

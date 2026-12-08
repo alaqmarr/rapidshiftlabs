@@ -21,7 +21,6 @@ const GATE_STATES: Record<
   {
     label: string;
     httpStatus: number;
-    allowed: boolean;
     tone: string;
     payload: string;
   }
@@ -29,8 +28,7 @@ const GATE_STATES: Record<
   active: {
     label: "Active",
     httpStatus: 200,
-    allowed: true,
-    tone: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    tone: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
     payload: `{
   "allowed": true,
   "state": "Active",
@@ -43,8 +41,7 @@ const GATE_STATES: Record<
   grace: {
     label: "Grace Period",
     httpStatus: 200,
-    allowed: true,
-    tone: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+    tone: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
     payload: `{
   "allowed": true,
   "state": "Overdue",
@@ -57,8 +54,7 @@ const GATE_STATES: Record<
   paused: {
     label: "Payment Required",
     httpStatus: 402,
-    allowed: false,
-    tone: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+    tone: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/80",
     payload: `{
   "allowed": false,
   "state": "Payment Required",
@@ -76,7 +72,7 @@ const EMBED_SNIPPETS: Record<WidgetKey, { title: string; code: string }> = {
 <rapidshift-widget
   widget="billing-summary"
   token="rpk_live_..."
-  theme="dark"
+  theme="light"
 ></rapidshift-widget>`,
   },
   "server-status": {
@@ -85,7 +81,7 @@ const EMBED_SNIPPETS: Record<WidgetKey, { title: string; code: string }> = {
 <rapidshift-widget
   widget="server-status"
   token="rpk_live_..."
-  theme="dark"
+  theme="light"
 ></rapidshift-widget>`,
   },
   "ticket-desk": {
@@ -94,7 +90,7 @@ const EMBED_SNIPPETS: Record<WidgetKey, { title: string; code: string }> = {
 <rapidshift-widget
   widget="ticket-desk"
   token="rpk_live_..."
-  theme="dark"
+  theme="light"
 ></rapidshift-widget>`,
   },
 };
@@ -133,19 +129,19 @@ export function ControlPlaneShowcase() {
 
   return (
     <div
-      className="w-full min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/95 shadow-2xl overflow-hidden text-left"
+      className="w-full min-w-0 rsl-surface-card shadow-xl overflow-hidden text-left"
       data-testid="control-plane-showcase"
     >
-      {/* Workspace Header & Tab Switcher */}
-      <div className="border-b border-zinc-800 bg-zinc-950/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Instrument Bar */}
+      <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <Lock className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-            <span className="text-xs font-semibold text-zinc-200 truncate">
+            <Lock className="w-3.5 h-3.5 text-[var(--accent-signal)] shrink-0" />
+            <span className="text-xs font-semibold text-[var(--ink-primary)] truncate">
               Interactive Control Plane
             </span>
           </div>
-          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[11px] font-medium shrink-0">
+          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80 text-[11px] font-medium shrink-0">
             Node ready
           </span>
         </div>
@@ -153,7 +149,7 @@ export function ControlPlaneShowcase() {
         <div
           role="tablist"
           aria-label="Control plane preview modules"
-          className="flex flex-wrap items-center gap-1 bg-zinc-900 p-1 rounded-xl border border-zinc-800"
+          className="flex flex-wrap items-center gap-1 bg-[var(--bg-subtle)] p-1 rounded-xl border border-[var(--border-hairline)]"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -165,10 +161,10 @@ export function ControlPlaneShowcase() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 min-h-8 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 min-h-8 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors ${
                   selected
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/80"
+                    ? "bg-[var(--accent-signal)] text-white shadow-xs"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -179,18 +175,18 @@ export function ControlPlaneShowcase() {
         </div>
       </div>
 
-      {/* Panel Body */}
+      {/* Interactive Panel Body */}
       <div className="p-4 sm:p-5 space-y-4 min-h-[296px]">
         {activeTab === "gate" && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-white">Ed25519 Entitlement Pass</h3>
-                <p className="text-xs text-zinc-400">
-                  Simulate tenant billing states evaluated by your middleware
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Ed25519 Entitlement Pass</h3>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  Inspect how client middleware responds across billing states
                 </p>
               </div>
-              <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold border tabular-nums shrink-0 ${currentGate.tone}`}>
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold border tabular-nums shrink-0 ${currentGate.tone}`}>
                 HTTP {currentGate.httpStatus}
               </span>
             </div>
@@ -205,8 +201,8 @@ export function ControlPlaneShowcase() {
                     onClick={() => setGateState(key)}
                     className={`min-h-10 px-2.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
                       active
-                        ? "bg-blue-600/15 border-blue-500 text-blue-300"
-                        : "bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+                        ? "bg-[var(--accent-signal-soft)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
+                        : "bg-[var(--bg-subtle)]/40 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     {GATE_STATES[key].label}
@@ -215,7 +211,7 @@ export function ControlPlaneShowcase() {
               })}
             </div>
 
-            <div className="relative rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-zinc-100">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-[11px] font-mono text-zinc-400 truncate">
                   GET /api/v1/access/status
@@ -239,43 +235,43 @@ export function ControlPlaneShowcase() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-white">Oracle Node Fleet &amp; Nginx SSL</h3>
-                <p className="text-xs text-zinc-400">
-                  Live PM2 daemon telemetry with safe restart actions
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Oracle Node Fleet &amp; Nginx SSL</h3>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  PM2 process metrics with direct restart actions
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-xs font-medium shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80 text-xs font-medium shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>TLS 1.3 Valid</span>
               </span>
             </div>
 
-            <div className="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/70 overflow-hidden">
+            <div className="divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
               {INITIAL_PROCESSES.map((proc) => {
                 const isRestarting = restartingProc === proc.name;
                 const justRestarted = lastRestartedProc === proc.name;
                 return (
                   <div
                     key={proc.name}
-                    className="px-3.5 py-3 flex items-center justify-between gap-3"
+                    className="px-3.5 py-3 flex items-center justify-between gap-3 bg-[var(--bg-surface)]"
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono text-xs font-semibold text-white truncate">
+                        <span className="font-mono text-xs font-semibold text-[var(--ink-primary)] truncate">
                           {proc.name}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 text-[11px] font-medium shrink-0">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 text-[11px] font-medium shrink-0">
                           {justRestarted ? "Reloaded" : "Online"}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400 tabular-nums">
+                      <div className="flex items-center gap-3 text-[11px] font-mono text-[var(--ink-muted)] tabular-nums">
                         <span>CPU {proc.cpu}</span>
                         <span>RAM {proc.ram}</span>
                         <span className="hidden sm:inline">Up {proc.uptime}</span>
                       </div>
-                      <div className="w-full max-w-[200px] h-1 rounded-full bg-zinc-800 overflow-hidden">
+                      <div className="w-full max-w-[200px] h-1 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+                          className="h-full rounded-full bg-[var(--accent-signal)] transition-[width] duration-300"
                           style={{ width: `${proc.loadPct}%` }}
                         />
                       </div>
@@ -285,9 +281,9 @@ export function ControlPlaneShowcase() {
                       type="button"
                       disabled={isRestarting}
                       onClick={() => handleSimulatedRestart(proc.name)}
-                      className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-zinc-200 cursor-pointer disabled:opacity-60 shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 min-h-9 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer disabled:opacity-60 shrink-0 transition-colors"
                     >
-                      <RotateCw className={`w-3.5 h-3.5 shrink-0 ${isRestarting ? "animate-spin text-blue-400" : ""}`} />
+                      <RotateCw className={`w-3.5 h-3.5 shrink-0 ${isRestarting ? "animate-spin text-[var(--accent-signal)]" : ""}`} />
                       <span>{isRestarting ? "Restarting" : "Restart"}</span>
                     </button>
                   </div>
@@ -301,55 +297,55 @@ export function ControlPlaneShowcase() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-white">Automated GST Billing &amp; Retainers</h3>
-                <p className="text-xs text-zinc-400">
-                  Itemized SAC 998311 invoices with contract tenure tracking
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Automated GST Billing &amp; Retainers</h3>
+                <p className="text-xs text-[var(--ink-secondary)]">
+                  SAC 998311 invoices tied to contract tenure cycles
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-300 border border-blue-500/25 text-xs font-mono tabular-nums shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-signal-soft)] text-[var(--accent-signal)] border border-[var(--border-hairline)] text-xs font-mono tabular-nums shrink-0">
                 SAC 998311
               </span>
             </div>
 
-            <div className="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/70 overflow-hidden">
+            <div className="divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] overflow-hidden">
               {[
                 {
                   id: "INV-2026-0142",
                   label: "Managed Platform Retainer + 18% IGST",
                   amount: "₹47,200",
                   status: "Settled",
-                  statusCls: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                  statusCls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/80",
                 },
                 {
                   id: "INV-2026-0143",
                   label: "Dedicated Fleet Add-on + 18% IGST",
                   amount: "₹21,240",
                   status: "Due in 5d",
-                  statusCls: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+                  statusCls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/80",
                 },
                 {
                   id: "CN-2026-0018",
                   label: "SLA Uptime Credit Adjustment",
                   amount: "-₹3,540",
                   status: "Applied",
-                  statusCls: "bg-blue-500/10 text-blue-300 border-blue-500/25",
+                  statusCls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/80",
                 },
               ].map((row) => (
                 <div
                   key={row.id}
-                  className="px-3.5 py-3 flex items-center justify-between gap-3"
+                  className="px-3.5 py-3 flex items-center justify-between gap-3 bg-[var(--bg-surface)]"
                 >
                   <div className="min-w-0">
-                    <div className="font-mono text-xs font-semibold text-white tabular-nums">
+                    <div className="font-mono text-xs font-semibold text-[var(--ink-primary)] tabular-nums">
                       {row.id}
                     </div>
-                    <div className="text-xs text-zinc-400 truncate">{row.label}</div>
+                    <div className="text-xs text-[var(--ink-secondary)] truncate">{row.label}</div>
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="font-mono text-xs font-bold text-zinc-100 tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[var(--ink-primary)] tabular-nums">
                       {row.amount}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-md border text-[11px] font-medium ${row.statusCls}`}>
+                    <span className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${row.statusCls}`}>
                       {row.status}
                     </span>
                   </div>
@@ -363,12 +359,12 @@ export function ControlPlaneShowcase() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-white">Drop-In Shadow DOM Widgets</h3>
-                <p className="text-xs text-zinc-400">
+                <h3 className="text-sm font-bold text-[var(--ink-primary)]">Drop-In Shadow DOM Widgets</h3>
+                <p className="text-xs text-[var(--ink-secondary)]">
                   Embed billing, PM2 controls, and tickets with one script tag
                 </p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 text-xs font-mono shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--ink-primary)] border border-[var(--border-hairline)] text-xs font-mono shrink-0">
                 rpk_live
               </span>
             </div>
@@ -383,8 +379,8 @@ export function ControlPlaneShowcase() {
                     onClick={() => setWidgetKey(key)}
                     className={`min-h-9 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
                       active
-                        ? "bg-blue-600/15 border-blue-500 text-blue-300"
-                        : "bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                        ? "bg-[var(--accent-signal-soft)] border-[var(--accent-signal)] text-[var(--accent-signal)]"
+                        : "bg-[var(--bg-subtle)]/40 border-[var(--border-hairline)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     {key}
@@ -393,7 +389,7 @@ export function ControlPlaneShowcase() {
               })}
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-zinc-100">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="text-xs font-medium text-zinc-300 truncate">
                   {currentEmbed.title}

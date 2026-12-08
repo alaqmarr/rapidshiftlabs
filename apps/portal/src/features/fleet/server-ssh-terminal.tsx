@@ -151,17 +151,15 @@ export function ServerSshTerminal({
     <div
       className={
         isFullscreen
-          ? "fixed inset-3 z-50 flex flex-col bg-[#090b10] border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden"
-          : "bg-[#090b10] border border-zinc-800 rounded-2xl shadow-xs overflow-hidden flex flex-col"
+          ? "fixed inset-3 z-50 flex flex-col bg-zinc-950 border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden pb-safe"
+          : "bg-zinc-950 border border-[var(--border-hairline)] rounded-2xl shadow-xs overflow-hidden flex flex-col"
       }
     >
-      {/* Windows-Terminal-Style Tab Strip + Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-zinc-900/95 border-b border-zinc-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-zinc-900 border-b border-zinc-800">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {/* macOS/Windows Traffic Indicator + Tabs */}
           <div className="hidden sm:flex items-center gap-1.5 px-2 mr-1">
             <TerminalIcon className="w-4 h-4 text-emerald-400" />
-            <span className="text-[11px] font-tech font-bold text-zinc-300">SSH PTY</span>
+            <span className="text-[11px] font-mono font-bold text-zinc-200">SSH PTY</span>
           </div>
 
           {tabs.map((tab) => {
@@ -170,21 +168,21 @@ export function ServerSshTerminal({
               <div
                 key={tab.tabId}
                 onClick={() => setActiveTabId(tab.tabId)}
-                className={`group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-tech cursor-pointer border transition ${
+                className={`group inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono cursor-pointer border transition-colors ${
                   isActive
-                    ? "bg-[#090b10] text-white border-zinc-700 shadow-xs"
+                    ? "bg-zinc-950 text-white border-zinc-700 shadow-xs"
                     : "bg-zinc-950/50 text-zinc-400 border-transparent hover:text-zinc-200 hover:bg-zinc-800/70"
                 }`}
               >
                 <span
-                  className={`w-2 h-2 rounded-full ${
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                     tab.status === "connected"
                       ? tab.mode === "sandbox"
                         ? "bg-amber-400"
                         : "bg-emerald-400"
                       : tab.status === "connecting"
-                      ? "bg-blue-400"
-                      : "bg-rose-500"
+                        ? "bg-blue-400"
+                        : "bg-rose-500"
                   }`}
                 />
                 <span className="font-semibold">{tab.label}</span>
@@ -194,7 +192,7 @@ export function ServerSshTerminal({
                     e.stopPropagation();
                     handleCloseTab(tab.tabId, tab.sessionId);
                   }}
-                  className="p-0.5 rounded hover:bg-zinc-700 text-zinc-500 hover:text-white"
+                  className="p-0.5 rounded hover:bg-zinc-700 text-zinc-500 hover:text-white transition-colors"
                   title="Close SSH session tab"
                 >
                   <X className="w-3 h-3" />
@@ -207,7 +205,7 @@ export function ServerSshTerminal({
             <button
               type="button"
               onClick={handleAddTab}
-              className="p-1.5 rounded-lg bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer"
+              className="p-1.5 rounded-lg bg-zinc-800/70 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer"
               title="Open parallel SSH session tab"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -215,15 +213,14 @@ export function ServerSshTerminal({
           )}
         </div>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2 text-[11px] font-tech">
+        <div className="flex items-center gap-2 text-[11px] font-mono">
           {activeTab?.mode === "sandbox" ? (
             <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
               Sandbox Shell
             </span>
           ) : (
             <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Zap className="w-3 h-3" /> TCP_NODELAY · xterm-256color
+              <Zap className="w-3 h-3" /> TCP_NODELAY / xterm-256color
             </span>
           )}
 
@@ -231,7 +228,7 @@ export function ServerSshTerminal({
             <button
               type="button"
               onClick={() => onOpenFileManagerAt()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition-colors cursor-pointer"
               title="Switch to SFTP File Manager & .env Editor"
             >
               <FolderOpen className="w-3.5 h-3.5 text-emerald-400" />
@@ -248,7 +245,7 @@ export function ServerSshTerminal({
             >
               A-
             </button>
-            <span className="px-1.5 text-zinc-400 text-[10px]">{fontSize}px</span>
+            <span className="px-1.5 text-zinc-400 text-[10px] tabular-nums">{fontSize}px</span>
             <button
               type="button"
               onClick={() => setFontSize((f) => Math.min(20, f + 1))}
@@ -262,7 +259,7 @@ export function ServerSshTerminal({
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 transition-colors cursor-pointer"
             title={isFullscreen ? "Exit Fullscreen" : "Expand Fullscreen Terminal"}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -270,7 +267,6 @@ export function ServerSshTerminal({
         </div>
       </div>
 
-      {/* Each Tab Instance Mounted (keeps PTY alive & instant when switching tabs!) */}
       <div className={isFullscreen ? "flex-1 flex flex-col min-h-0" : "flex flex-col"}>
         {tabs.map((tab) => (
           <SshPtyTabViewport
@@ -321,7 +317,6 @@ function SshPtyTabViewport({
   const eventSourceRef = useRef<EventSource | null>(null);
   const [reconnectSeed, setReconnectSeed] = useState(0);
 
-  // Ordered, zero-delay micro-queue for outgoing keystrokes
   const pendingChunksRef = useRef<Uint8Array[]>([]);
   const inFlightRef = useRef<boolean>(false);
 
@@ -372,7 +367,6 @@ function SshPtyTabViewport({
     [flushOutgoingInput]
   );
 
-  // Initialize xterm.js + SSE PTY stream
   useEffect(() => {
     let disposed = false;
     let resizeObserver: ResizeObserver | null = null;
@@ -399,10 +393,10 @@ function SshPtyTabViewport({
         convertEol: false,
         allowProposedApi: true,
         theme: {
-          background: "#090b10",
+          background: "#09090b",
           foreground: "#e4e4e7",
           cursor: "#3b82f6",
-          cursorAccent: "#090b10",
+          cursorAccent: "#09090b",
           selectionBackground: "rgba(59, 130, 246, 0.35)",
           black: "#18181b",
           red: "#f43f5e",
@@ -437,11 +431,9 @@ function SshPtyTabViewport({
       termRef.current = term;
       fitAddonRef.current = fitAddon;
 
-      // Windows Terminal / PowerShell identical Ctrl+C & Ctrl+V handling!
       term.attachCustomKeyEventHandler((ev: KeyboardEvent) => {
         if (ev.type !== "keydown") return true;
 
-        // Ctrl+Shift+C OR Ctrl+C when text is highlighted -> copy selection!
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") {
           if (ev.shiftKey || term.hasSelection()) {
             const sel = term.getSelection();
@@ -451,11 +443,9 @@ function SshPtyTabViewport({
             }
             return false;
           }
-          // Otherwise let Ctrl+C send \x03 SIGINT to remote SSH shell!
           return true;
         }
 
-        // Ctrl+V or Ctrl+Shift+V -> paste directly into SSH PTY
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "v") {
           ev.preventDefault();
           void navigator.clipboard
@@ -557,7 +547,6 @@ function SshPtyTabViewport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverId, reconnectSeed]);
 
-  // Dynamic font size adjustment without dropping the active SSH session!
   useEffect(() => {
     if (termRef.current && fitAddonRef.current) {
       termRef.current.options.fontSize = fontSize;
@@ -569,8 +558,7 @@ function SshPtyTabViewport({
 
   return (
     <div className={active ? "flex-1 flex flex-col min-h-0" : "hidden"}>
-      {/* Quick Snippet & Clipboard Toolbar */}
-      <div className="px-3 py-1.5 bg-zinc-950 border-b border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] font-tech">
+      <div className="px-3 py-1.5 bg-zinc-950 border-b border-zinc-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-zinc-500 text-[10px] mr-1">Quick Exec:</span>
           {QUICK_COMMANDS.map((item) => (
@@ -578,7 +566,7 @@ function SshPtyTabViewport({
               key={item.label}
               type="button"
               onClick={() => sendRawString(item.cmd)}
-              className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 transition cursor-pointer"
+              className="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
             >
               {item.label}
             </button>
@@ -627,17 +615,15 @@ function SshPtyTabViewport({
               }
               setReconnectSeed((s) => s + 1);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white border border-blue-500/30 transition-colors cursor-pointer"
           >
             <RotateCw className="w-3 h-3" /> Reconnect
           </button>
         </div>
       </div>
 
-      {/* Xterm Canvas Container */}
       <div
         onContextMenu={(e) => {
-          // Right-click paste convenience just like Windows PowerShell / PuTTY!
           if (!termRef.current?.hasSelection()) {
             e.preventDefault();
             void navigator.clipboard
@@ -648,37 +634,46 @@ function SshPtyTabViewport({
               .catch(() => {});
           }
         }}
-        className={`relative w-full bg-[#090b10] p-2.5 ${
+        className={`relative w-full bg-zinc-950 p-2.5 ${
           isFullscreen ? "flex-1 min-h-0" : "h-[520px]"
         }`}
       >
         <div ref={containerRef} className="w-full h-full" />
 
         {tab.status === "connecting" && (
-          <div className="pointer-events-none absolute top-3 right-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs font-tech text-blue-400">
+          <div className="pointer-events-none absolute top-3 right-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs font-mono text-blue-400">
             <IosSpinner size="xs" className="text-blue-400" />
             Negotiating SSH2 PTY...
           </div>
         )}
       </div>
 
-      {/* Bottom Status Bar */}
-      <div className="px-3.5 py-1.5 bg-zinc-950 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-tech text-zinc-400">
-        <div className="flex items-center gap-3">
+      <div className="px-3.5 py-2 bg-zinc-950 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-zinc-400">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-zinc-300">
             <Shield className="w-3 h-3 text-emerald-400" />
             {serverUsername}@{serverHost}:{serverPort}
           </span>
-          <span>·</span>
-          <span>Highlight + Ctrl+C to Copy · Ctrl+V or Right-Click to Paste · Tab Completion ON</span>
+          <span className="text-zinc-500">
+            Highlight + Ctrl+C to Copy, Ctrl+V or Right-Click to Paste, Tab Completion ON
+          </span>
         </div>
-        <div>
+        <div className="inline-flex items-center gap-1.5">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              tab.status === "connected"
+                ? "bg-emerald-400"
+                : tab.status === "connecting"
+                  ? "bg-blue-400"
+                  : "bg-rose-400"
+            }`}
+          />
           {tab.status === "connected" ? (
-            <span className="text-emerald-400 font-semibold">● Connected</span>
+            <span className="text-emerald-400 font-semibold">Connected</span>
           ) : tab.status === "connecting" ? (
-            <span className="text-blue-400">● Connecting...</span>
+            <span className="text-blue-400">Connecting...</span>
           ) : (
-            <span className="text-rose-400 font-semibold">● Disconnected — click Reconnect</span>
+            <span className="text-rose-400 font-semibold">Disconnected — click Reconnect</span>
           )}
         </div>
       </div>
